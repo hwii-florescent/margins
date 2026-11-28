@@ -6,6 +6,7 @@ var extend_time: float
 var full_dwell: float
 var retract_time: float
 var curled_dwell: float
+var start_time := 0.0  ## Where the cycle starts (and reset() returns to).
 var time := 0.0
 
 
@@ -25,7 +26,13 @@ func advance(delta: float) -> void:
 
 
 func reset() -> void:
-	time = 0.0
+	time = start_time
+
+
+## Start (and reset) at the beginning of the curled dwell, i.e. resting before extending.
+func start_resting() -> void:
+	start_time = extend_time + full_dwell + retract_time
+	time = start_time
 
 
 func progress() -> float:

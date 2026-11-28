@@ -33,3 +33,16 @@ func test_reset_curls_up() -> void:
 	m.advance(1.5)
 	m.reset()
 	assert_near(m.progress(), 0.0, 0.0001)
+
+
+func test_start_resting_waits_before_moving() -> void:
+	var m := Motion.new(3.0, 1.5, 3.0, 1.5)
+	m.start_resting()
+	assert_near(m.progress(), 0.0, 0.0001)
+	m.advance(1.4)
+	assert_near(m.progress(), 0.0, 0.0001, "still resting")
+	m.advance(0.1 + 1.5)
+	assert_near(m.progress(), 0.5, 0.0001, "then rises")
+	m.advance(2.0)
+	m.reset()
+	assert_near(m.time, m.start_time, 0.0001, "reset returns to the resting start")
