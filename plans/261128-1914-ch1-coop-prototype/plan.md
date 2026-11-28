@@ -46,7 +46,7 @@ A playable Godot 4.7 prototype of Chapter 1's co-op gameplay (Crayon + Kazoo) wi
 ## Success Criteria
 
 - [x] The Godot download passes the integrity gate (official SHA-512 match recorded below) before Godot runs.
-- [x] `./tools/run-godot-tests.sh --self-check` proves the runner catches failed asserts, runtime errors, hangs, zero-assert tests and parse errors; `./tools/run-godot-tests.sh` then exits 0 with every test passing. *(16 files, 48 tests.)*
+- [x] `./tools/run-godot-tests.sh --self-check` proves the runner catches failed asserts, runtime errors, hangs, zero-assert tests and parse errors; `./tools/run-godot-tests.sh` then exits 0 with every test passing. *(16 files, 54 tests.)*
 - [x] Every room, and one full start-to-goal playthrough, is completed in simulation using only simulated controller input; solo jump + glide can't cross any lava gap. *(test_room1–4_sim, test_chapter_playthrough_sim, test_solo_bypass_sim)*
 - [x] Screenshots from a real render show split-screen, readable orange ▲ / blue ● cues, and the palette look. *(design/renders/prototype/, Xvfb + Mesa software GL)*
 - [x] Verified-template Web and macOS builds exist (Mac zip with SHA-256), and the current web build boots to `playing` in headless Chromium. *(The Mac build is exported but not launched yet; the user postponed Mac testing.)*
@@ -113,6 +113,23 @@ Verified: `design/palettes.json:19` (wren `#FF8A3D`), `docs/06-roadmap.md:24` (1
 - The caterpillar's full length is tail inset 0.5 m + gap 8 m + overhang 1 m = 9.5 m.
 - `rendering/textures/vram_compression/import_etc2_astc` is on (required for universal macOS exports).
 - HUD player shapes are drawn instead of typed, because the web build's font has no ▲ / ● glyphs.
+
+## Code Review — 2026-11-28
+
+A fresh-context reviewer found 11 issues (2 Critical, 2 Important, 7 Minor). Each Critical and Important one was reproduced by a new test that fails on the old code, then fixed:
+
+- **Critical: solo crossing.** Wren could launch off a caterpillar she colored herself, and any freeze plus a jump crossed. Fixed by widening gaps to 10 m, keeping curled caterpillars fully on the near ledge (tail inset 1.7 m), and capping glide fall at 3.0 m/s. Tests: best-effort solo jumps from ledges and off asleep caterpillars; a freeze-timing sweep.
+- **Critical: same-ID pad reconnect stayed paused forever.** Reconnecting now resumes play, and a waiting player gets the next A press.
+- **Important: engine error on reaching the goal.** The state change now runs deferred, outside the physics callback. Test: finish through the real goal zone.
+- **Important: no real timing in room 1.** Fixed by the retune above.
+- **Minor:**
+  - Kazoo now prefers the moving ride.
+  - A keyboard join keeps its slot, and stray pads are ignored mid-game.
+  - Export temp files are cleaned up.
+  - The import log goes to a private temp file.
+  - The e2e server is hardened (bad URLs, directories, stream errors), and plain engine errors now fail the browser test.
+  - Scripts are portable to macOS.
+- Level positions are now computed from tuning constants (`level_data.gd`), and tests read them from there.
 
 ## Integrity Gate
 
