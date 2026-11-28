@@ -23,6 +23,12 @@ Elsewhere is fading. A white nothing called **the Blank** is eating every page t
 
 ![How the co-op works](design/storyboard-ch1.svg)
 
+**The same moment in 3D** (a Blender blockout using the real palette, crayon materials and hand-drawn ink outlines):
+
+![Chapter 1 caterpillar bridge, 3D concept render](design/renders/ch1_caterpillar_bridge.png)
+
+![Character lineup: Wren, Ollie and Sir Bonk](design/renders/character_lineup.png)
+
 ---
 
 ## Docs
@@ -42,6 +48,14 @@ Design tokens (colors) live in [`design/palettes.json`](design/palettes.json). R
 
 ```bash
 python3 tools/build_palette_sheet.py
+```
+
+The 3D concept scenes are built by a script, so they can be tweaked and rebuilt any time. Open the `.blend` files in [`art-source/blender/`](art-source/blender/) with Blender, or rebuild and re-render them:
+
+```bash
+python3 -m venv .venv-blender && .venv-blender/bin/pip install bpy
+.venv-blender/bin/python tools/blender/build_scenes.py --scene ch1      # caterpillar bridge
+.venv-blender/bin/python tools/blender/build_scenes.py --scene lineup   # Wren, Ollie, Sir Bonk
 ```
 
 ## Status

@@ -2,6 +2,26 @@
 
 ![Palette sheet](../design/palette-sheet.svg)
 
+## 3D concept renders
+
+First 3D blockouts, built in Blender from [`tools/blender/build_scenes.py`](../tools/blender/build_scenes.py). The colors come straight from `design/palettes.json`.
+
+![Chapter 1: the caterpillar bridge in 3D](../design/renders/ch1_caterpillar_bridge.png)
+
+*Chapter 1, the storyboard moment in 3D. Ollie (left) has just tooted the caterpillar frozen, and Wren crosses the lava canyon. Up in the sky, an **orange dotted outline** of a bird, with Wren's ▲ marker, shows the players their next cue. The goal flag waits on the far cliff. Note the scribble sun in sunglasses.*
+
+![Character lineup](../design/renders/character_lineup.png)
+
+*Character lineup. **Wren**: triangle body, pointy bangs, crayon in hand. **Ollie**: round body, curly hair, kazoo. **Sir Bonk**: bucket helmet and cardboard sword, with only his top half colored in.*
+
+What the blockout already proves:
+- **Crayon materials:** wax-stroke color variation on every surface, generated without image textures.
+- **Ink outlines:** Blender Freestyle lines with wobble and pressure noise. In-engine, the same look comes from the outline shader (see the rendering table below).
+- **Readability:** orange vs. blue players, a dotted "Wren's cue" outline and a ▲ marker all read at a glance, even in a busy crayon world.
+- **Shape language:** you can tell the three characters apart by silhouette alone.
+
+These are **blockouts**, not final art. Next steps are proper character sculpts, hand-painted or scanned crayon textures, and lighting passes per chapter.
+
 ## Art pillars
 
 1. **Handmade, not hand-waved.** Every surface in Elsewhere looks like a kid made it by hand: wax buildup, tape wrinkles, pen pressure, eraser ghosts. We scan **real materials**, not procedural approximations.

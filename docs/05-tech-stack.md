@@ -117,6 +117,7 @@ Every tool works the same way under the hood, which keeps each new chapter cheap
 |---|---|---|---|
 | **Engine** | Godot 4.x | Unity 6, Unreal 5 | See above |
 | **3D modeling / rigging / animation** | Blender | Maya | Free; one shared base rig for both characters |
+| **3D concept blockouts** | Blender scripted with Python (`bpy`) | — | [`tools/blender/build_scenes.py`](../tools/blender/build_scenes.py) builds and renders scenes from the palette tokens. Fast to iterate, easy to review in git. |
 | **2D art / textures / concept** | Krita, Procreate (iPad) | Photoshop, Affinity | Procreate is great for authentic crayon/ink strokes |
 | **Material authoring** | Material Maker, Blender texture paint | Substance 3D Painter | Material Maker is free and built with Godot |
 | **Real-material capture** | Flatbed scanner (600 dpi) + phone camera | — | Scan real crayon, cardboard, notebook paper, halftone prints |
@@ -133,6 +134,6 @@ Every tool works the same way under the hood, which keeps each new chapter cheap
 
 ### Repo conventions (when the engine project lands)
 - `main` is always playable; short-lived feature branches; PR review for code.
-- `.gitattributes` with LFS patterns **before** the first binary asset is committed.
+- Small concept files (a few `.blend` blockouts and renders, each under ~3 MB) live in plain git for now. Add a `.gitattributes` with **Git LFS** patterns before production art or the engine project lands.
 - Large source art (`.blend`, `.kra`, `.psd`) in `art-source/`, engine-ready exports in the project folder.
 - Naming: `snake_case` files, `PascalCase` scene roots, chapter prefixes (`ch1_`, `ch2_`...).
