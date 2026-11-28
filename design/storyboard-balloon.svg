@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <!-- one reusable scene: two cliffs, a lava gap (it's Tuesday), a goal flag -->
+    <g id="scene">
+      <rect width="270" height="300" rx="12" fill="#F8F1DE" stroke="#2B2A2E" stroke-width="3"/>
+      <circle cx="235" cy="45" r="18" fill="#FFCF2E"/>
+      <path d="M3 285 L20 272 L35 285 L50 272 L65 285 L80 272 L95 285 L110 272 L125 285 L140 272 L155 285 L170 272 L185 285 L200 272 L215 285 L230 272 L245 285 L260 272 L267 280 L267 297 L3 297 Z" fill="#E63A35"/>
+      <rect x="3" y="200" width="92" height="97" fill="#C9A46C" stroke="#2B2A2E" stroke-width="2"/>
+      <rect x="3" y="200" width="92" height="9" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+      <rect x="178" y="200" width="89" height="97" fill="#C9A46C" stroke="#2B2A2E" stroke-width="2"/>
+      <rect x="178" y="200" width="89" height="9" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+      <line x1="240" y1="150" x2="240" y2="200" stroke="#2B2A2E" stroke-width="3"/>
+      <path d="M240 150 L265 159 L240 168 Z" fill="#FFD23F" stroke="#2B2A2E" stroke-width="2"/>
+      <text x="136" y="292" text-anchor="middle" font-size="11" font-weight="800" fill="#F7F1E3">LAVA</text>
+    </g>
+    <!-- Wren: orange triangle body, Ollie: blue round body -->
+    <g id="wren">
+      <path d="M-10 0 L10 0 L0 -27 Z" fill="#FF8A3D" stroke="#2B2A2E" stroke-width="2"/>
+      <circle cx="0" cy="-36" r="9" fill="#F7F1E3" stroke="#2B2A2E" stroke-width="2"/>
+    </g>
+    <g id="ollie">
+      <circle cx="0" cy="-13" r="13" fill="#2F5DA8" stroke="#2B2A2E" stroke-width="2"/>
+      <circle cx="0" cy="-36" r="9" fill="#F7F1E3" stroke="#2B2A2E" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="500" fill="#F7F1E3"/>
+  <text x="30" y="40" font-size="24" font-weight="800" fill="#2B2A2E">How the co-op works: one puzzle, step by step</text>
+  <text x="30" y="64" font-size="14" fill="#5A5860">Orange = Wren (Player 1, has the pen) · Blue = Ollie (Player 2, has the words)</text>
+
+  <!-- Panel 1: the problem -->
+  <g transform="translate(30,90)">
+    <use href="#scene"/>
+    <use href="#wren" transform="translate(30,200)"/>
+    <use href="#ollie" transform="translate(68,200)"/>
+    <text x="30" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#C9541A">Wren</text>
+    <text x="68" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#2F5DA8">Ollie</text>
+    <text x="136" y="130" text-anchor="middle" font-size="26" font-weight="800" fill="#2B2A2E">?</text>
+    <path d="M100 140 Q136 105 172 140" fill="none" stroke="#2B2A2E" stroke-width="2" stroke-dasharray="5 5"/>
+  </g>
+  <text x="30" y="420" font-size="16" font-weight="800" fill="#2B2A2E">1. The problem</text>
+  <text x="30" y="442" font-size="13" fill="#2B2A2E">The gap is too wide to jump.</text>
+  <text x="30" y="460" font-size="13" fill="#2B2A2E">Neither of them can cross alone.</text>
+
+  <!-- Panel 2: Wren draws -->
+  <g transform="translate(320,90)">
+    <use href="#scene"/>
+    <use href="#wren" transform="translate(16,200)"/>
+    <use href="#ollie" transform="translate(42,200)"/>
+    <!-- circle being traced: solid part + still-drawing dashed part -->
+    <path d="M78 162 A18 18 0 1 1 60 180" fill="none" stroke="#FF8A3D" stroke-width="5" stroke-linecap="round"/>
+    <path d="M60 180 A18 18 0 0 1 78 162" fill="none" stroke="#FF8A3D" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/>
+    <!-- pen cursor -->
+    <g transform="translate(60,180) rotate(-35)">
+      <rect x="-4" y="-34" width="8" height="28" rx="2" fill="#FF8A3D" stroke="#2B2A2E" stroke-width="2"/>
+      <path d="M-4 -6 L4 -6 L0 2 Z" fill="#2B2A2E"/>
+    </g>
+    <text x="150" y="110" font-size="13" font-weight="700" fill="#C9541A">trace a circle</text>
+    <text x="150" y="127" font-size="13" font-weight="700" fill="#C9541A">with the stick</text>
+    <text x="150" y="144" font-size="13" font-weight="700" fill="#C9541A">or mouse</text>
+  </g>
+  <text x="320" y="420" font-size="16" font-weight="800" fill="#2B2A2E">2. Wren draws</text>
+  <text x="320" y="442" font-size="13" fill="#2B2A2E">She traces a rough circle and it becomes</text>
+  <text x="320" y="460" font-size="13" fill="#2B2A2E">a real ball in the world. But it's just a ball.</text>
+
+  <!-- Panel 3: Ollie writes -->
+  <g transform="translate(610,90)">
+    <use href="#scene"/>
+    <use href="#wren" transform="translate(16,200)"/>
+    <use href="#ollie" transform="translate(42,200)"/>
+    <!-- word sticker thrown from Ollie -->
+    <path d="M44 156 Q36 70 92 98" fill="none" stroke="#2F5DA8" stroke-width="2" stroke-dasharray="4 5"/>
+    <!-- the ball, now a balloon lifting off -->
+    <circle cx="80" cy="128" r="22" fill="#FFB27A" stroke="#FF8A3D" stroke-width="5"/>
+    <path d="M80 150 Q74 168 80 186" fill="none" stroke="#2B2A2E" stroke-width="2"/>
+    <path d="M122 150 v-26 m-6 8 l6 -8 l6 8" fill="none" stroke="#2B2A2E" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(104,108) rotate(-10)">
+      <rect x="-32" y="-14" width="64" height="28" rx="6" fill="#FFFFFF" stroke="#2F5DA8" stroke-width="3"/>
+      <text x="0" y="6" text-anchor="middle" font-size="15" font-weight="800" fill="#2F5DA8">FLOAT</text>
+    </g>
+    <text x="160" y="150" font-size="13" font-weight="700" fill="#2F5DA8">stick a word</text>
+    <text x="160" y="167" font-size="13" font-weight="700" fill="#2F5DA8">on it</text>
+  </g>
+  <text x="610" y="420" font-size="16" font-weight="800" fill="#2B2A2E">3. Ollie writes</text>
+  <text x="610" y="442" font-size="13" fill="#2B2A2E">He throws the word FLOAT onto the ball.</text>
+  <text x="610" y="460" font-size="13" fill="#2B2A2E">Now it's a balloon.</text>
+
+  <!-- Panel 4: together -->
+  <g transform="translate(900,90)">
+    <use href="#scene"/>
+    <circle cx="136" cy="70" r="30" fill="#FFB27A" stroke="#FF8A3D" stroke-width="5"/>
+    <line x1="136" y1="100" x2="136" y2="128" stroke="#2B2A2E" stroke-width="2"/>
+    <line x1="112" y1="128" x2="160" y2="128" stroke="#2B2A2E" stroke-width="3"/>
+    <use href="#wren" transform="translate(120,175)"/>
+    <use href="#ollie" transform="translate(152,175)"/>
+    <line x1="120" y1="139" x2="120" y2="128" stroke="#2B2A2E" stroke-width="2"/>
+    <line x1="152" y1="139" x2="152" y2="128" stroke="#2B2A2E" stroke-width="2"/>
+    <path d="M60 60 h28 M54 78 h30 M62 96 h24" stroke="#2B2A2E" stroke-width="2" stroke-linecap="round"/>
+    <path d="M200 110 l10 12 l20 -26" fill="none" stroke="#39C97A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="900" y="420" font-size="16" font-weight="800" fill="#2B2A2E">4. Together</text>
+  <text x="900" y="442" font-size="13" fill="#2B2A2E">Both grab on and float over the lava</text>
+  <text x="900" y="460" font-size="13" fill="#2B2A2E">to the flag. Puzzle solved!</text>
+
+  <text x="600" y="490" text-anchor="middle" font-size="14" font-weight="700" fill="#2B2A2E">Wren alone gets a ball that just sits there. Ollie alone has nothing to put the word on. Only together does it fly.</text>
+</svg>

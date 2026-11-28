@@ -1,5 +1,35 @@
 # 02 · Gameplay & Co-op Design
 
+## In plain words: what do you actually do?
+
+![How the co-op works, step by step](../design/storyboard-balloon.svg)
+
+It plays like a normal 3D platformer: both players run, jump and climb. On top of that, each player has **one special power**:
+
+- **Player 1 (Wren) has a magic pen.** Hold a button and trace a shape with the stick or mouse. When you let go, the shape becomes a **real object** in the world. You don't need to draw well: the game recognizes rough shapes and cleans them up.
+  - a line → a plank you can walk on
+  - a circle → a ball / wheel / bubble
+  - a zigzag → a spring
+- **Player 2 (Ollie) has word stickers.** Pick a word and throw it onto anything. That thing **changes**:
+  - `FLOAT` → it floats up
+  - `BIG` → it becomes huge
+  - `BOUNSY` → it becomes a trampoline
+  - `HEAVY` → it becomes super heavy
+
+**The trick:** each power is weak alone. Wren's drawings are just plain shapes, and Ollie's words need something to stick to. **Every puzzle needs one of each.** So the game is really the two players talking: *"Draw me a ball!" "Okay, now make it float!"*
+
+More examples:
+
+| Problem | Wren draws | Ollie writes | Result |
+|---|---|---|---|
+| A gap over lava | a circle | `FLOAT` | A balloon carries both across |
+| A ledge too high | a zigzag | `BIG` | A giant spring launches them up |
+| A door that opens with a pressure plate | a circle | `HEAVY` | A heavy ball rolls on and holds the plate down |
+| A river too deep to wade | a line (a plank) | `FLOAT` | A raft they ride downstream together |
+| Same high ledge, different idea | a line (a ramp) | `BOUNSY` | A bouncy ramp. Many puzzles have several answers. |
+
+---
+
 ## The core loop: Draw → Write → Go
 
 ```
