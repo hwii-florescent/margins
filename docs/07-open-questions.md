@@ -59,3 +59,4 @@ Record decisions here as we make them.
 | 2026-11-28 | **Chapter 1 prototype:** Crayon + Kazoo, 4 rooms, split-screen, gamepads first, levels built from data | Answer the Phase 1 gate cheaply; the owner plays with two gamepads | Owner |
 | 2026-11-28 | **Builds: Web + macOS**; Mac testing postponed, Linux + browser first | The owner plays on a Mac and in the browser | Owner |
 | 2026-11-28 | Downloaded tools are verified against official SHA-512 sums before running | Supply-chain safety, raised by the plan's red-team review | Owner |
+| 2026-11-28 | **Shared respawn checkpoint** kept: a player who falls respawns at the latest checkpoint either player reached | Nobody gets stuck behind; it's safe because neither player can reach a new checkpoint alone | Owner |

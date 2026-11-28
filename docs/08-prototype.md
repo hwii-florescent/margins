@@ -82,7 +82,7 @@ Progress runs along one path. Rooms 1–2 are at ground level, and rooms 3–4 s
 
 **No soft-locks:** if the bird fades, Wren can recolor it from the plateau edge.
 
-**Falling in lava** respawns that player at the latest checkpoint. There's one at the start of each room and one on each platform in room 3.
+**Falling in lava** respawns that player at the latest checkpoint either player has reached, so a partner who's behind catches up. That's deliberate: it prevents soft-locks, and it's safe because nobody can reach a new checkpoint alone. There's one at the start of each room and one on each platform in room 3.
 
 ## Tuning
 
