@@ -1,0 +1,131 @@
+{
+  "$comment": "Source of truth for THE MARGINS color tokens. Run `python3 tools/build_palette_sheet.py` after editing to regenerate design/palette-sheet.svg. The engine should import this file too.",
+  "version": "0.1.0",
+  "core": {
+    "title": "Core / Brand",
+    "note": "Used everywhere: UI, logo, outlines, paper base.",
+    "swatches": [
+      { "token": "paper",       "name": "Sketchbook Paper",   "hex": "#F7F1E3", "use": "Base paper, UI background" },
+      { "token": "graphite",    "name": "Graphite",           "hex": "#2B2A2E", "use": "Outlines, body text" },
+      { "token": "highlight",   "name": "Doodle Yellow",      "hex": "#FFD23F", "use": "Interactables (always with wobble outline)" },
+      { "token": "blank",       "name": "The Blank",          "hex": "#E4E6EA", "use": "Erased areas, antagonist" },
+      { "token": "blankShadow", "name": "Blank Shadow",       "hex": "#A9B1BD", "use": "Blank edges, Eraser minions" }
+    ]
+  },
+  "players": {
+    "title": "Players",
+    "note": "Orange vs. blue is the safest pair for color-blind players. Always paired with a shape too.",
+    "swatches": [
+      { "token": "wren",       "name": "Wren Tangerine",      "hex": "#FF8A3D", "use": "Wren: UI, cursor, strokes. Shape: triangle" },
+      { "token": "wrenDeep",   "name": "Wren Ember",          "hex": "#C9541A", "use": "Wren shadows / pressed states" },
+      { "token": "ollie",      "name": "Ollie Ballpoint",     "hex": "#2F5DA8", "use": "Ollie: UI, cursor, words. Shape: circle" },
+      { "token": "ollieLight", "name": "Ollie Sky",           "hex": "#8FB3E8", "use": "Ollie highlights / hover states" }
+    ]
+  },
+  "chapters": [
+    {
+      "id": "prologue", "title": "P · The Attic", "age": "32", "medium": "Real world",
+      "mood": "Muted, dusty, rainy. Lowest saturation in the game.",
+      "swatches": [
+        { "name": "Attic Dust",   "hex": "#C9A66B" },
+        { "name": "Old Wood",     "hex": "#6E4F3A" },
+        { "name": "Rain Window",  "hex": "#8FA9B8" },
+        { "name": "Bulb Warm",    "hex": "#F2C77B" },
+        { "name": "Shadow Plum",  "hex": "#2C2433" }
+      ]
+    },
+    {
+      "id": "ch1", "title": "1 · Crayon Country", "age": "7", "medium": "Wax crayon on construction paper",
+      "mood": "Maximum saturation, primaries, wonder. Slightly 'off' crayon hues.",
+      "swatches": [
+        { "name": "Construction Cream", "hex": "#F8F1DE" },
+        { "name": "Grass Crayon",       "hex": "#6CBF3F" },
+        { "name": "Sky Crayon",         "hex": "#5BC0EB" },
+        { "name": "Sun Crayon",         "hex": "#FFCF2E" },
+        { "name": "Apple Red",          "hex": "#E63A35" },
+        { "name": "Grape",              "hex": "#7B4FB8" }
+      ]
+    },
+    {
+      "id": "ch2", "title": "2 · The Cardboard Kingdom", "age": "9", "medium": "Cardboard, tape, marker, stickers",
+      "mood": "Warm and earthy, with pops of sticker color.",
+      "swatches": [
+        { "name": "Kraft",          "hex": "#C9A46C" },
+        { "name": "Corrugate",      "hex": "#9A7448" },
+        { "name": "Packing Tape",   "hex": "#D9D4C7" },
+        { "name": "Marker Black",   "hex": "#1F1D1D" },
+        { "name": "Sticker Pink",   "hex": "#FF5C9D" },
+        { "name": "Sticker Green",  "hex": "#39C97A" }
+      ]
+    },
+    {
+      "id": "ch3", "title": "3 · The Panel Seas", "age": "11", "medium": "Photocopied homemade comic",
+      "mood": "Bold CMYK print, high contrast, halftone dots.",
+      "swatches": [
+        { "name": "Newsprint",        "hex": "#F1E6CC" },
+        { "name": "Process Cyan",     "hex": "#00A3D9" },
+        { "name": "Process Magenta",  "hex": "#E0338A" },
+        { "name": "Process Yellow",   "hex": "#FFE347" },
+        { "name": "Key Black",        "hex": "#161616" }
+      ]
+    },
+    {
+      "id": "ch4", "title": "4 · Notebook Nights", "age": "14", "medium": "Ballpoint on lined & graph paper",
+      "mood": "Dark, cool, lamp-lit. First desaturation dip.",
+      "swatches": [
+        { "name": "Night Desk",   "hex": "#1E2233" },
+        { "name": "Graph Paper",  "hex": "#EAF0F2" },
+        { "name": "Ruled Blue",   "hex": "#86AEDC" },
+        { "name": "Ballpoint",    "hex": "#2A3A9E" },
+        { "name": "Margin Red",   "hex": "#E25B66" },
+        { "name": "Lamp Glow",    "hex": "#FFC56E" }
+      ]
+    },
+    {
+      "id": "ch5", "title": "5 · The Unfinished", "age": "17", "medium": "Pencil sketch, construction lines",
+      "mood": "Near-monochrome. The only color is non-photo blue, plus whatever players ink.",
+      "swatches": [
+        { "name": "Tracing Paper",   "hex": "#EFEDE6" },
+        { "name": "Smudge",          "hex": "#BDBBB6" },
+        { "name": "Graphite Mid",    "hex": "#77777A" },
+        { "name": "Graphite Dark",   "hex": "#2E2E30" },
+        { "name": "Non-Photo Blue",  "hex": "#8EC3EA" }
+      ]
+    },
+    {
+      "id": "ch6", "title": "6 · A New Page", "age": "32", "medium": "Watercolor + ink",
+      "mood": "Soft, full-spectrum, harmonious. Wren's orange and Ollie's blue finally mix.",
+      "swatches": [
+        { "name": "Cotton Paper",  "hex": "#FBF7EE" },
+        { "name": "Wash Rose",     "hex": "#E9A1A6" },
+        { "name": "Wash Sage",     "hex": "#9BBF9C" },
+        { "name": "Wash Indigo",   "hex": "#3E4F8C" },
+        { "name": "Gold Leaf",     "hex": "#D8A443" }
+      ]
+    },
+    {
+      "id": "epilogue", "title": "E · Morning", "age": "32", "medium": "Real world",
+      "mood": "Same attic as the prologue, now in warm morning light.",
+      "swatches": [
+        { "name": "Morning Wall",  "hex": "#F3E2C4" },
+        { "name": "Sunbeam",       "hex": "#FFD9A0" },
+        { "name": "Warm Wood",     "hex": "#9C6B48" },
+        { "name": "Clear Sky",     "hex": "#A9D3EE" },
+        { "name": "Soft Shadow",   "hex": "#6B5560" }
+      ]
+    }
+  ],
+  "colorScript": {
+    "$comment": "Overall saturation 0-1 per beat, used for the color-script strip.",
+    "beats": [
+      { "id": "prologue", "saturation": 0.25 },
+      { "id": "ch1",      "saturation": 1.0  },
+      { "id": "ch2",      "saturation": 0.75 },
+      { "id": "ch3",      "saturation": 0.9  },
+      { "id": "ch4",      "saturation": 0.5  },
+      { "id": "ch5",      "saturation": 0.1  },
+      { "id": "ch6",      "saturation": 0.8  },
+      { "id": "epilogue", "saturation": 0.55 }
+    ]
+  }
+}

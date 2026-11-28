@@ -1,0 +1,54 @@
+# 07 · Open Questions & Decision Log
+
+The decisions we need to make next, roughly in priority order. Each one has a **current recommendation** so we can keep moving until we decide.
+
+## 🔴 Decide first (these change everything else)
+
+### Q1. Who's on the team, and what can they do?
+Programming? 3D art? 2D art? Writing? Music? How many hours a week?
+- **Affects:** engine pick, scope, timeline.
+- **Current assumption:** 2–4 people, mostly new to all three engines → Godot.
+
+### Q2. Is this a passion project or a commercial release?
+- **Affects:** budget for VO, music and porting; Steam strategy; publisher pitching.
+- **Current assumption:** commercial indie release on Steam, built to be pitchable after the vertical slice.
+
+### Q3. Does *The Margins* concept resonate, or do we pivot?
+- Options: **A · The Margins** (recommended), **B · Curtain Call**, **C · Low Tide** (see [Story › Alternatives](01-story.md#alternative-concepts-in-case-we-pivot)), or mix and match.
+
+### Q4. Full 3D, 2.5D, or a mix?
+- **Full 3D** is closest to the genre feel; it's the most expensive.
+- **2.5D** is cheaper and suits "paper" well, but it's less spatial for co-op puzzles.
+- **Recommendation:** 3D with authored cameras, and some 2.5D sections (Ch3 comic, Ch4 notebook). This scope lever is already in the roadmap.
+
+## 🟡 Decide during Phase 0
+
+| # | Question | Recommendation |
+|---|---|---|
+| Q5 | Platforms: PC + Deck first, consoles later? | Yes. Console via porting partner post-launch. |
+| Q6 | Online co-op at launch, or couch-only first? | Both at launch; online is essential for a 2-player-only game. Couch first in the prototype. |
+| Q7 | Buddy Pass (one copy, friend plays free)? | Yes. It's a huge reach multiplier for 2-player-only games. |
+| Q8 | Character identity: names, genders, backgrounds of Wren & Ollie | Current draft is a placeholder. Workshop with the writer and get sensitivity reads where needed. |
+| Q9 | How heavy should the grief storyline be? | Keep Dad's funeral as the emotional core, but make sure Ch1–3 are mostly joy. Target E10+ / PEGI 7–12. |
+| Q10 | Can players pick Wren or Ollie, or are they fixed to P1/P2? | Free choice at start, locked per save. |
+| Q11 | Game length | 6–8 hours; tune after the vertical slice. |
+| Q12 | Working title | *The Margins* for now. Check trademark/Steam conflicts before going public. |
+
+## 🟢 Can wait until the vertical slice
+
+- Voice casting approach (known actors vs. newcomers; record leads together?)
+- FMOD vs. native audio for production
+- Dialogue tool (Dialogic 2 vs. Yarn Spinner)
+- Localization languages at launch
+- Free Page mode: shareable creations? Workshop support?
+- Publisher vs. self-publish vs. crowdfunding
+
+---
+
+## Decision log
+
+Record decisions here as we make them.
+
+| Date | Decision | Why | Who |
+|---|---|---|---|
+| 2026-11-28 | Repo created; *The Margins* drafted as the lead concept | Best fit for "cooperative + creative" | — |
