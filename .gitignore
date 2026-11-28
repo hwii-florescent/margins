@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 *.blend1
 .venv-blender/
+.godot/
+build/
+node_modules/
+test-results/
+playwright-report/
