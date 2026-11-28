@@ -1,7 +1,7 @@
 ---
 title: "Chapter 1 co-op gameplay prototype (Godot)"
 description: "A playable Godot 4.7 prototype of Chapter 1's co-op gameplay (Crayon + Kazoo) with split-screen, four challenge rooms, automated tests, builds, and the prototype design doc."
-status: pending
+status: completed
 priority: P1
 effort: 2d
 branch: feat/ch1-coop-prototype
@@ -45,12 +45,12 @@ A playable Godot 4.7 prototype of Chapter 1's co-op gameplay (Crayon + Kazoo) wi
 
 ## Success Criteria
 
-- [ ] The Godot download passes the integrity gate (official SHA-512 match recorded here) before Godot runs.
-- [ ] `./tools/run-godot-tests.sh --self-check` proves the runner catches failed asserts, runtime errors, hangs, zero-assert tests and parse errors; `./tools/run-godot-tests.sh` then exits 0 with every test passing.
-- [ ] Every room, and one full start-to-goal playthrough, is completed in simulation using only simulated controller input; solo jump + glide can't cross any lava gap.
-- [ ] Screenshots from a real render show split-screen, readable orange ▲ / blue ● cues, and the palette look.
-- [ ] Verified-template Web and macOS builds exist (Mac zip with SHA-256), and the current web build boots to `playing` in headless Chromium.
-- [ ] `docs/08-prototype.md` explains how to play, the controls, each room's design, tuning values, and a playtest script.
+- [x] The Godot download passes the integrity gate (official SHA-512 match recorded below) before Godot runs.
+- [x] `./tools/run-godot-tests.sh --self-check` proves the runner catches failed asserts, runtime errors, hangs, zero-assert tests and parse errors; `./tools/run-godot-tests.sh` then exits 0 with every test passing. *(16 files, 48 tests.)*
+- [x] Every room, and one full start-to-goal playthrough, is completed in simulation using only simulated controller input; solo jump + glide can't cross any lava gap. *(test_room1–4_sim, test_chapter_playthrough_sim, test_solo_bypass_sim)*
+- [x] Screenshots from a real render show split-screen, readable orange ▲ / blue ● cues, and the palette look. *(design/renders/prototype/, Xvfb + Mesa software GL)*
+- [x] Verified-template Web and macOS builds exist (Mac zip with SHA-256), and the current web build boots to `playing` in headless Chromium. *(The Mac build is exported but not launched yet; the user postponed Mac testing.)*
+- [x] `docs/08-prototype.md` explains how to play, the controls, each room's design, tuning values, and a playtest script.
 
 ## Risks
 
@@ -102,6 +102,25 @@ Verified: `design/palettes.json:19` (wren `#FF8A3D`), `docs/06-roadmap.md:24` (1
 - Phase 1: input setup prioritizes joypads (deadzone, button map); keyboard stays as fallback.
 - Phase 3: HUD and title screen show gamepad prompts first.
 - Phase 4: export presets Web + macOS instead of Linux + Windows.
+
+## Implementation Notes (differences from the phase files)
+
+- Lava, checkpoint and goal triggers share one `zone.gd` (with a `kind`) instead of three scripts.
+- The `start` action also confirms (results screen); no separate `confirm` action was needed.
+- Builds go to `exports/`, not `build/`: the installed AgentKit context hook blocks `build/` and `dist/` paths.
+- The browser test is `tests/e2e/web-smoke.test.cjs` (CommonJS, so the preinstalled Playwright library resolves).
+- Test helpers live in `game/tests/support/`; marker and HUD tests share `test_markers_hud.gd`, and respawn and goal share `test_respawn_goal_sim.gd`.
+- The caterpillar's full length is tail inset 0.5 m + gap 8 m + overhang 1 m = 9.5 m.
+- `rendering/textures/vram_compression/import_etc2_astc` is on (required for universal macOS exports).
+- HUD player shapes are drawn instead of typed, because the web build's font has no ▲ / ● glyphs.
+
+## Integrity Gate
+
+### Result — 2026-11-28: PASSED
+- Official `SHA512-SUMS.txt` for 4.7.2-stable, fetched from the SourceForge mirror of the GitHub release (`sourceforge.net/projects/godot-engine.mirror/files/4.7.2-stable/`), since GitHub is unreachable from this session and the user couldn't check from their computer.
+- `Godot_v4.7.2-stable_linux.x86_64.zip`: official `9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65`. The download from downloads.godotengine.org matches exactly.
+- `Godot_v4.7.2-stable_export_templates.tpz`: official `ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079` (pinned in `tools/export-builds.sh`).
+- User direction: Mac testing is postponed; test on Linux and in the browser first.
 
 ## Red Team Review
 

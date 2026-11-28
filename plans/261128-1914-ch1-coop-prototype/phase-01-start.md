@@ -1,7 +1,7 @@
 ---
 phase: 1
 title: "Phase 1: Start"
-status: pending
+status: done
 priority: P1
 effort: "5h"
 dependencies: []

@@ -1,7 +1,7 @@
 ---
 phase: 3
 title: "Phase 3: Rendering-And-Split-Screen"
-status: pending
+status: done
 priority: P1
 effort: "5h"
 dependencies: [2]
