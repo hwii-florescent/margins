@@ -12,6 +12,8 @@ const CrayonTool = preload("res://scripts/game/crayon_tool.gd")
 const KazooTool = preload("res://scripts/game/kazoo_tool.gd")
 const Zone = preload("res://scripts/game/zone.gd")
 const GameState = preload("res://scripts/game/game_state.gd")
+const CueMarker = preload("res://scripts/render/cue_markers.gd")
+const Looks = preload("res://scripts/render/looks.gd")
 
 
 static func build(data: Dictionary = LevelData.chapter_one()) -> Node3D:
@@ -26,6 +28,12 @@ static func build(data: Dictionary = LevelData.chapter_one()) -> Node3D:
 	level.add_child(geometry)
 	for p in data["platforms"]:
 		geometry.add_child(_box_body(p["center"], p["size"]))
+	for lava in data["lava"]:
+		# Lava surface sits just under the gap's edges so the danger is visible from the cameras.
+		var glow := _mesh(BoxMesh.new(), Looks.flat("ch1.Apple Red"), lava["center"] + Vector3(0, lava["size"].y / 2.0 - 0.9, 0))
+		(glow.mesh as BoxMesh).size = Vector3(lava["size"].x + 0.4, 0.2, lava["size"].z + 0.4)
+		geometry.add_child(glow)
+	geometry.add_child(_goal_flag(data["goal"]["center"] + Vector3(3.0, -1.75, 0)))
 
 	for cp in data["checkpoints"]:
 		level.game_state.checkpoints.append({
@@ -53,11 +61,19 @@ static func build(data: Dictionary = LevelData.chapter_one()) -> Node3D:
 	_add_drawing(level, drawings, Bird.new(bird_data["low"], bird_data["high"]), bird_data["name"])
 	var cloud_data: Dictionary = data["cloud"]
 	for i in cloud_data["flowers"].size():
-		var flower := Flower.new(Vector3(0, LevelData.PLATEAU, cloud_data["flowers"][i]), LevelData.FLOWER_HEIGHTS[i])
+		var flower := Flower.new(Vector3(0, LevelData.PLATEAU, cloud_data["flowers"][i]), LevelData.FLOWER_HEIGHTS[i], i)
 		flower.name = "Flower%d" % (i + 1)
 		drawings.add_child(flower)
 		level.flowers.append(flower)
 	_add_drawing(level, drawings, Cloud.new(cloud_data["position"], level.flowers), cloud_data["name"])
+
+	var markers := Node3D.new()
+	markers.name = "Markers"
+	level.add_child(markers)
+	for drawing in level.drawings:
+		var marker: Node3D = CueMarker.new(drawing, 2.2 if drawing.name == "cloud" else 1.6)
+		markers.add_child(marker)
+		drawing.set_meta("marker", marker)
 
 	for id in ["p1", "p2"]:
 		var player: CharacterBody3D = Player.new()
@@ -81,12 +97,38 @@ static func _box_body(center: Vector3, size: Vector3) -> StaticBody3D:
 	box.size = size
 	shape.shape = box
 	body.add_child(shape)
-	var mesh := MeshInstance3D.new()
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = size
-	mesh.mesh = box_mesh
-	body.add_child(mesh)
+	var cliff := BoxMesh.new()
+	cliff.size = size
+	body.add_child(_mesh(cliff, Looks.toon("ch2.Kraft"), Vector3.ZERO))
+	var grass := BoxMesh.new()
+	grass.size = Vector3(size.x + 0.1, 0.3, size.z + 0.1)
+	body.add_child(_mesh(grass, Looks.toon("ch1.Grass Crayon"), Vector3(0, size.y / 2.0 - 0.12, 0)))
 	return body
+
+
+static func _mesh(mesh: Mesh, material: Material, position: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = material
+	mi.position = position
+	return mi
+
+
+static func _goal_flag(base: Vector3) -> Node3D:
+	var flag := Node3D.new()
+	flag.name = "GoalFlag"
+	flag.position = base
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.06
+	pole.bottom_radius = 0.06
+	pole.height = 3.0
+	flag.add_child(_mesh(pole, Looks.toon("graphite"), Vector3(0, 1.5, 0)))
+	var cloth := PrismMesh.new()
+	cloth.size = Vector3(1.0, 1.3, 0.08)
+	var cloth_mi := _mesh(cloth, Looks.toon("highlight"), Vector3(0.65, 2.5, 0))
+	cloth_mi.rotation.z = -PI / 2.0
+	flag.add_child(cloth_mi)
+	return flag
 
 
 static func _add_zone(level: Node3D, parent: Node3D, kind: String, data: Dictionary, index: int) -> void:

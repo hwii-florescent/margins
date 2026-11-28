@@ -7,12 +7,13 @@ signal state_changed
 
 const DrawingState = preload("res://scripts/core/drawing_state.gd")
 const Motion = preload("res://scripts/core/motion.gd")
+const Looks = preload("res://scripts/render/looks.gd")
 
 var state := DrawingState.new()
 var motion: Motion
 var body: AnimatableBody3D
 var shape: CollisionShape3D
-var visual: MeshInstance3D
+var parts: Array = []  ## [MeshInstance3D, palette key] pairs, restyled when the state changes
 
 
 func _init(motion_: Motion = null) -> void:
@@ -29,9 +30,7 @@ func _ready() -> void:
 	shape = CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	body.add_child(shape)
-	visual = MeshInstance3D.new()
-	visual.mesh = BoxMesh.new()
-	body.add_child(visual)
+	_build_visual()
 	_update_pose()
 	_apply_state()
 
@@ -80,10 +79,47 @@ func _physics_process(delta: float) -> void:
 
 func _apply_state() -> void:
 	shape.disabled = not state.is_solid()
+	for part in parts:
+		part[0].material_override = Looks.toon(part[1]) if state.is_solid() else Looks.outline_only()
 	state_changed.emit()
 
 
-## Override: place `body` and size `shape` / `visual` from motion.progress().
+## Adds a visual part under the body. Colored in: toon material of `key`; outline: Wren's dotted cue.
+func add_part(mesh: Mesh, key: String, offset := Vector3.ZERO, scale_ := Vector3.ONE, rotation_ := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = offset
+	mi.scale = scale_
+	mi.rotation = rotation_
+	body.add_child(mi)
+	parts.append([mi, key])
+	return mi
+
+
+static func sphere(radius: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = radius
+	m.height = radius * 2.0
+	m.radial_segments = 24
+	m.rings = 12
+	return m
+
+
+static func cylinder(top: float, bottom: float, height: float) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = top
+	m.bottom_radius = bottom
+	m.height = height
+	m.radial_segments = 16
+	return m
+
+
+## Override: build visual parts with add_part().
+func _build_visual() -> void:
+	pass
+
+
+## Override: place `body`, size `shape` and move parts from motion.progress().
 func _update_pose() -> void:
 	pass
 
