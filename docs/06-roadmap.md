@@ -14,6 +14,11 @@ It fits the theme: **prototype it on actual paper first.**
 ## Phase 1: Core mechanic prototype *(6–8 weeks)*
 Gray-box only, no final art.
 
+> **Status (2026-11-28): Chapter 1 prototype playable, ready for the playtest gate.**
+> [08 · Prototype](08-prototype.md) has Crayon + Kazoo, four rooms (sequence, timing, hold & go, juggle), local split-screen and gamepads, plus a playtest script.
+> Not built yet: Chapter 2 tools, carry and ping, LAN online, the Doodle Duel, and the lamp drawing.
+> The gate itself still needs 8–10 playtest pairs.
+
 - Both characters: movement, glide, carry, revive, ping.
 - **Chapter 1 tools:** Crayon + Kazoo, with 4 drawing types (caterpillar, bird, cloud, lamp).
 - **Chapter 2 tools:** Tape Gun + Scissors, so we prove the "new pair per chapter" idea early.
