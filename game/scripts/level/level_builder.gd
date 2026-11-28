@@ -30,9 +30,9 @@ static func build(data: Dictionary = LevelData.chapter_one()) -> Node3D:
 		geometry.add_child(_box_body(p["center"], p["size"]))
 	for lava in data["lava"]:
 		# Lava surface sits just under the gap's edges so the danger is visible from the cameras.
-		var glow := _mesh(BoxMesh.new(), Looks.flat("ch1.Apple Red"), lava["center"] + Vector3(0, lava["size"].y / 2.0 - 0.9, 0))
-		(glow.mesh as BoxMesh).size = Vector3(lava["size"].x + 0.4, 0.2, lava["size"].z + 0.4)
-		geometry.add_child(glow)
+		var glow := BoxMesh.new()
+		glow.size = Vector3(lava["size"].x + 0.4, 0.2, lava["size"].z + 0.4)
+		geometry.add_child(_mesh(glow, Looks.flat("ch1.Apple Red"), lava["center"] + Vector3(0, lava["size"].y / 2.0 - 0.9, 0)))
 	geometry.add_child(_goal_flag(data["goal"]["center"] + Vector3(3.0, -1.75, 0)))
 
 	for cp in data["checkpoints"]:

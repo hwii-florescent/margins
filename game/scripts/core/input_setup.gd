@@ -64,10 +64,6 @@ func is_waiting(player: String) -> bool:
 	return _waiting[player]
 
 
-func is_joined(player: String) -> bool:
-	return pad_of[player] != -1 and not _waiting[player]
-
-
 func reset_pads() -> void:
 	for player in PLAYERS:
 		_bind_pad(player, -1)

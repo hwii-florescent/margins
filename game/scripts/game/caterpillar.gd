@@ -5,9 +5,13 @@ extends "res://scripts/game/drawing.gd"
 const WIDTH := 2.4
 const HEIGHT := 0.6
 const CURLED_LENGTH := 1.2
+const SEGMENTS := 13
+const SEGMENT_SPACING := 0.8
 
 var tail := Vector3.ZERO  ## Where the caterpillar's tail rests (near edge of the gap).
 var full_length := 9.5
+var _segments: Array = []
+var _head: Node3D
 
 
 func _init(tail_: Vector3 = Vector3.ZERO, full_length_: float = 9.5) -> void:
@@ -29,20 +33,12 @@ func aim_point() -> Vector3:
 	return tail + Vector3(0, HEIGHT / 2.0, -CURLED_LENGTH / 2.0)
 
 
-const SEGMENTS := 13
-const SEGMENT_SPACING := 0.8
-
-var _segments: Array = []
-var _head: Node3D
-
-
 func _build_visual() -> void:
 	for i in SEGMENTS:
 		_segments.append(add_part(sphere(0.5), "ch1.Grass Crayon", Vector3.ZERO, Vector3(2.2, 1.0, 1.0)))
 	_head = Node3D.new()
 	body.add_child(_head)
-	var head := add_part(sphere(0.55), "ch1.Grass Crayon")
-	head.reparent(_head, false)
+	add_part(sphere(0.55), "ch1.Grass Crayon").reparent(_head, false)
 	for side in [-1.0, 1.0]:
 		add_part(sphere(0.17), "paper", Vector3(side * 0.25, 0.25, -0.42)).reparent(_head, false)
 		add_part(sphere(0.08), "graphite", Vector3(side * 0.25, 0.27, -0.56)).reparent(_head, false)

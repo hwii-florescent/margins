@@ -21,11 +21,12 @@ static func pick(origin: Vector3, facing: Vector3, candidates: Array, standing_o
 		if distance > RANGE:
 			continue
 		var flat := Vector3(to.x, 0.0, to.z)
+		var flat_distance := flat.length()
 		var side_angle := 0.0
-		var in_cone := flat.length() < OVERHEAD_RADIUS  # straight above or below
+		var in_cone := flat_distance < OVERHEAD_RADIUS  # straight above or below
 		if not in_cone:
 			side_angle = flat_facing.angle_to(flat.normalized())
-			var up_down_angle := atan2(absf(to.y), flat.length())
+			var up_down_angle := atan2(absf(to.y), flat_distance)
 			in_cone = side_angle <= MAX_SIDE_ANGLE and up_down_angle <= MAX_UP_DOWN_ANGLE
 		if in_cone:
 			var score := distance + side_angle * 4.0
@@ -35,9 +36,10 @@ static func pick(origin: Vector3, facing: Vector3, candidates: Array, standing_o
 	if best != null:
 		return best
 
-	for c in candidates:
-		if c["valid"] and standing_on != null and c["target"] == standing_on:
-			return standing_on
+	if standing_on != null:
+		for c in candidates:
+			if c["valid"] and c["target"] == standing_on:
+				return standing_on
 
 	var nearest = null
 	var nearest_distance := NEARBY_RANGE

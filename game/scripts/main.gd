@@ -10,6 +10,7 @@ const Looks = preload("res://scripts/render/looks.gd")
 
 const PLAYERS := ["p1", "p2"]
 const NAMES := {"p1": "Wren", "p2": "Ollie"}
+const BUILD_ID_PATH := "res://data/build_id.txt"
 
 var state := ""
 var level: Node3D
@@ -22,8 +23,8 @@ var log_lines: Array[String] = []
 
 
 func _ready() -> void:
-	if FileAccess.file_exists("res://data/build_id.txt"):
-		build_id = FileAccess.get_file_as_string("res://data/build_id.txt").strip_edges()
+	if FileAccess.file_exists(BUILD_ID_PATH):
+		build_id = FileAccess.get_file_as_string(BUILD_ID_PATH).strip_edges()
 	_build_views()
 	hud = Hud.new()
 	add_child(hud)
@@ -98,7 +99,9 @@ func _refresh() -> void:
 			var lines := ["Join in!"]
 			for id in PLAYERS:
 				var who := "%s (%s)" % [NAMES[id], "crayon" if id == "p1" else "kazoo"]
-				lines.append("%s: %s" % [who, "READY!" if joined[id] else "press A  ·  keyboard: " + ("Space" if id == "p1" else "Right Shift")])
+				var join_key := "Space" if id == "p1" else "Right Shift"
+				var status := "READY!" if joined[id] else "press A  ·  keyboard: " + join_key
+				lines.append("%s: %s" % [who, status])
 			lines.append("\nBoth ready? Press START (or Enter)" if _all_joined() else "")
 			hud.show_panel("\n".join(lines))
 		"playing":

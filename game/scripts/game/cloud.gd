@@ -5,15 +5,13 @@ const SIZE := Vector3(3.0, 1.2, 2.0)
 const GROW_SPEED := 0.6  ## meters per second
 
 var flowers: Array = []
+var _rain: CPUParticles3D
 
 
 func _init(position_: Vector3 = Vector3.ZERO, flowers_: Array = []) -> void:
 	super(Motion.new())
 	position = position_
 	flowers = flowers_
-
-
-var _rain: CPUParticles3D
 
 
 func _ready() -> void:

@@ -1,27 +1,30 @@
 extends "res://tests/support/test_case.gd"
 
+const PLAYERS := ["p1", "p2"]
+const ACTIONS := ["left", "right", "forward", "back", "jump", "tool"]
+
 
 func _events(action: String) -> Array:
 	return InputMap.action_get_events(action)
 
 
 func test_all_player_actions_exist() -> void:
-	for player in ["p1", "p2"]:
-		for action in ["left", "right", "forward", "back", "jump", "tool"]:
+	for player in PLAYERS:
+		for action in ACTIONS:
 			assert_true(InputMap.has_action("%s_%s" % [player, action]), "%s_%s" % [player, action])
 	assert_true(InputMap.has_action("start"))
 
 
 func test_start_shares_no_event_with_player_actions() -> void:
 	for start_event in _events("start"):
-		for player in ["p1", "p2"]:
-			for action in ["left", "right", "forward", "back", "jump", "tool"]:
+		for player in PLAYERS:
+			for action in ACTIONS:
 				for e in _events("%s_%s" % [player, action]):
 					assert_false(e.is_match(start_event), "start collides with %s_%s" % [player, action])
 
 
 func test_keyboard_keys_differ_between_players() -> void:
-	for action in ["left", "right", "forward", "back", "jump", "tool"]:
+	for action in ACTIONS:
 		for e1 in _events("p1_" + action):
 			if not e1 is InputEventKey:
 				continue

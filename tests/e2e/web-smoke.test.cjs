@@ -76,7 +76,12 @@ test('web build boots, players join, and play starts', { timeout: 240000 }, asyn
   await waitForLine(/^MARGINS_STATE title$/, 10000);
 
   await page.mouse.click(640, 360); // focus the canvas
-  const tap = async (key) => { await page.keyboard.down(key); await page.waitForTimeout(150); await page.keyboard.up(key); await page.waitForTimeout(150); };
+  const tap = async (key) => {
+    await page.keyboard.down(key);
+    await page.waitForTimeout(150);
+    await page.keyboard.up(key);
+    await page.waitForTimeout(150);
+  };
   await tap('Enter');
   await waitForLine(/^MARGINS_STATE join$/, 10000);
   await tap('Space');      // Wren joins
