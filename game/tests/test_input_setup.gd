@@ -57,3 +57,26 @@ func test_disconnected_pad_waits_and_rejoins() -> void:
 	assert_eq(InputSetup.claim(9), "p1", "a new pad takes the waiting slot")
 	assert_false(InputSetup.is_waiting("p1"))
 	InputSetup.reset_pads()
+
+
+func test_same_pad_reconnecting_resumes() -> void:
+	# Godot and browsers usually give a reconnected pad its old id.
+	InputSetup.reset_pads()
+	InputSetup.claim(0)
+	InputSetup.claim(1)
+	InputSetup._on_joy_connection_changed(1, false)
+	assert_true(InputSetup.is_waiting("p2"))
+	InputSetup._on_joy_connection_changed(1, true)
+	assert_false(InputSetup.is_waiting("p2"), "same id back: play resumes")
+	InputSetup._on_joy_connection_changed(1, false)
+	assert_eq(InputSetup.claim(1), "p2", "or its A press reclaims the waiting slot")
+	assert_false(InputSetup.is_waiting("p2"))
+	InputSetup.reset_pads()
+
+
+func test_keyboard_join_keeps_the_slot() -> void:
+	InputSetup.reset_pads()
+	InputSetup.join_keyboard("p1")
+	assert_eq(InputSetup.claim(4), "p2", "a pad can't take Wren's keyboard slot")
+	assert_eq(InputSetup.claim(5), "")
+	InputSetup.reset_pads()

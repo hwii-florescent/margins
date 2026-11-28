@@ -78,7 +78,8 @@ func _new_level() -> void:
 	for id in PLAYERS:
 		cameras[id].target = level.players[id]
 		cameras[id].snap()
-	level.game_state.chapter_completed.connect(func(): _set_state("complete"))
+	# Deferred: completion fires from a physics callback (the goal zone), where pausing physics bodies isn't allowed.
+	level.game_state.chapter_completed.connect(func(): _set_state("complete"), CONNECT_DEFERRED)
 	level.players["p2"].tool_used.connect(_on_kazoo)
 	hud.bind(level)
 	_apply_running()
@@ -145,6 +146,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _try_join(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
+		# Pads join on the join screen; mid-game only a waiting player can be (re)claimed.
+		if state != "join" and not InputSetup.has_waiting():
+			return
 		var slot := InputSetup.claim(event.device)
 		if slot != "":
 			joined[slot] = true
@@ -153,6 +157,7 @@ func _try_join(event: InputEvent) -> void:
 		for id in PLAYERS:
 			if event.is_action_pressed(id + "_jump"):
 				joined[id] = true
+				InputSetup.join_keyboard(id)
 				_refresh()
 
 
@@ -204,18 +209,18 @@ func _screenshot_tour() -> void:
 	_set_state("playing")
 	var p1: Node = level.players["p1"]
 	var p2: Node = level.players["p2"]
-	p1.teleport(Vector3(-0.6, 0.1, -5.6))
-	p2.teleport(Vector3(0.6, 0.1, -4.2))
+	var cat: Node = level.by_name["caterpillar_1"]
+	p1.teleport(cat.tail + Vector3(-0.6, 0.1, 1.0))
+	p2.teleport(cat.tail + Vector3(0.6, 0.1, 2.4))
 	await _ticks(30)
 	await _shot(out_dir, "03-room1-cue")
 
-	var cat: Node = level.by_name["caterpillar_1"]
 	p1.tool.rules.color(cat)
 	cat.toot()
 	await _until(func(): return cat.motion.progress() >= 1.0)
 	cat.toot()  # frozen at full length
-	p1.teleport(Vector3(-0.6, 0.75, -11.0))
-	p2.teleport(Vector3(0.6, 0.1, -6.0))
+	p1.teleport(cat.tail + Vector3(-0.6, 0.75, -4.7))  # on the bridge, over the lava
+	p2.teleport(cat.tail + Vector3(0.6, 0.1, 0.3))
 	await _ticks(30)
 	await _shot(out_dir, "04-room1-bridge")
 
@@ -231,8 +236,8 @@ func _screenshot_tour() -> void:
 	var cloud: Node = level.by_name["cloud"]
 	p1.tool.rules.color(cloud)
 	cloud.toot()
-	p1.teleport(Vector3(-0.6, 6.1, -70.5))
-	p2.teleport(Vector3(0.6, 6.1, -69.5))
+	p1.teleport(Vector3(-0.6, 6.1, cloud.position.z + 6.5))
+	p2.teleport(Vector3(0.6, 6.1, cloud.position.z + 7.5))
 	await _until(func(): return level.flowers[2].height >= 1.8)
 	await _shot(out_dir, "06-room4-rain")
 	level.game_state.complete()

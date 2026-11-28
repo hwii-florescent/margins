@@ -14,7 +14,10 @@ func candidates() -> Array:
 
 
 func current_target(player: Node) -> Node:
-	return Targeting.pick(player.eye_position(), player.facing, candidates(), player.standing_on)
+	var ridden: Node = player.standing_on
+	if ridden != null and _prefer_ridden(ridden) and _is_valid(ridden):
+		return ridden
+	return Targeting.pick(player.eye_position(), player.facing, candidates(), ridden)
 
 
 ## Uses the tool on the current target. Returns the target, or null when nothing is in reach.
@@ -23,6 +26,11 @@ func use(player: Node) -> Node:
 	if target != null:
 		_apply(target)
 	return target
+
+
+## Whether the drawing under the player's feet beats anything in front (e.g. a moving ride).
+func _prefer_ridden(_drawing: Node) -> bool:
+	return false
 
 
 func _is_valid(_drawing: Node) -> bool:

@@ -36,7 +36,7 @@ func test_hud_shows_crayon_count() -> void:
 	var hud := own(Hud.new())
 	hud.bind(sim.level)
 	assert_true(hud.wren_status_text().contains("0 / 2"))
-	await sim.walk_to_z(["p1"], -6.5)
+	await sim.walk_to_z(["p1"], sim.drawing("caterpillar_1").tail.z + 1.0)
 	await sim.tap("p1_tool")
 	hud.refresh()
 	assert_true(hud.wren_status_text().contains("1 / 2"))

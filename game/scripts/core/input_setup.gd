@@ -8,13 +8,15 @@ signal pads_changed
 const PLAYERS := ["p1", "p2"]
 const ACTIONS := ["left", "right", "forward", "back", "jump", "tool"]
 const DEADZONE := 0.2
+const FREE := -1
+const KEYBOARD := -2
 
 const KEYS := {
 	"p1": {"left": KEY_A, "right": KEY_D, "forward": KEY_W, "back": KEY_S, "jump": KEY_SPACE, "tool": KEY_E},
 	"p2": {"left": KEY_LEFT, "right": KEY_RIGHT, "forward": KEY_UP, "back": KEY_DOWN, "jump": KEY_SHIFT, "tool": KEY_SLASH},
 }
 
-var pad_of := {"p1": -1, "p2": -1}
+var pad_of := {"p1": FREE, "p2": FREE}  ## joypad device id, FREE, or KEYBOARD
 var _waiting := {"p1": false, "p2": false}
 
 
@@ -47,37 +49,56 @@ func _register_actions() -> void:
 		InputMap.action_add_event("start", pad_start)
 
 
-## Gives `device` to the first free (or waiting) player. Returns "p1"/"p2", or "" if none.
+## Gives `device` to a player: first to one waiting to rejoin, then to the first free slot.
+## Returns "p1"/"p2", or "" if the pad is already playing or no slot is open.
 func claim(device: int) -> String:
-	if pad_of.values().has(device):
-		return ""
 	for player in PLAYERS:
-		if pad_of[player] == -1 or _waiting[player]:
-			_bind_pad(player, device)
-			_waiting[player] = false
-			pads_changed.emit()
-			return player
+		if pad_of[player] == device and not _waiting[player]:
+			return ""
+	for player in PLAYERS:
+		if _waiting[player]:
+			return _take(player, device)
+	for player in PLAYERS:
+		if pad_of[player] == FREE:
+			return _take(player, device)
 	return ""
+
+
+## A player who joined with the keyboard keeps their slot, so no pad takes it.
+func join_keyboard(player: String) -> void:
+	if pad_of[player] == FREE:
+		pad_of[player] = KEYBOARD
+		pads_changed.emit()
 
 
 func is_waiting(player: String) -> bool:
 	return _waiting[player]
 
 
+func has_waiting() -> bool:
+	return _waiting.values().has(true)
+
+
 func reset_pads() -> void:
 	for player in PLAYERS:
-		_bind_pad(player, -1)
+		_bind_pad(player, FREE)
 		_waiting[player] = false
 	pads_changed.emit()
 
 
+## A pad that disconnects leaves its player waiting; if the same device comes back, play resumes.
 func _on_joy_connection_changed(device: int, connected: bool) -> void:
-	if connected:
-		return
 	for player in PLAYERS:
 		if pad_of[player] == device:
-			_waiting[player] = true
+			_waiting[player] = not connected
 	pads_changed.emit()
+
+
+func _take(player: String, device: int) -> String:
+	_bind_pad(player, device)
+	_waiting[player] = false
+	pads_changed.emit()
+	return player
 
 
 func _bind_pad(player: String, device: int) -> void:
@@ -87,7 +108,7 @@ func _bind_pad(player: String, device: int) -> void:
 		for e in InputMap.action_get_events(name):
 			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
 				InputMap.action_erase_event(name, e)
-	if device < 0:
+	if device < 0:  # FREE or KEYBOARD: no pad bindings
 		return
 	_add_axis(player + "_left", device, JOY_AXIS_LEFT_X, -1.0)
 	_add_axis(player + "_right", device, JOY_AXIS_LEFT_X, 1.0)

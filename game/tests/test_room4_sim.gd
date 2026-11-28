@@ -18,7 +18,7 @@ func test_freezing_the_cloud_stops_growth() -> void:
 	sim.build()
 	await sim.start_room(4)
 	var cloud := sim.drawing("cloud")
-	await sim.walk_to_z(["p1", "p2"], -71.0)
+	await sim.walk_to_z(["p1", "p2"], cloud.position.z + 6.0)
 	await sim.tap("p1_tool")
 	await sim.tap("p2_tool")
 	assert_true(cloud.is_raining())

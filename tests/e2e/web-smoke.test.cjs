@@ -23,14 +23,20 @@ let browser;
 before(async () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'index.html')), 'run tools/export-builds.sh first');
   server = http.createServer((req, res) => {
-    const urlPath = decodeURIComponent(new URL(req.url, `http://${HOST}`).pathname);
+    let urlPath;
+    try {
+      urlPath = decodeURIComponent(new URL(req.url, `http://${HOST}`).pathname);
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
     const file = path.resolve(ROOT, '.' + (urlPath === '/' ? '/index.html' : urlPath));
-    if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) {
+    if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404).end();
       return;
     }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
+    fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
   // Fail loudly if the port is taken instead of drifting to another one.
   await new Promise((resolve, reject) => {
@@ -55,7 +61,11 @@ test('web build boots, players join, and play starts', { timeout: 240000 }, asyn
   page.on('console', (msg) => {
     const text = msg.text();
     lines.push(text);
-    if (/WebGL|not supported|SCRIPT ERROR/i.test(text) && msg.type() === 'error') fatal.push(text);
+    // Godot's own error lines are always fatal; WebGL messages only when they're errors
+    // (Godot logs the WebGL 2.0 device it uses at startup).
+    const engineError = /^(SCRIPT ERROR|USER ERROR|ERROR):/.test(text);
+    const graphicsError = msg.type() === 'error' && /WebGL|not supported/i.test(text);
+    if (engineError || graphicsError) fatal.push(text);
   });
   page.on('pageerror', (err) => fatal.push(String(err)));
 

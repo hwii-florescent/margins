@@ -2,6 +2,7 @@ extends "res://tests/support/test_case.gd"
 ## Room 3, two-drawing juggle: three bridges in a row with only two colored at once.
 
 const Sim = preload("res://tests/support/sim.gd")
+const LevelData = preload("res://scripts/level/level_data.gd")
 
 
 func test_room3_completed_with_inputs_and_juggle() -> void:
@@ -24,6 +25,7 @@ func test_faded_bird_can_be_recolored_from_the_ledge() -> void:
 	await sim.start_room(3)
 	var bird := sim.drawing("bird")
 	assert_true(bird.is_outline())
-	await sim.walk_until(["p1"], "back", func(_id): return sim.z("p1") >= -30.7)
+	var edge: float = LevelData.chapter_one()["plateau_edge"]
+	await sim.walk_until(["p1"], "back", func(_id): return sim.z("p1") >= edge - 0.7)
 	await sim.tap("p1_tool")
 	assert_false(bird.is_outline(), "recolored from 6 m above")

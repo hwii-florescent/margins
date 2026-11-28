@@ -2,6 +2,7 @@ extends "res://tests/support/test_case.gd"
 ## Split-screen wiring and the title → join → playing → complete flow (with its log lines).
 
 const MAIN := preload("res://scenes/main.tscn")
+const LevelData = preload("res://scripts/level/level_data.gd")
 
 
 func _main() -> Node:
@@ -102,3 +103,48 @@ func test_pads_join_in_press_order_and_rejoin() -> void:
 	assert_eq(InputSetup.pad_of["p1"], 7, "a pad rejoins as Wren")
 	assert_eq(main.level.process_mode, Node.PROCESS_MODE_INHERIT, "resumed")
 	InputSetup.reset_pads()
+
+
+func test_same_pad_reconnect_resumes_play() -> void:
+	var main := await _main()
+	await _press_key(KEY_ENTER)
+	await _press_pad_a(0)
+	await _press_pad_a(1)
+	await _press_key(KEY_ENTER)
+	assert_eq(main.state, "playing")
+	InputSetup._on_joy_connection_changed(1, false)
+	await wait_physics_frames(2)
+	assert_eq(main.level.process_mode, Node.PROCESS_MODE_DISABLED, "paused")
+	InputSetup._on_joy_connection_changed(1, true)
+	await wait_physics_frames(2)
+	assert_eq(main.level.process_mode, Node.PROCESS_MODE_INHERIT, "the same pad coming back resumes play")
+	InputSetup.reset_pads()
+
+
+func test_keyboard_wren_and_pad_ollie() -> void:
+	var main := await _main()
+	await _press_key(KEY_ENTER)
+	await _press_key(KEY_SPACE)
+	await _press_pad_a(3)
+	assert_eq(InputSetup.pad_of["p2"], 3, "the pad joins as Ollie, not over keyboard Wren")
+	await _press_key(KEY_ENTER)
+	assert_eq(main.state, "playing")
+	await _press_pad_a(6)
+	assert_eq(InputSetup.pad_of["p1"], InputSetup.KEYBOARD, "a stray pad mid-game takes no slot")
+	assert_eq(main.level.process_mode, Node.PROCESS_MODE_INHERIT)
+	InputSetup.reset_pads()
+
+
+func test_finishing_through_the_goal_zone() -> void:
+	# The real path: both players walk into the goal zone (a physics callback), no engine errors.
+	var main := await _main()
+	await _press_key(KEY_ENTER)
+	await _press_key(KEY_SPACE)
+	await _press_key(KEY_SHIFT, KEY_LOCATION_RIGHT)
+	await _press_key(KEY_ENTER)
+	var goal_z: float = LevelData.chapter_one()["goal_z"]
+	main.level.players["p1"].teleport(Vector3(-0.6, 10.6, goal_z))
+	main.level.players["p2"].teleport(Vector3(0.6, 10.6, goal_z))
+	await wait_physics_frames(10)
+	assert_eq(main.state, "complete")
+	assert_eq(main.level.process_mode, Node.PROCESS_MODE_DISABLED)

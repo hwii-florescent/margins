@@ -21,16 +21,22 @@ if [[ "$version" != 4.7.2.stable* ]]; then
 fi
 
 # Build Godot's import cache (.godot/) so a fresh checkout works.
-if ! "$GODOT" --headless --path "$PROJECT" --import >/tmp/margins-import.log 2>&1; then
-  echo "Godot import failed; see /tmp/margins-import.log" >&2
+import_log="$(mktemp)"
+if ! "$GODOT" --headless --path "$PROJECT" --import >"$import_log" 2>&1; then
+  echo "Godot import failed; see $import_log" >&2
   exit 2
 fi
+rm -f "$import_log"
+
+# GNU timeout (Linux) or gtimeout (macOS coreutils); without either, the runner's own watchdog still applies.
+TIMEOUT_CMD="$(command -v timeout || command -v gtimeout || true)"
+[[ -n "$TIMEOUT_CMD" ]] || echo "warning: no timeout command; relying on the in-game watchdog" >&2
 
 # run_file RES_PATH TIMEOUT -> 0 when the file passed
 run_file() {
   local out status
   set +e
-  out="$(timeout "$2" "$GODOT" --headless --fixed-fps 60 --path "$PROJECT" \
+  out="$(${TIMEOUT_CMD:+"$TIMEOUT_CMD" "$2"} "$GODOT" --headless --fixed-fps 60 --path "$PROJECT" \
     -s res://tests/run_test_file.gd -- "$1" 2>&1)"
   status=$?
   set -e
