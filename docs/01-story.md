@@ -19,7 +19,7 @@ Elsewhere runs on **the Rules**, written on the inside cover in kid handwriting.
 
 > 1. NO GROWN-UPS. EVER.
 > 2. Lava is only hot on Tuesdays.
-> 3. If you draw it, it's real. If you write it, it's TRUE.
+> 3. If you draw it, it's real. If you tell it, it comes ALIVE.
 > 4. Sir Bonk is in charge (except when he's asleep).
 > 5. Nobody leaves without saying bye.
 
@@ -93,10 +93,10 @@ The game runs through the sketchbook **in the order it was drawn**. Each chapter
 ### Chapter 1: Crayon Country (age 7)
 *Scribbled suns with sunglasses, lollipop trees, houses with curly smoke.*
 
-- They land as **crayon stick figures**. Rule 1 kicks in and the crayon guards chase out the "grown-ups." Sir Bonk rescues them, sure they're impostors, until Wren draws his missing legs.
-- **Tools introduced:** Wren's crayon draws simple strokes; Ollie gets his first word tiles: `BIG`, `SMALL`, `BOUNSY` (*spelled the way a 7-year-old spelled it*).
+- They land as **crayon stick figures**. Rule 1 kicks in and the crayon guards chase out the "grown-ups." Sir Bonk rescues them, sure they're impostors, until Wren colors in his missing legs.
+- **Tools:** Wren's **crayon** colors in dotted outlines to make them real. Ollie's **kazoo** (the one he played in every school concert, badly) wakes drawings up so they move, and freezes them again. *She makes it, he brings it to life.*
 - **Set pieces:** riding a crayon rocket they drew in first grade; crossing the Lollipop Forest; a lava field (it's Tuesday).
-- **Boss: the Scribble Beast.** You don't defeat it, you comfort it. Players draw it a nightlight: loop + `BIG` + `BRIGHT`. It sets the tone for the whole game: *bosses are feelings*.
+- **Boss: the Scribble Beast.** You don't defeat it, you comfort it. Wren colors in lamps around the arena and Ollie wakes them up to shine, until a giant nightlight calms the beast. It sets the tone for the whole game: *bosses are feelings*.
 - **Memory:** the first day of school, when Wren drew on Ollie's arm.
 - **Beat:** they remember they used to be good at this.
 
@@ -104,8 +104,8 @@ The game runs through the sketchbook **in the order it was drawn**. Each chapter
 *The garage fort they built from appliance boxes, as a castle: corrugated walls, tape, bottle caps.*
 
 - Avatars wear **cardboard-box armor**.
-- **Tool twist:** Wren's pen becomes a **tape gun** (stick, hinge and connect things to build contraptions). Ollie's words become **stickers** (`ON`, `LOCKED`, `GO`, arrows).
-- **Set pieces:** an **asymmetric castle siege**. One player runs drawbridges, pulleys and cranks inside a cut-away side view while the other sneaks in from outside, then they swap. A **marble-run** sequence where one builds the track and the other *is* the marble. A cardboard-box tank chase.
+- **Tools:** Wren's **tape gun** stretches tape between anchor points (tightropes, ziplines, straps). Ollie's **scissors** cut along "cut here" lines and snip ropes. *He cuts things loose, she fixes them in place*, just like building the real fort.
+- **Set pieces:** an **asymmetric castle siege**. One player runs drawbridges, pulleys and cranks inside a cut-away side view while the other sneaks in from outside, then they swap. A **marble-run** sequence where one rides a bottle-cap cart while the other cuts gates open and tapes ramps ahead. A cardboard-box tank chase.
 - **Boss: Garbage Day.** The recycling truck that nearly hauled the fort away, as a kaiju. In the real memory, Ollie's dad ran out in his bathrobe and saved it.
 - **Memory:** Dad helping them build; their first sleepover in the fort. *We meet Dad warmly here so his loss lands later.*
 - **Beat:** the first real laughs. The first time they say "remember when..."
@@ -114,8 +114,8 @@ The game runs through the sketchbook **in the order it was drawn**. Each chapter
 *Their homemade comic, "Captain Bonk and the Halftone Crew": stapled and photocopied, halftone dots, speech bubbles you can stand on.*
 
 - Avatars become **comic heroes** in costumes they designed at 11.
-- **Tool twist:** Wren draws **sound effects** that become physical: `WHAM!` knocks things back, `ZZZ` puts them to sleep, `SPLOOSH` makes water. Ollie writes **captions** that bend comic time: *"Meanwhile..."* swaps places with your partner across panels, *"Later..."* skips time (tides go out, plants grow), *"Suddenly!"* triggers an event.
-- **Gameplay:** the level is a **comic page grid**. Players move across panels through the gutters. Includes a side-scrolling pirate-ship battle.
+- **Tools:** Wren's **POW! gloves** throw a comic shockwave that launches things. Ollie's **speech bubbles** become floating platforms (Ollie always did talk a lot). *He makes the platform, she launches it, sometimes with him on it.*
+- **Gameplay:** the level is a **comic page grid**. Players move across panels through the gutters. Includes a ship-to-ship pirate battle.
 - **Boss: Captain Inkbeard.** He steals color from the panels. It's a very theatrical fight.
 - **Memory:** selling their comic at the school fair for 25¢. *(The collectible Lost Pages reveal later that Ollie spent his allowance buying every unsold copy so Wren wouldn't be sad. She never knew.)*
 - **Beat:** they're having fun again. The rivalry jokes come back.
@@ -124,8 +124,8 @@ The game runs through the sketchbook **in the order it was drawn**. Each chapter
 *Ballpoint doodles in the margins of math homework, and graph-paper mazes, at night under a desk lamp.*
 
 - Avatars are **ballpoint doodles** with shaky lines and teenage edge.
-- **Tool twist:** Wren's pen becomes a **clicky ballpoint**. Lines snap to the graph grid and can be clicked on and off, so puzzles are precise. Ollie's words become **margin notes**: arrows (`→` moves things), `×2` (duplicates), `?` (reveals hidden things).
-- **Gameplay:** the level **splits them up**. Each player is on a different side of the same sheet of paper and sees the other's actions only as faint mirrored lines showing through. Stealth sections hide from **the Red Pen**, which crosses out anything it catches.
+- **Tools:** Wren's **clicky pen** (the nervous habit she had all through high school) switches inked objects solid or see-through. Ollie's **desk lamp** (from late nights writing) casts shadows that become solid surfaces.
+- **Gameplay:** the level **splits them up**. Each player is on a different side of the same sheet of paper. Ollie's lamp shines *through* the page, and its shadows are the only way he can help Wren on the other side. Stealth sections hide from **the Red Pen**, which crosses out anything it catches.
 - **Boss: the Red Pen.** It's beaten by "correcting the corrector" together.
 - **Memory:** high school. Different friend groups, Wren's art-school portfolio, Dad's first hospital stay, and the first time Wren cancels plans. Ollie writes a story for her and never gives it to her.
 - **Beat:** the banter turns sharp. They have the first real argument **during gameplay**, and the Blank surges so the world drains of color while they talk.
@@ -134,8 +134,9 @@ The game runs through the sketchbook **in the order it was drawn**. Each chapter
 *The last spread they ever started: a giant map of all of Elsewhere, drawn the summer before Wren left. Pencil, non-photo-blue construction lines, smudges, half-inked.*
 
 - Avatars are **rough pencil sketches**, made of construction lines.
-- **The tools fail.** The Blank drains their ink. To keep going, they **swap tools**: Wren has to *write* and Ollie has to *draw*. Wren's first written word is blank, because she never knows what to say. That's her flaw, and it's why she sent flowers.
-- **Gameplay:** the hardest puzzles, combining both toolsets. Construction-line platforming: only the blue lines are solid until someone inks them. A chase sequence from the Blank.
+- **Tools:** the **pencil** (Wren) turns blue construction lines into solid sketches for a few seconds; the **ink** (Ollie) makes a sketch permanent, but ink is scarce.
+- **The swap:** after the confession, they **trade tools**. Wren, who always leaves, now holds the ink and has to *commit*. She hesitates over her first line. Ollie, who always holds on, now holds the pencil and has to make things that *don't last*.
+- **Gameplay:** the hardest challenges of the game, with the Blank chasing them. One sketches the way ahead, and the other decides which steps are worth inking.
 - **The gut-punch:** past the last drawn page they find one more, blank except for a date in Ollie's handwriting. It's the night of his dad's funeral. He tried to draw again that night and couldn't.
 - **Boss: the Seventeens.** The Blank takes the shape of their teenage selves, the versions of them that stopped. It isn't beaten by force. Both players have to hold to ink the last line together while the two finally say what they never said.
 - **Beat:** rupture, then honesty. The apology finally happens.
@@ -144,7 +145,7 @@ The game runs through the sketchbook **in the order it was drawn**. Each chapter
 *A fresh, empty spread. It's a new art style: watercolor and ink. Grown-up skill with kid wonder.*
 
 - Avatars are **who they are now**, drawn by both of them together.
-- **Tool twist: the Shared Brush.** One tool, two players. One steers the stroke, the other picks what it becomes. Nothing happens unless both are holding it.
+- **Tool: the Shared Brush.** They ride one giant paintbrush through the blank world: one steers, the other paints color back into it. The final stroke needs both of them holding on.
 - **Gameplay:** short, joyful and very creative. They aren't restoring Elsewhere, they're adding to it. The finale builds the final area out of the players' own creations.
 - They color in Sir Bonk's other half together.
 - **Rule 5 pays off:** nobody leaves without saying bye. They go home properly.
@@ -155,7 +156,7 @@ The game runs through the sketchbook **in the order it was drawn**. Each chapter
 - Wren **still moves away**. The game doesn't fake a fix.
 - A montage of the months that follow: envelopes going back and forth across the ocean, each holding a new page. One draws, the other writes.
 - **Final shot:** the window of the hardware store with a new page taped up. Post-credits: Sir Bonk, fully colored, guarding the sketchbook.
-- **Unlocks:** *Free Page* mode, a creative sandbox to draw and write anything together.
+- **Unlocks:** *Free Page* mode, a playground with every tool from every chapter.
 
 ---
 
@@ -180,4 +181,4 @@ Two estranged siblings inherit their late mother's crumbling community theater. 
 ### C · *Low Tide*
 A father and his 15-year-old daughter, months after a hard move, are shipwrecked on an island that floods and drains with the tide. Things they've lost wash up on its shore. **Co-op hook:** one player controls the **moon and tide** (environment), the other moves through the world it reshapes. **Themes:** listening across generations. **Palette:** sea glass, coral, dusk violet.
 
-**Why The Margins wins:** *creating* is literally the main verb, which matches what we love most. The changing art styles are explained by the story. Friendship drift is fresh and relatable. Chapters are modular, so scope can grow or shrink.
+**Why The Margins wins:** every tool is an art supply or toy from the characters' childhood, so *making things together* is what you literally do. The changing art styles are explained by the story. Friendship drift is fresh and relatable. Chapters are modular, so scope can grow or shrink.

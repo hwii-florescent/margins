@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="510" viewBox="0 0 1200 510" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <g id="scene">
+      <rect width="270" height="300" rx="12" fill="#F8F1DE" stroke="#2B2A2E" stroke-width="3"/>
+      <circle cx="235" cy="45" r="18" fill="#FFCF2E"/>
+      <path d="M3 285 L20 272 L35 285 L50 272 L65 285 L80 272 L95 285 L110 272 L125 285 L140 272 L155 285 L170 272 L185 285 L200 272 L215 285 L230 272 L245 285 L260 272 L267 280 L267 297 L3 297 Z" fill="#E63A35"/>
+      <rect x="3" y="200" width="92" height="97" fill="#C9A46C" stroke="#2B2A2E" stroke-width="2"/>
+      <rect x="3" y="200" width="92" height="9" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+      <rect x="178" y="200" width="89" height="97" fill="#C9A46C" stroke="#2B2A2E" stroke-width="2"/>
+      <rect x="178" y="200" width="89" height="9" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+      <line x1="240" y1="150" x2="240" y2="200" stroke="#2B2A2E" stroke-width="3"/>
+      <path d="M240 150 L265 159 L240 168 Z" fill="#FFD23F" stroke="#2B2A2E" stroke-width="2"/>
+      <text x="136" y="292" text-anchor="middle" font-size="11" font-weight="800" fill="#F7F1E3">LAVA</text>
+    </g>
+    <g id="wren">
+      <path d="M-10 0 L10 0 L0 -27 Z" fill="#FF8A3D" stroke="#2B2A2E" stroke-width="2"/>
+      <circle cx="0" cy="-36" r="9" fill="#F7F1E3" stroke="#2B2A2E" stroke-width="2"/>
+    </g>
+    <g id="ollie">
+      <circle cx="0" cy="-13" r="13" fill="#2F5DA8" stroke="#2B2A2E" stroke-width="2"/>
+      <circle cx="0" cy="-36" r="9" fill="#F7F1E3" stroke="#2B2A2E" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="1200" height="510" fill="#F7F1E3"/>
+  <text x="30" y="40" font-size="24" font-weight="800" fill="#2B2A2E">How the co-op works: Chapter 1 tools, one challenge</text>
+  <text x="30" y="64" font-size="14" fill="#5A5860">Wren (orange) has a Crayon: color in dotted outlines. Ollie (blue) has a Kazoo: wake drawings up, toot again to freeze them.</text>
+<g transform="translate(30,90)">
+<use href="#scene"/>
+
+<use href="#wren" transform="translate(12,200)"/>
+<use href="#ollie" transform="translate(34,200)"/>
+<text x="4" y="148" font-size="12" font-weight="700" fill="#C9541A">Wren</text>
+<text x="26" y="132" font-size="12" font-weight="700" fill="#2F5DA8">Ollie</text>
+<circle cx="56.0" cy="191.0" r="8" fill="none" stroke="#E0661E" stroke-width="3" stroke-dasharray="4 3"/>
+<circle cx="67.0" cy="191.0" r="8" fill="none" stroke="#E0661E" stroke-width="3" stroke-dasharray="4 3"/>
+<circle cx="78.0" cy="191.0" r="8" fill="none" stroke="#E0661E" stroke-width="3" stroke-dasharray="4 3"/>
+<circle cx="89" cy="189" r="9" fill="none" stroke="#E0661E" stroke-width="3" stroke-dasharray="4 3"/>
+<path d="M65 166 L79 166 L72 153 Z" fill="#FF8A3D" stroke="#2B2A2E" stroke-width="1.5"/>
+<text x="136" y="130" text-anchor="middle" font-size="26" font-weight="800" fill="#2B2A2E">?</text>
+<path d="M100 140 Q136 105 172 140" fill="none" stroke="#2B2A2E" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="196" y="108" font-size="12" font-weight="700" fill="#C9541A">orange dots</text>
+<text x="196" y="124" font-size="12" font-weight="700" fill="#C9541A">= Wren's job</text>
+
+</g>
+<text x="30" y="420" font-size="16" font-weight="800" fill="#2B2A2E">1. The problem</text>
+<text x="30" y="442" font-size="13" fill="#2B2A2E">A gap over lava. Next to it: a dotted</text>
+<text x="30" y="460" font-size="13" fill="#2B2A2E">orange outline. That's Wren's cue.</text>
+<g transform="translate(320,90)">
+<use href="#scene"/>
+
+<use href="#wren" transform="translate(12,200)"/>
+<use href="#ollie" transform="translate(34,200)"/>
+<circle cx="56.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="67.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="78.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="89.0" cy="189.0" r="9" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/><path d="M87.0 180.0 l-4 -9 M92.0 180.0 l4 -9" stroke="#2B2A2E" stroke-width="2" stroke-linecap="round"/><path d="M90.0 188.0 q3 3 6 0" fill="none" stroke="#2B2A2E" stroke-width="2"/>
+<g transform="translate(58,168) rotate(-30)">
+  <rect x="-4" y="-22" width="9" height="22" rx="1.5" fill="#FF8A3D" stroke="#2B2A2E" stroke-width="2"/>
+  <path d="M-4 0 L5 0 L0.5 8 Z" fill="#FF8A3D" stroke="#2B2A2E" stroke-width="2"/>
+</g>
+<text x="98" y="168" font-size="12" font-weight="800" fill="#2F5DA8">z</text>
+<text x="105" y="158" font-size="15" font-weight="800" fill="#2F5DA8">z</text>
+<text x="114" y="146" font-size="18" font-weight="800" fill="#2F5DA8">Z</text>
+<circle cx="140" cy="140" r="7" fill="#2F5DA8" stroke="#2B2A2E" stroke-width="1.5"/>
+<text x="166" y="100" font-size="12" font-weight="700" fill="#2F5DA8">sleeping drawing</text>
+<text x="166" y="116" font-size="12" font-weight="700" fill="#2F5DA8">= Ollie's job</text>
+
+</g>
+<text x="320" y="420" font-size="16" font-weight="800" fill="#2B2A2E">2. Wren colors it in</text>
+<text x="320" y="442" font-size="13" fill="#2B2A2E">Her crayon fills the outline and it becomes</text>
+<text x="320" y="460" font-size="13" fill="#2B2A2E">a real caterpillar. But it's fast asleep.</text>
+<g transform="translate(610,90)">
+<use href="#scene"/>
+
+<use href="#wren" transform="translate(12,200)"/>
+<use href="#ollie" transform="translate(34,200)"/>
+<circle cx="60.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="72.4" cy="182.1" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="84.9" cy="174.3" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="97.3" cy="168.5" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="109.8" cy="165.4" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="122.2" cy="165.4" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="134.7" cy="168.5" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="147.1" cy="174.3" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="159.6" cy="182.1" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="172.0" cy="189.0" r="9" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/><path d="M170.0 180.0 l-4 -9 M175.0 180.0 l4 -9" stroke="#2B2A2E" stroke-width="2" stroke-linecap="round"/><circle cx="176.0" cy="187.0" r="2.2" fill="#2B2A2E"/>
+<g transform="translate(52,150) scale(1.0)" fill="#2F5DA8" stroke="#2F5DA8"><ellipse cx="0" cy="0" rx="4.5" ry="3.5" transform="rotate(-20)"/><line x1="4" y1="-1" x2="4" y2="-16" stroke-width="2"/><path d="M4 -16 q7 3 6 10" fill="none" stroke-width="2"/></g><g transform="translate(66,132) scale(0.85)" fill="#2F5DA8" stroke="#2F5DA8"><ellipse cx="0" cy="0" rx="4.5" ry="3.5" transform="rotate(-20)"/><line x1="4" y1="-1" x2="4" y2="-16" stroke-width="2"/><path d="M4 -16 q7 3 6 10" fill="none" stroke-width="2"/></g><g transform="translate(44,124) scale(0.75)" fill="#2F5DA8" stroke="#2F5DA8"><ellipse cx="0" cy="0" rx="4.5" ry="3.5" transform="rotate(-20)"/><line x1="4" y1="-1" x2="4" y2="-16" stroke-width="2"/><path d="M4 -16 q7 3 6 10" fill="none" stroke-width="2"/></g>
+<text x="64" y="112" font-size="13" font-weight="800" fill="#2F5DA8">toot!</text>
+
+</g>
+<text x="610" y="420" font-size="16" font-weight="800" fill="#2B2A2E">3. Ollie wakes it up</text>
+<text x="610" y="442" font-size="13" fill="#2B2A2E">He toots his kazoo. The caterpillar wakes</text>
+<text x="610" y="460" font-size="13" fill="#2B2A2E">and stretches out across the gap.</text>
+<g transform="translate(900,90)">
+<use href="#scene"/>
+
+<circle cx="70.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="81.5" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="93.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="104.5" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="116.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="127.5" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="139.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="150.5" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="162.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="173.5" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="185.0" cy="191.0" r="8" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/>
+<circle cx="196.0" cy="189.0" r="9" fill="#6CBF3F" stroke="#2B2A2E" stroke-width="2"/><path d="M194.0 180.0 l-4 -9 M199.0 180.0 l4 -9" stroke="#2B2A2E" stroke-width="2" stroke-linecap="round"/><circle cx="200.0" cy="187.0" r="2.2" fill="#2B2A2E"/>
+<use href="#wren" transform="translate(112,182)"/>
+<use href="#ollie" transform="translate(146,182)"/>
+<path d="M126 162 h6 M84 150 h10 M78 166 h12" stroke="#2B2A2E" stroke-width="2" stroke-linecap="round"/>
+<g transform="translate(164,132) scale(0.85)" fill="#2F5DA8" stroke="#2F5DA8"><ellipse cx="0" cy="0" rx="4.5" ry="3.5" transform="rotate(-20)"/><line x1="4" y1="-1" x2="4" y2="-16" stroke-width="2"/><path d="M4 -16 q7 3 6 10" fill="none" stroke-width="2"/></g>
+<text x="176" y="128" font-size="13" font-weight="800" fill="#2F5DA8">freeze!</text>
+<path d="M200 96 l10 12 l20 -26" fill="none" stroke="#39C97A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+</g>
+<text x="900" y="420" font-size="16" font-weight="800" fill="#2B2A2E">4. Freeze, then cross together</text>
+<text x="900" y="442" font-size="13" fill="#2B2A2E">Ollie toots again at the right moment:</text>
+<text x="900" y="460" font-size="13" fill="#2B2A2E">it freezes into a bridge. Both walk across.</text>
+  <text x="600" y="500" text-anchor="middle" font-size="14" font-weight="700" fill="#2B2A2E">You can always see whose job it is. The fun is doing it together, at the right moment.</text>
+</svg>

@@ -21,7 +21,7 @@ Middleware parameters that drive the music in real time:
 |---|---|
 | `playerDistance` | Solo ↔ duet layering |
 | `blankProximity` | Strips out instruments, adds hiss and filtering |
-| `comboMoment` | Stinger when a draw + write combo lands |
+| `comboMoment` | Stinger when the two tools combine (e.g. Ollie freezes Wren's caterpillar into a bridge) |
 | `tension` | Exploration ↔ action intensity layers |
 | `chapterStyle` | Which orchestration of the theme is playing |
 
@@ -45,8 +45,8 @@ Each chapter plays "Two Hands" **in the musical language of that age**:
 ## Sound design & foley
 
 - **Record real materials.** Crayon on paper, tape screech, cardboard thumps, pen clicks, pencil scratches, page turns, eraser rubs. They're cheap to record and authentic.
-- **Every tool action has a material sound per chapter.** Drawing a line sounds like crayon in Ch1, a tape gun in Ch2, a marker in Ch3, a ballpoint in Ch4 and pencil in Ch5.
-- **Word stamps** sound like a rubber stamp + a short, cute voiced word. Ollie's voice actor records every word, both whispered and shouted.
+- **Every tool has a signature sound** you can recognize without looking: crayon scratch, kazoo toot, tape screech, scissor snip, comic POW!, bubble pop, pen click, lamp buzz, pencil scratch, ink drip. In co-op, hearing what your partner is doing is half the timing.
+- **Ollie's kazoo plays in key** with the chapter's music, so every toot adds to the score.
 - **The Blank** is a soft eraser rub with no reverb tail, like the sound being *removed* from the world.
 
 ## Voice

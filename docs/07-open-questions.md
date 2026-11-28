@@ -16,10 +16,11 @@ Programming? 3D art? 2D art? Writing? Music? How many hours a week?
 ### Q3. Does *The Margins* concept resonate, or do we pivot?
 - Options: **A · The Margins** (recommended), **B · Curtain Call**, **C · Low Tide** (see [Story › Alternatives](01-story.md#alternative-concepts-in-case-we-pivot)), or mix and match.
 
-### Q4. Full 3D, 2.5D, or a mix?
-- **Full 3D** is closest to the genre feel; it's the most expensive.
-- **2.5D** is cheaper and suits "paper" well, but it's less spatial for co-op puzzles.
-- **Recommendation:** 3D with authored cameras, and some 2.5D sections (Ch3 comic, Ch4 notebook). This scope lever is already in the roadmap.
+### ~~Q4. Full 3D, 2.5D, or a mix?~~ ✅ Decided: full 3D
+Third-person, split-screen. See the decision log below.
+
+### Q4b. Do the chapter tool pairs feel right?
+Crayon + Kazoo, Tape Gun + Scissors, POW! Gloves + Speech Bubbles, Clicky Pen + Desk Lamp, Pencil + Ink, Shared Brush (see [Gameplay](02-gameplay.md#the-tools-chapter-by-chapter)). Which ones excite you, and which feel weak? The paper level sketches in Phase 0 will test them.
 
 ## 🟡 Decide during Phase 0
 
@@ -52,3 +53,5 @@ Record decisions here as we make them.
 | Date | Decision | Why | Who |
 |---|---|---|---|
 | 2026-11-28 | Repo created; *The Margins* drafted as the lead concept | Best fit for "cooperative + creative" | — |
+| 2026-11-28 | **Full 3D**, third-person, split-screen | Wanted the full 3D co-op experience | Owner |
+| 2026-11-28 | **Fixed tool pair per chapter** replaces freeform drawing + word-writing | Freeform was too open-ended. Players should know what to do; the fun is doing it together (like Overcooked, Unravel). | Owner |

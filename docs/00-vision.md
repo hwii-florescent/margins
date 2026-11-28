@@ -2,9 +2,9 @@
 
 ## Elevator pitch
 
-**THE MARGINS** is a 2-player co-op adventure (couch or online) about two childhood best friends who've drifted apart as adults. They are pulled into **Elsewhere**, the hand-drawn world they invented together as kids. One player **draws** things into existence and the other **writes** words that change what things are. Each chapter is a page from a different age of their friendship, so the art style, the tools and the genre change all the time. The world is being erased by **the Blank**, which feeds on everything people stop making together.
+**THE MARGINS** is a full 3D, 2-player co-op adventure (couch or online) about two childhood best friends who've drifted apart as adults. They are pulled into **Elsewhere**, the hand-drawn world they invented together as kids. In each chapter, each player gets **one tool from their childhood**, such as a crayon, a kazoo, a tape gun or scissors. The two tools only work together. Each chapter is a page from a different age of their friendship, so the art style, the tools and the genre keep changing. The world is being erased by **the Blank**, which feeds on everything people stop making together.
 
-**Genre:** 3D co-op action-adventure / puzzle-platformer with genre-shifting set pieces
+**Genre:** full 3D, third-person co-op action-adventure / platformer with genre-shifting set pieces
 **Players:** exactly 2 (local split-screen, online, Steam Remote Play Together)
 **Target length:** 6–8 hours (tunable; see [Roadmap](06-roadmap.md))
 **Target platforms:** PC (Steam) + Steam Deck first; consoles later
@@ -20,13 +20,13 @@
 These are the tie-breakers. When two ideas compete, the one that serves more pillars wins.
 
 ### 1. Two hands, one drawing
-Every challenge needs both players, and the two roles depend on each other. Neither one is a sidekick. Wren's drawings are just shapes until Ollie's words give them meaning, and Ollie's words have nothing to land on without Wren's drawings.
+Every challenge needs both players, and the two roles depend on each other. Neither one is a sidekick. Wren's tool usually **makes** something, and Ollie's tool **brings it to life** or **changes** it. One is useless without the other.
 
-### 2. Make, don't just solve
-Players **create** solutions instead of finding the one correct answer. A gap can be crossed with a drawn bridge, a `BOUNCY` rock, or a `BIG` friend. We reward creativity and joke about failure; we don't punish it. This is the reason the game exists.
+### 2. Clear goal, playful tools
+Players should almost always know **what** to do. The world shows whose tool works where (orange for Wren, blue for Ollie). The challenge and the fun are in **doing it together**: timing, teamwork, who goes first. We never hide progress behind guesswork. Like Overcooked or Unravel, the goal is obvious and pulling it off as a team is the game.
 
 ### 3. Every page is a new toy
-Every chapter gives both players a new twist on their tool and a new art style. Most chapters also bring at least one set piece in a totally different genre. Nothing overstays its welcome.
+Every chapter gives both players a brand-new pair of tools and a new art style. Most chapters also bring at least one set piece in a totally different genre. Nothing overstays its welcome.
 
 ### 4. The story is in the controller
 Mechanics carry the emotional arc. When the friends drift apart, the level splits them up. When they finally understand each other, they **swap tools**. When they reconcile, they share one brush. Players should *feel* the relationship before any cutscene says it out loud.
@@ -41,17 +41,19 @@ Hidden **Doodle Duels** (competitive mini-games based on real playground paper g
 | Romance or strangers as the core relationship | **Platonic friendship drift** in adulthood. It's very relatable and rarely told in games. |
 | A world handed to the players | A world **the characters made**, and players keep making it |
 | One look with themed levels | **Art style tied to the story**: each chapter's look is the medium they drew in at that age |
-| Puzzles with one solution | **Systemic** draw + word interactions with several valid solutions |
-| Abilities that are only mechanics | Abilities that **are** the characters: the artist draws and the storyteller writes. Swapping tools is the emotional climax. |
+| Abstract powers | **Tools from the characters' real childhood** (crayon, kazoo, tape gun, clicky pen), each one tied to a memory |
+| Abilities that are only mechanics | Tools that **match the characters**: the artist makes things, the storyteller brings them to life. Swapping tools is the emotional climax. |
 
 ## Comparable titles (influences, not templates)
 
 - **It Takes Two / Split Fiction**: proof that story-first, always-two-player co-op with changing mechanics can be a hit.
-- **Chicory: A Colorful Tale**: painting as the main verb; creativity and self-doubt as themes.
-- **Scribblenauts / Baba Is You**: words that change the world's rules.
+- **Overcooked**: everyone knows the goal, and the chaos of doing it together is the fun.
+- **Unravel Two / Biped / Portal 2 co-op**: tight physical co-op with readable, learnable tools.
 - **Tearaway / Paper Mario**: handmade paper worlds that feel crafted.
-- **Unravel Two / Biped / Portal 2 co-op**: tight physical co-op puzzle design.
+- **Chicory: A Colorful Tale**: creativity and self-doubt as themes.
 - **Brothers: A Tale of Two Sons**: controls that carry the emotional payoff.
+
+> **Originality check:** we deliberately avoid tool ideas that famous co-op games are known for (e.g. grow/shrink, hammer & nails, time rewind, magnets). Every tool pair should feel like it could only exist in *this* game.
 
 ## Audience
 

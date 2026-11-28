@@ -6,7 +6,8 @@
 ## Assumptions behind the pick
 - Small indie team (1–5 people), starting fresh
 - PC (Steam) + Steam Deck first; consoles are a *later* port
-- Stylized, non-photoreal 3D look (no need for photoreal features)
+- **Full 3D**, third-person, with a stylized, non-photoreal look (no need for photoreal features)
+- Fixed tool pairs per chapter (no freeform drawing input), which keeps the tech simple
 - Budget-conscious; we want to own our toolchain
 
 If these change (e.g. the team already knows Unreal, or there's a console-first publisher deal), the pick changes too.
@@ -35,8 +36,8 @@ Scored 1–5, weighted for the assumptions above.
 
 ### One-week tech spike (go/no-go)
 Before committing, build these in the chosen engine:
-1. **Draw → object:** a stroke drawn with a gamepad and a mouse becomes a mesh with collision that players can stand on, in under 2 days of work.
-2. **Two players, two inputs:** local split-screen with two gamepads (and gamepad + M+K), plus a basic online session where both players see the same stroke appear.
+1. **Two tools, networked:** the Chapter 1 pair (Crayon + Kazoo) working on a 3D physics object, the caterpillar bridge, in split-screen.
+2. **Two players, two inputs:** local split-screen with two gamepads (and gamepad + M+K), plus a basic online session where the "freeze it now!" timing still feels fair.
 3. **Style swap:** one scene rendered with two different StyleProfiles (crayon vs. ballpoint), switched at runtime.
 
 If any spike is painful in Godot, switch to Unity before writing more code.
@@ -50,8 +51,9 @@ res://
 ├── core/            # boot, save, settings, scene loader, net session
 ├── players/         # Player scene, motor, input routing, revive
 ├── tools/
-│   ├── pen/         # stroke capture → recognizer → spawner
-│   └── words/       # WordDef resources, Wordable component, modifiers
+│   ├── core/        # Tool base class, aiming, ToolTarget component, markers
+│   ├── crayon/      # one folder per tool: crayon, kazoo, tape_gun, scissors...
+│   └── ...
 ├── style/           # StyleProfile resources, global shaders, post-process
 ├── chapters/
 │   ├── prologue/
@@ -67,21 +69,14 @@ res://
 - Per-chapter **ToolProfile** resources reskin and change the tools (tape gun, SFX, captions...) without new player code.
 - **Device routing:** every input event carries a device id, and each local player listens only to its assigned device(s). Supports gamepad + gamepad, and gamepad + M+K.
 
-### The Pen: stroke pipeline
-1. **Capture** points as the player aims or traces on a drawable surface (projected onto the surface).
-2. **Resample and smooth** to a fixed point count.
-3. **Recognize** the shape with a lightweight template recognizer from the "$-family" of gesture recognizers ($1 / $P / $Q): line, loop, zigzag, arc, squiggle. On gamepad, snapping/stencil assist picks the closest template.
-4. **Spawn** the object:
-   - mesh: extruded ribbon/tube with the chapter's stroke material (crayon, tape, ink...)
-   - collision: capsule chain or convex pieces
-   - physics: rigid / static / rope (joint chain) depending on the shape
-5. **Budget:** an ink cost per stroke and a max number of live strokes. Old strokes fade.
+### Tools & targets
+Every tool works the same way under the hood, which keeps each new chapter cheap to build:
 
-### The Words: property modifier system
-- `WordDef` (resource): id, kid spelling, icon, voice line, tags, effect.
-- `Wordable` (component on any object): which tags it accepts, plus hooks for how each effect is applied.
-- Effects are **modifiers on a property stack** (scale, mass, bounce, gravity, AI state, time scale). They can be applied, stacked and **cleanly reverted** when a word expires or is replaced. This is what makes combos systemic instead of scripted.
-- Data-driven: designers add new words without writing new code, wherever possible.
+- **`Tool`** (base class): aim (LT), use (RT), a limit (e.g. max 2 crayon drawings, max 3 bubbles), cooldowns and feedback (sound, VFX, rumble). Each tool is a small script: `CrayonTool`, `KazooTool`, `TapeGunTool`, `ScissorsTool`...
+- **`ToolTarget`** (component on any object): says *which* tool can affect it and what happens, e.g. `ColorInTarget` (outline → solid object), `WakeTarget` (sleeping drawing → plays its animation path; toggle to freeze), `TapeAnchor`, `CutLine`, `Punchable`, `ShadowCaster`, `SketchLine`.
+- **Markers come for free:** a `ToolTarget` automatically shows the right marking (orange ▲ for Wren, blue ● for Ollie). Designers can never forget to signpost a challenge.
+- **Animated drawings** (caterpillar, bird, cloud) follow **authored paths** set up in the editor, so their behavior is always predictable and easy to time.
+- **Per-chapter `ToolProfile`:** says which tool each player holds in that chapter. Swapping tools (Chapter 5) is a one-line change.
 
 ### Rendering: the style system
 - A **`StyleProfile`** resource per chapter: toon ramp, outline width/color/jitter, line-boil fps, material texture set, post-process material, color LUT, character animation step rate.
@@ -92,8 +87,9 @@ res://
 - **Topology:** two players, **host-authoritative** (one player hosts, no dedicated servers needed).
 - **Transports:** ENet for LAN and development; **Steam networking via GodotSteam** for release (lobbies, invites, NAT traversal, the Buddy Pass flow).
 - **What gets synced:**
-  - Strokes as **compressed point lists + seed**. Each client rebuilds the mesh locally, so it's cheap and deterministic.
-  - Words as `(target id, word id, time)` events.
+  - Tool uses as small events: `(tool, target id, action, time)`. They're tiny and easy to keep in sync.
+  - Moving drawings follow authored paths, so both screens only need the path progress (a single number).
+  - Timing-critical actions (like freezing the caterpillar) get a small grace window, resolved in the players' favor.
   - Physics simulated on the host; clients interpolate. Each player predicts their own movement locally.
 - **Remote Play Together** support comes free for local-only friends.
 
@@ -103,14 +99,14 @@ res://
 | Save | Checkpoint per section + collectibles + duel scoreboard. In online play, the host's save is canonical and the guest keeps a mirror. |
 | Loading | Chapters split into sections, with background threaded loading at transition points (page turns hide loads). |
 | Dialogue | Evaluate **Dialogic 2** (GDScript-native) vs **Yarn Spinner for Godot** (needs C#) in the prototype. Requirements: branching barks, voice line hooks and localization. |
-| Localization | String tables from day one, including **word tiles** (kid-misspellings must be localized creatively, not translated literally!) |
-| Testing | GUT or gdUnit4 for unit tests on the word/modifier system and recognizer |
+| Localization | String tables from day one, including kid handwriting in the world (signs, the Rules), which needs creative localization, not literal translation |
+| Testing | GUT or gdUnit4 for unit tests on tools and targets (e.g. "crayon limit of 2 fades the oldest drawing") |
 | CI | GitHub Actions: headless Godot export for Windows/Linux on each merge to `main` |
-| Analytics (playtests) | Local event logs: deaths, stuck time per puzzle, stroke/word usage, duel results |
+| Analytics (playtests) | Local event logs: deaths, **time until first correct action per room** (are players reading the room?), tool usage per player, duel results |
 
 ### Languages
 - **GDScript** for gameplay (fastest iteration, first-class in the editor).
-- **C++ GDExtension** only for proven hot spots (e.g. stroke mesh generation) if profiling says so.
+- **C++ GDExtension** only for proven hot spots (e.g. the Blank's color-masking effect) if profiling says so.
 - Avoid C# unless the team strongly prefers it (it adds a .NET dependency).
 
 ---

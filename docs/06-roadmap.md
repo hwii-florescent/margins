@@ -5,8 +5,8 @@ Durations assume a **small team (2–4 people)** and are only rough. Every phase
 ## Phase 0: Paper prototype & tech spikes *(2–4 weeks)*
 It fits the theme: **prototype it on actual paper first.**
 
-- **Tabletop prototype** of the draw + write loop. One person sketches shapes on a grid map, the other places word cards, and a third person "runs the physics" (that's you, Sir Bonk). It's a quick way to find fun combos and broken words.
-- **Engine tech spikes** (see [Tech Stack](05-tech-stack.md#one-week-tech-spike-gono-go)): draw → collidable mesh, two-device input + online sync, runtime style swap.
+- **Paper level sketches:** draw top-down maps of 10 challenges for the Chapter 1 and Chapter 2 tool pairs, then talk them through with two people ("I color it, you toot it..."). Cut any challenge where people don't know what to do within ~10 seconds.
+- **Engine tech spikes** (see [Tech Stack](05-tech-stack.md#one-week-tech-spike-gono-go)): two tools on networked 3D objects, two-device input + online sync, runtime style swap.
 - **Story:** lock the beat sheet; write the Prologue + Chapter 1 script draft.
 - **Art:** first scan library (crayon, paper, cardboard); style-frame paintings for Ch1 and Ch4.
 - 🚪 **Gate:** *Do people grin when they make a combo on paper? Does the engine pass all three spikes?*
@@ -15,13 +15,13 @@ It fits the theme: **prototype it on actual paper first.**
 Gray-box only, no final art.
 
 - Both characters: movement, glide, carry, revive, ping.
-- **Pen:** 5 strokes (line, loop, zigzag, arc, squiggle) with gamepad assist + mouse.
-- **Words:** 6 words (`BIG`, `SMALL`, `BOUNSY`, `HEAVY`, `FLOAT`, `ASLEEP`) × 6 target types.
-- **8–10 puzzle rooms**, each with at least 2 intended solutions.
+- **Chapter 1 tools:** Crayon + Kazoo, with 4 drawing types (caterpillar, bird, cloud, lamp).
+- **Chapter 2 tools:** Tape Gun + Scissors, so we prove the "new pair per chapter" idea early.
+- **8–10 challenge rooms** covering all challenge types (sequence, timing, hold & go, juggle, protect).
 - Local split-screen. Basic online over LAN.
 - One Doodle Duel (tic-tac-toe).
 - **Playtest with 8–10 pairs** (mixed experience: one gamer + one non-gamer per pair).
-- 🚪 **Gate:** *Is making things together fun for both players? Do pairs find solutions we didn't plan? Does neither player feel like a sidekick?*
+- 🚪 **Gate:** *Do pairs know what to do within ~10 seconds of entering a room? Is doing it together fun? Does neither player feel like the helper?*
 
 ## Phase 2: Vertical slice *(3–4 months)*
 **The first ~20 minutes at shippable quality:** Prologue + first half of Chapter 1.
@@ -31,12 +31,12 @@ Gray-box only, no final art.
 - Online co-op over Steam (invite flow, host migration not required).
 - "Two Hands" theme: Attic + Crayon versions; adaptive duet layering.
 - Temp VO for the leads (or the real cast, if budget allows).
-- Accessibility basics: remapping, subtitles, drawing assist, color-safe markers.
+- Accessibility basics: remapping, subtitles, aim assist, adjustable timing windows, color-safe markers.
 - 🚪 **Gate:** *Would a stranger wishlist this after a 2-minute trailer of the slice? Is it good enough to pitch to publishers or crowdfunding?*
 
 ## Phase 3: Production *(12–24 months, depends on team and scope)*
 - Chapters 1 → 6 + Epilogue, built **in order** (story and mechanics escalate together).
-- Per chapter: kit + StyleProfile → tool twist → puzzle rooms → set piece → boss → duels → Lost Pages.
+- Per chapter: kit + StyleProfile → tool pair → challenge rooms → set piece → boss → duels → Lost Pages.
 - Monthly co-op playtests; Steam Playtest from mid-production.
 - **Steam page + wishlist campaign** goes up once the slice trailer exists.
 - **Steam Next Fest demo** (Prologue + Ch1 opening).
@@ -51,7 +51,7 @@ Gray-box only, no final art.
 
 ## Vertical slice: definition of done
 - [ ] 20 minutes playable start to finish, couch **and** online
-- [ ] 2 tools × 3+ words × 4+ strokes working systemically
+- [ ] Crayon + Kazoo complete, with 4+ drawing types and every challenge type used at least once
 - [ ] Final art for Attic + Crayon Country, with line boil, stepped animation and the Blank effect
 - [ ] One set piece (crayon rocket ride)
 - [ ] One Doodle Duel with the persistent scoreboard
@@ -75,7 +75,7 @@ Ordered from least painful to most painful:
 2. Shorter Chapter 6 (finale + credits sequence only).
 3. Avatar skins: reskin with materials instead of new meshes per chapter.
 4. Merge Chapters 2 & 3 ("The Cardboard Comic").
-5. Make the Ch3 comic and Ch4 notebook chapters **2.5D** (cheaper levels, still on-theme).
+5. Use more **fixed or side-on 3D cameras** in parts of Ch3 and Ch4. Levels stay 3D but need less art from every angle.
 6. Drop Free Page mode to post-launch.
 7. Last resort: 4 chapters total (Crayon, Cardboard, Notebook, Unfinished) + New Page epilogue.
 

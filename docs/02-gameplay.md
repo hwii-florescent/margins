@@ -1,167 +1,174 @@
 # 02 · Gameplay & Co-op Design
 
-## In plain words: what do you actually do?
+## In plain words
 
-![How the co-op works, step by step](../design/storyboard-balloon.svg)
+![How the co-op works: Chapter 1](../design/storyboard-ch1.svg)
 
-It plays like a normal 3D platformer: both players run, jump and climb. On top of that, each player has **one special power**:
+**THE MARGINS is a full 3D, third-person co-op platformer.** Both players run, jump, climb and glide through big 3D worlds made of drawings.
 
-- **Player 1 (Wren) has a magic pen.** Hold a button and trace a shape with the stick or mouse. When you let go, the shape becomes a **real object** in the world. You don't need to draw well: the game recognizes rough shapes and cleans them up.
-  - a line → a plank you can walk on
-  - a circle → a ball / wheel / bubble
-  - a zigzag → a spring
-- **Player 2 (Ollie) has word stickers.** Pick a word and throw it onto anything. That thing **changes**:
-  - `FLOAT` → it floats up
-  - `BIG` → it becomes huge
-  - `BOUNSY` → it becomes a trampoline
-  - `HEAVY` → it becomes super heavy
+In each chapter, **each player gets one tool** with one clear job. The tools come from the kids' real childhood: a crayon, a kazoo, a tape gun, scissors, a clicky pen. **The world always shows whose tool works where:** orange markings are for Wren, blue markings are for Ollie.
 
-**The trick:** each power is weak alone. Wren's drawings are just plain shapes, and Ollie's words need something to stick to. **Every puzzle needs one of each.** So the game is really the two players talking: *"Draw me a ball!" "Okay, now make it float!"*
+So players almost always **know what to do**. The challenge and the fun are in **doing it together**: timing, teamwork, deciding who goes first, and saving each other at the last second. It's the same feeling as Overcooked or Unravel: the goal is obvious, and pulling it off as a team is the game.
 
-More examples:
+New chapter → new pair of tools → a new way to play together.
 
-| Problem | Wren draws | Ollie writes | Result |
-|---|---|---|---|
-| A gap over lava | a circle | `FLOAT` | A balloon carries both across |
-| A ledge too high | a zigzag | `BIG` | A giant spring launches them up |
-| A door that opens with a pressure plate | a circle | `HEAVY` | A heavy ball rolls on and holds the plate down |
-| A river too deep to wade | a line (a plank) | `FLOAT` | A raft they ride downstream together |
-| Same high ledge, different idea | a line (a ramp) | `BOUNSY` | A bouncy ramp. Many puzzles have several answers. |
+## Co-op design rules
+
+1. **One tool each.** One button to use it, one to aim. No menus, no vocabulary, no freeform drawing.
+2. **Always know the goal.** Every area opens with a short camera shot of where you're going: a flag, a door, Sir Bonk waving.
+3. **Always know whose job it is.** Anything a tool works on carries that player's color **and** shape: orange ▲ for Wren, blue ● for Ollie.
+4. **The challenge is doing it, not guessing it.** Difficulty comes from timing, coordination and pressure, never from a hidden solution.
+5. **Teach → test → twist → combine.** Every tool is first shown safely, then tested, then twisted, then combined with the partner's tool, and finally used at speed in a set piece.
+6. **Neither player is the sidekick.** Both tools get equal spotlight. We check this in every playtest ("who felt like the helper?").
+7. **The tools tell the story.** When the friends drift apart, the level splits them. When they understand each other, they swap tools. At the end, they share one.
+
+## Challenge types
+
+The building blocks every chapter mixes, using that chapter's tools:
+
+| Type | What it feels like | Example (Chapter 1) |
+|---|---|---|
+| **Sequence** | "You first, then me." | Wren colors in a drawing, *then* Ollie wakes it |
+| **Timing** | "Now... NOW!" | Ollie freezes the moving caterpillar exactly when it spans the gap |
+| **Hold & go** | One holds something steady while the other moves | Ollie keeps a drawing frozen while Wren crosses, then they swap |
+| **Juggle** | A tool has a limit, so players must plan | Wren can only keep 2 drawings colored, so she recolors ahead as they go |
+| **Protect** | One works while the other keeps them safe | Wren colors in a bridge while Ollie wakes a bird to carry away Erasers |
+| **Split up** | Separate paths, helping each other across them | Each player on their own track, opening the way for the other |
+| **Chase / set piece** | Everything at speed, under pressure | The crayon rocket ride; the Blank chasing them in Chapter 5 |
+
+## Shared moveset (both characters)
+
+- Run, jump, double jump, **paper glide** (hold jump)
+- Grab, carry, throw; **push and pull together** for heavy objects
+- **Revive**: if you fall or get erased, your partner redraws you in a few seconds. No game-over screens.
+- **Ping**: point at something to highlight it on your partner's screen (essential online)
+
+### Controls (gamepad)
+| Input | Action |
+|---|---|
+| Left stick / right stick | Move / camera |
+| A | Jump (hold to glide) |
+| B | Dash |
+| X | Grab / interact |
+| **LT** | **Aim tool** (over-the-shoulder view) |
+| **RT** | **Use tool** |
+| RB | Ping |
+
+Mouse & keyboard is fully supported: aim with the mouse and use the tool with left click.
 
 ---
 
-## The core loop: Draw → Write → Go
+## The tools, chapter by chapter
 
-```
-   WREN draws a shape  ──►  OLLIE writes what it is  ──►  BOTH use it to get through
-        (form)                    (meaning)                     (together)
-          ▲                                                         │
-          └──────────── the world reacts, a new problem appears ◄───┘
-```
+| Chapter | Wren's tool 🟠 | Ollie's tool 🔵 | How they combine |
+|---|---|---|---|
+| **P · The Attic** | Hands | Hands | Carry boxes together, hold the ladder, hold the flashlight |
+| **1 · Crayon Country** | **Crayon**: color in dotted outlines to make them real | **Kazoo**: wake drawings up so they move; toot again to freeze them | She makes it, he brings it to life |
+| **2 · Cardboard Kingdom** | **Tape Gun**: shoot two anchor points to stretch tape between them | **Scissors**: cut along "cut here" lines; snip ropes and tape | He cuts things loose, she fixes them in place |
+| **3 · The Panel Seas** | **POW! Gloves**: charged punch that launches things with a comic shockwave | **Speech Bubbles**: shout to make floating bubble platforms | He makes platforms, she launches them (with him on board) |
+| **4 · Notebook Nights** | **Clicky Pen**: click to switch all inked objects solid ↔ see-through | **Desk Lamp**: a beam whose shadows become solid surfaces | Ink on = it blocks light and casts a shadow; ink off = light passes through |
+| **5 · The Unfinished** | **Pencil** → *(swap)* → **Ink** | **Ink** → *(swap)* → **Pencil** | Pencil makes things for a few seconds; ink makes them permanent |
+| **6 · A New Page** | **The Shared Brush** (one steers) | **The Shared Brush** (one paints) | One tool, two players |
 
-**Example:** a gap too wide to jump.
-- Wren draws a **line** across it, which makes a wobbly plank. It's too weak to hold anyone.
-- Ollie stamps `HEAVY` on a boulder and `BOUNSY` on the plank. Now it's a springboard.
-- *Or* Wren draws a **loop** and Ollie writes `FLOAT`, and they ride the balloon over.
-- *Or* Ollie writes `BIG` on Wren, and she steps across while Ollie rides on her shoulder.
+### Prologue: The Attic *(hands only)*
+The tutorial teaches the shared moveset through everyday teamwork: carrying a heavy trunk together, one holding the ladder while the other climbs, one holding the flashlight during the blackout while the other searches. These are ordinary actions with awkward small talk while you do them.
 
-All three work. **That's the point** (Pillar 2: *Make, don't just solve*).
+### Chapter 1: Crayon Country, *Crayon + Kazoo*
+- **🟠 Crayon (Wren):** aim at an **orange dotted outline** and hold RT. It fills in with crayon and becomes a real object. She can keep **2 drawings** colored at once. Coloring a third makes the oldest fade back to dots.
+- **🔵 Kazoo (Ollie):** toot at a colored-in drawing to **wake it up**. Every drawing does one obvious thing: caterpillars stretch out, birds fly a loop, clouds rain, suns rise. Toot again to **freeze** it in place.
+- **Why it works:** dotted outline = Wren's cue. Sleeping drawing (with "Zzz") = Ollie's cue. Neither can do anything alone.
+- **Example challenges:**
+  - **Caterpillar bridge** (storyboard above): color it, wake it, freeze it when it spans the gap.
+  - **Bird elevator:** Wren colors a bird and Ollie wakes it. Both ride it up, and Ollie freezes it at the top so they can jump off.
+  - **Rain garden:** Wren colors a cloud and Ollie wakes it. Its rain grows crayon flowers into steps.
+  - **Two-drawing juggle:** a long lava field with 3 outlines but only 2 drawings allowed. Wren has to recolor ahead while Ollie keeps the current bridge frozen.
+- **Set piece:** the crayon rocket. Wren colors in missing rocket parts mid-flight while Ollie wakes the boosters at each ring.
+- **Boss: the Scribble Beast** (afraid of the dark). Wren colors in lamps around the arena and Ollie wakes them up to shine. The beast keeps knocking them over, until the final giant nightlight calms it.
 
-## Shared moveset (both characters)
-- Run, jump, double jump, **paper glide** (hold jump)
-- Grab / carry / throw, **pull together** (two-person objects)
-- Revive partner (if you get "erased," your partner redraws you in a few seconds; no game-over screens)
-- **Ping**: point at something to highlight it on your partner's screen (which matters a lot online)
+### Chapter 2: The Cardboard Kingdom, *Tape Gun + Scissors*
+- **🟠 Tape Gun (Wren):** shoot an orange **tape anchor**, then a second one, and a strip of tape stretches between them. Level means a tightrope. Sloped means a zipline. Around an object means a strap that holds it in place. Max 2 strips.
+- **🔵 Scissors (Ollie):** cut along **blue dashed "cut here" lines**. Cardboard flaps fold out as ramps, doors and hatches. He also cuts ropes and tape (including Wren's).
+- **Example challenges:**
+  - **Flap bridge:** Ollie cuts a cardboard flap loose and it swings down. Wren tapes it level so it becomes a bridge.
+  - **Counterweight lift:** Wren stands on a platform and Ollie snips the counterweight rope, so she shoots up. Then she tapes a zipline back down for him.
+  - **Zipline relay:** Wren tapes ziplines ahead while Ollie cuts open the cardboard walls blocking the route.
+- **Set pieces:** the **castle siege**. One player is inside cutting the drawbridge ropes and the other is outside taping their way up the walls, then they swap. Then a **marble run**: one rides a bottle-cap cart while the other cuts gates open and tapes ramps ahead of it.
+- **Boss: Garbage Day.** Wren tapes the truck's wheels while Ollie cuts the cables of its crane arm.
 
-## Character tools
+### Chapter 3: The Panel Seas, *POW! Gloves + Speech Bubbles*
+- **🟠 POW! Gloves (Wren):** charge and punch. A comic-style "POW!" shockwave launches objects and enemies in a straight line and rings big comic bells (switches).
+- **🔵 Speech Bubbles (Ollie):** shout to make a **speech-bubble platform** in front of him. It drifts slowly upward and pops after a few seconds. Max 3.
+- **The world:** a giant 3D comic page. Panels are rooms, and the white gutters between them are paths.
+- **Example challenges:**
+  - **Bubble ferry:** Ollie hops on his own bubble and Wren POWs it sideways, so it shoots across the gap with him aboard.
+  - **Bubble stairs:** Ollie stacks bubbles as steps so Wren can reach a high bell before they pop.
+  - **Return to sender:** Ollie catches a cannonball in a bubble and Wren POWs it back at the pirate ship.
+- **Set piece:** a ship-to-ship battle across comic panels.
+- **Boss: Captain Inkbeard.**
 
-### Wren: The Pen *(form)*
-- Aim at any **drawable surface** (paper-textured; clearly readable in the art) and trace a stroke.
-- Strokes are **recognized** and turned into objects:
+### Chapter 4: Notebook Nights, *Clicky Pen + Desk Lamp*
+- **🟠 Clicky Pen (Wren):** click to switch **every orange-inked object nearby** between solid and see-through. It's one button that changes the level for both players: *"Ready? ...Click!"*
+- **🔵 Desk Lamp (Ollie):** aim a beam of light. Any object in the beam casts a **solid shadow** on the paper walls and floor that players can walk on. It also reveals invisible-ink paths.
+- **Example challenges:**
+  - **Shadow stairs:** Ollie shines the lamp through a row of pencils so their shadows form stairs on the wall for Wren.
+  - **Light gate:** an inked wall blocks the beam. Wren clicks it see-through so the light passes, then clicks it solid at just the right moment to drop a shadow bridge under Ollie.
+  - **Rhythm crossing:** Wren clicks platforms on and off to a beat while Ollie crosses.
+- **The split:** in the second half, the friends end up on **opposite sides of the same page**. Ollie's lamp shines *through* the paper and its shadows appear on Wren's side. They can only help each other through the page. This is the drifting-apart chapter, told through the controls.
+- **Stealth:** hide from **the Red Pen** in shadows.
 
-| Stroke | Becomes | Notes |
-|---|---|---|
-| Straight line | Plank / bridge / wall | Length limited by ink |
-| Loop / circle | Wheel, bubble, ring, hoop | Closed shapes can be filled |
-| Zigzag | Spring / lightning bolt | Short and powerful |
-| Arc | Ramp / umbrella / shield | Direction matters |
-| Squiggle | Rope / vine | Physics-simulated; can be tied off |
+### Chapter 5: The Unfinished, *Pencil + Ink (then swap)*
+- **🟠 Pencil (Wren, first half):** trace a **blue construction line** and it becomes a solid pencil sketch for a few seconds, then fades.
+- **🔵 Ink (Ollie, first half):** ink a penciled object while it's still there and it becomes **permanent**. Ink is limited, so choose wisely.
+- **The swap (story moment):** halfway through, they trade tools. Wren, who always leaves, now holds the ink and has to *commit*. Ollie, who always holds on, now holds the pencil and has to make things that *don't last*.
+- **Example challenges:** pencil-and-ink bridges while the **Blank chases them**. One sketches the way ahead, and the other decides which steps are worth inking.
+- **Boss: the Seventeens.** It ends with both players inking the last line together.
 
-- **Ink meter**: a small budget, refilled from ink pots and by erasing old strokes. It caps how many strokes are on screen at once (for performance and readability).
-- Strokes **fade** after a while unless Ollie writes `STAY` on them (late-game word).
+### Chapter 6: A New Page, *The Shared Brush*
+- They ride a **giant paintbrush** through the blank, white world. **One steers, one paints** (aim and shoot color at blank shapes to bring them back). They swap seats halfway.
+- **Goal:** paint the world back into color. It's simple, joyful and spectacular.
+- The final stroke needs **both players holding RT together**.
 
-### Ollie: The Words *(meaning)*
-- Collect **word tiles** across the world. Vocabulary *is* progression.
-- Throw or stamp a word onto **anything**: Wren's drawings, the world, enemies, or players.
-- Up to **3 active words** at once. A 4th replaces the oldest one.
-- Words have kid spellings and kid logic, and they **combine**:
-
-| Word | Effect | Fun combo |
-|---|---|---|
-| `BIG` / `SMALL` | Scale ×3 / ×⅓ | `SMALL` on Wren → she fits through a mouse hole |
-| `BOUNSY` | Elastic surface | Bouncy plank = springboard |
-| `HEAVY` | Mass ×10, falls fast | Heavy partner holds a pressure plate |
-| `FLOAT` | Rises slowly | Loop + FLOAT = balloon |
-| `HOT` / `COLD` | Melts / freezes | `COLD` lava on a non-Tuesday... |
-| `STICKY` | Things stick to it | Sticky wheel climbs walls |
-| `ASLEEP` | Disables enemy/machine | Sleeping guard becomes a platform |
-| `BACKWARDS` | Reverses motion | Backwards waterfall = elevator |
-| `STAY` | Freezes in place, stops fading | Make a drawing permanent |
-
-> **Design rule:** every word must work on at least 3 kinds of target, and every stroke must take at least 4 words in an interesting way. If a word or stroke only works in its scripted puzzle, cut it.
-
-## Per-chapter tool twists
-
-Each chapter **keeps the core verbs** (Wren = form, Ollie = meaning) but **reskins and changes** them. That gives players "a new toy every page" without having to learn from scratch.
-
-| Chapter | Wren's tool | Ollie's tool | Signature set piece | Genre flavor |
-|---|---|---|---|---|
-| **P · Attic** | — (hands) | — (hands) | Carrying boxes, the ladder | Physical co-op tutorial |
-| **1 · Crayon Country** | Crayon strokes (basic set) | Word tiles: `BIG` `SMALL` `BOUNSY` | Crayon rocket ride | 3D platformer |
-| **2 · Cardboard Kingdom** | **Tape gun**: connect, hinge, build contraptions | **Stickers**: `ON` `LOCKED` `GO` and arrows | Castle siege, inside/outside swap; marble run | Asymmetric / physics builder |
-| **3 · Panel Seas** | **SFX drawing**: `WHAM!` `ZZZ` `SPLOOSH` | **Captions**: *Meanwhile...* *Later...* *Suddenly!* | Pirate-ship battle across comic panels | Side-scroller / brawler |
-| **4 · Notebook Nights** | **Clicky ballpoint**: grid-snapped lines that toggle on/off | **Margin notes**: `→` `×2` `?` | Two sides of one page; Red Pen stealth | Split puzzle / stealth |
-| **5 · The Unfinished** | **SWAP**: Wren gets words | **SWAP**: Ollie gets the pen | Inking the construction-line world; Blank chase | Hardest puzzles / chase |
-| **6 · A New Page** | **Shared Brush** (steer) | **Shared Brush** (choose what it becomes) | Building the final area from players' own creations | Creative finale |
-
-## Asymmetry principles
-- **Interdependent:** a role never finishes a beat alone.
-- **Equal:** both roles get the same amount of spotlight, cool moments and agency. We'll check this in playtests ("who felt like the sidekick?").
-- **Swappable:** in Chapter 2 and Chapter 5 we swap roles so each player *feels* the other's side. This is the empathy mechanic.
-- **Character choice:** players pick Wren or Ollie at the start. Some players love drawing and some love wordplay, so let them self-select.
+---
 
 ## Camera & screen
-- **Default:** vertical split-screen, always on. Each player always sees what the other sees, which is key for talking to each other.
-- **Shared camera:** for side-scrolling comic sections (Ch3) and big set pieces, where the split smoothly merges.
-- **Online:** same split layout; you see your partner's view live. This builds trust ("I see what you see").
-- Authored camera rails for set pieces, free third-person camera for exploration.
+- **Full 3D, third-person**, with a free camera for exploring and authored cameras for set pieces.
+- **Default:** vertical split-screen. Each player always sees what the other sees, which matters a lot for timing.
+- **Shared screen:** for set pieces and boss arenas, the two halves merge into one camera.
+- **Online:** the same split layout, with your partner's view live on your screen.
 
-## Encounters
-- **Puzzle rooms:** the backbone. Each room is a short, self-contained co-op problem with several solutions.
-- **Combat-lite:** kid-drawn enemies (Erasers, Smudges, Shavings). The tools double as weapons (`WHAM!`, `ASLEEP`, a `HEAVY` rock dropped from a loop). Combat should be light and expressive, not a skill wall.
-- **Set pieces:** at least one per chapter, a genre break that changes how you play (rocket ride, marble run, ship battle, stealth, chase).
-- **Bosses = feelings:** each boss is resolved with that chapter's tools in a way that matches its emotional beat (comfort, rescue, theater, correction, confession).
+## Bosses = feelings
+Each boss is beaten with that chapter's two tools, in a way that matches the emotional beat: comforting, rescuing, a theatrical showdown, "correcting the corrector", and finally a confession.
 
 ## Doodle Duels (competitive mini-games)
-Hidden in every chapter. They're based on **real playground and paper games** and played against each other. A **running scoreboard** ("WREN 12 — OLLIE 11") lasts for the whole game and comes back in the epilogue.
+Hidden in every chapter and based on real playground and paper games, played **against each other**. A **running scoreboard** ("WREN 12 vs. OLLIE 11") lasts for the whole game and comes back in the epilogue.
 
 | Chapter | Duels |
 |---|---|
 | 1 | Hopscotch race, giant tic-tac-toe |
 | 2 | Bottle-cap flicking, paper airplane race |
 | 3 | Paper football, rock-paper-scissors standoff |
-| 4 | Dots & boxes arena, hangman (with story words) |
+| 4 | Dots & boxes arena, pen-click quick-draw |
 | 5 | Paper fortune teller (it tells uncomfortable fortunes) |
-| 6 | Draw-off: both draw the same prompt, and Sir Bonk judges (badly) |
+| 6 | Paint-off: who colors more of the arena |
 
 ## Progression & meta
-- **Linear chapters**, with semi-open hub areas between puzzle runs.
-- **Lost Pages** (collectibles): memory vignettes and backstory reveals.
-- **Vocabulary book:** every word Ollie has collected, with kid-drawn illustrations.
-- **Chapter select** after finishing; every Doodle Duel unlocked in a menu.
-- **Free Page mode** (post-game): a creative sandbox with every stroke and word. You can share screenshots and dioramas. This could be a long-tail feature.
+- **Linear chapters**, with small hub areas to explore between challenges.
+- **Lost Pages** (collectibles): memory vignettes and backstory.
+- **Chapter select** after finishing, plus every Doodle Duel unlocked in a menu.
+- **Free Page mode** (post-game): a playground with **every tool from every chapter**, for messing around together.
 
 ## Accessibility & assist
 Two-player games are only as good as the **less experienced player's** experience.
-
-- **Drawing assist:** shape snapping and stencils (pick a shape, place its start and end points). Required for gamepad users, optional for mouse.
-- **Words assist:** an auto-aim cone and a highlight on valid targets.
-- **Per-player difficulty:** each player can turn on assists separately (more ink, slower hazards, extra glide).
-- **Skip a puzzle:** both players have to agree, after a few failed attempts.
-- **Color:** player identity never relies on color alone. Every role and hazard also has its own **shape, pattern or icon** (see [Art Direction](03-art-direction.md#readability-rules)).
+- **Aim assist** for all tools; generous timing windows (adjustable).
+- **Per-player assists** (each player sets their own): slower moving drawings, longer-lasting bubbles and pencil lines, extra glide.
+- **Skip a challenge:** both players have to agree, after a few failed attempts.
+- **Color:** never color alone. Wren's markings are also ▲ triangles and Ollie's are ● circles.
 - **Subtitles** with speaker colors and names, resizable, with a background option.
-- **Full remapping**, hold/toggle options, and motion-reduction (line boil, screen shake, chromatic effects).
-- **Online:** the ping system plus quick-chat stickers for players who aren't on voice.
-
-## Input
-- **Controller-first** design (couch co-op is the hero use case).
-- **Mouse & keyboard** fully supported. Drawing with a mouse is a delight, so make sure it doesn't become an unfair advantage in duels.
-- **Mixed local input:** one player on gamepad, the other on M+K.
-- **Steam Deck:** touchscreen drawing as a bonus.
+- **Full remapping**, hold/toggle options, and motion reduction (line boil, screen shake).
+- **Online:** ping plus quick-chat stickers for players not on voice.
 
 ## Key design risks (prototype these first)
-1. **Is drawing with a gamepad fun?** This is the biggest risk. Prototype stroke stencils, the snapping recognizer and a slow-mo aiming mode in week one.
-2. **Do words feel systemic or scripted?** Build 5 words × 5 targets in a gray box and see if players come up with combos we didn't plan.
-3. **Readability:** can players tell what's drawable, what takes words, and what's a hazard, in **every** art style?
-4. **Balance of agency:** does one role feel like the "real" player? Test with swapped pairs.
-5. **Online physics:** drawn objects with physics have to feel the same on both screens.
+1. **Do the tool pairs feel equal?** Make sure neither tool is the "boring" one. For example, the kazoo has to feel as fun as the crayon.
+2. **Is it readable in every art style?** The orange and blue markings must pop in crayon, cardboard, comic, notebook and pencil worlds.
+3. **Is it fresh enough?** Every chapter's pair must feel new, and different from tools players have seen in other co-op games.
+4. **Online timing:** "freeze it NOW" moments have to feel fair even with network lag (give generous windows, and let the host resolve close calls in the players' favor).

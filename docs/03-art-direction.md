@@ -7,7 +7,7 @@
 1. **Handmade, not hand-waved.** Every surface in Elsewhere looks like a kid made it by hand: wax buildup, tape wrinkles, pen pressure, eraser ghosts. We scan **real materials**, not procedural approximations.
 2. **The medium is the age.** Each chapter's look is the medium Wren and Ollie used at that age, so the style changes are never random. They tell the story.
 3. **Color is connection.** Saturation follows the friendship. The Blank removes color, and cooperating brings it back.
-4. **Readable chaos.** Styles change a lot, but the **gameplay language never changes**: interactables, player colors, drawable surfaces and hazards read the same way in every chapter.
+4. **Readable chaos.** Styles change a lot, but the **gameplay language never changes**: interactables, player colors, **whose tool works where**, and hazards read the same way in every chapter.
 
 ## Color script
 
@@ -82,8 +82,8 @@ These hold in **every** chapter, whatever the style:
 | **Player 1 / Wren** | Tangerine + ▲ triangle marker, angular silhouette |
 | **Player 2 / Ollie** | Ballpoint blue + ● circle marker, round silhouette |
 | **Interactable** | Doodle-yellow **dashed wobbly outline** + sparkle glyph ✦ |
-| **Drawable surface** | Visible **paper grain** with a faint ruled/grid texture that "breathes" when the pen is aimed at it |
-| **Accepts a word** | Small **blank tag** shape hanging off the object |
+| **Wren's tool works here** | **Orange** marking + ▲, styled per chapter: dotted outline (Ch1), tape anchor (Ch2), POW bell (Ch3), inked line (Ch4), blue construction line (Ch5). Glows when she aims at it. |
+| **Ollie's tool works here** | **Blue** marking + ●, styled per chapter: sleeping drawing with "Zzz" (Ch1), dashed "cut here" line (Ch2), bubble spot (Ch3), shadow target (Ch4), pencil sketch to ink (Ch5). Glows when he aims at it. |
 | **Hazard** | **Scribble hatching** (angry zigzag fill) + cold Blank-gray or red-pen color |
 | **The Blank** | Pure absence: flat paper-white, no outlines, eraser crumbs at the edges |
 
@@ -124,7 +124,7 @@ These hold in **every** chapter, whatever the style:
 ## UI & typography
 
 - **Menus are sketchbook pages.** Tabs are sticky notes, buttons are hand-drawn boxes and the cursor is a pencil.
-- **HUD (minimal):** Wren's ink meter is a **pen cap** that fills up; Ollie's active words are **stickers on a sleeve** (max 3). Each sits in its player's color, on their side of the split.
+- **HUD (minimal):** each player's **current tool** is a small hand-drawn icon on their side of the split, in their color, with pips for any limit (e.g. 2 crayon drawings, 3 speech bubbles, ink drops left).
 - **Fonts** (all SIL Open Font License, free for commercial use):
 
 | Role | Font | Why |
