@@ -98,7 +98,7 @@ func _refresh() -> void:
 			var lines := ["Join in!"]
 			for id in PLAYERS:
 				var who := "%s (%s)" % [NAMES[id], "crayon" if id == "p1" else "kazoo"]
-				lines.append("%s: %s" % [who, "ready ✓" if joined[id] else "press A  ·  keyboard: " + ("Space" if id == "p1" else "Right Shift")])
+				lines.append("%s: %s" % [who, "READY!" if joined[id] else "press A  ·  keyboard: " + ("Space" if id == "p1" else "Right Shift")])
 			lines.append("\nBoth ready? Press START (or Enter)" if _all_joined() else "")
 			hud.show_panel("\n".join(lines))
 		"playing":

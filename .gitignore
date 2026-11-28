@@ -4,7 +4,8 @@ __pycache__/
 *.blend1
 .venv-blender/
 .godot/
-build/
+exports/
 node_modules/
 test-results/
 playwright-report/
+game/data/build_id.txt

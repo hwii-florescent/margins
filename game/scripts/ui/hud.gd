@@ -12,10 +12,15 @@ var _panel_text: Label
 
 func _ready() -> void:
 	layer = 10
+	# Player shapes are drawn, not typed: the web build's font has no ▲ / ● glyphs.
 	_wren = _corner_label(Palette.color("wrenDeep"), Control.PRESET_TOP_LEFT)
+	_wren.position.x += 40
+	_shape_icon("triangle", Palette.color("wren"), Control.PRESET_TOP_LEFT)
 	_ollie = _corner_label(Palette.color("ollie"), Control.PRESET_TOP_RIGHT)
 	_ollie.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_ollie.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_ollie.position.x -= 40
+	_shape_icon("circle", Palette.color("ollie"), Control.PRESET_TOP_RIGHT)
 	_status = _corner_label(Palette.color("graphite"), Control.PRESET_CENTER_BOTTOM)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -49,8 +54,8 @@ func refresh() -> void:
 	if level == null:
 		return
 	var wren: Node = level.players["p1"]
-	_wren.text = "▲ WREN · Crayon\nDrawings %d / 2" % wren.tool.rules.count()
-	_ollie.text = "OLLIE ● · Kazoo\nWake / freeze"
+	_wren.text = "WREN · Crayon\nDrawings %d / 2" % wren.tool.rules.count()
+	_ollie.text = "OLLIE · Kazoo\nWake / freeze"
 	var state: Node = level.game_state
 	_status.text = "%s   ·   respawns %d" % [format_time(state.elapsed), state.respawns]
 
@@ -70,6 +75,24 @@ func panel_text() -> String:
 
 static func format_time(seconds: float) -> String:
 	return "%d:%02d" % [int(seconds) / 60, int(seconds) % 60]
+
+
+func _shape_icon(kind: String, color: Color, preset: int) -> void:
+	var icon := Control.new()
+	icon.custom_minimum_size = Vector2(30, 30)
+	icon.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, 28)
+	if preset == Control.PRESET_TOP_RIGHT:
+		icon.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	icon.draw.connect(func():
+		var outline := Palette.color("graphite")
+		if kind == "triangle":
+			var points := PackedVector2Array([Vector2(15, 2), Vector2(29, 28), Vector2(1, 28)])
+			icon.draw_colored_polygon(points, color)
+			icon.draw_polyline(points + PackedVector2Array([points[0]]), outline, 2.0)
+		else:
+			icon.draw_circle(Vector2(15, 15), 14, color)
+			icon.draw_arc(Vector2(15, 15), 14, 0, TAU, 32, outline, 2.0))
+	add_child(icon)
 
 
 func _corner_label(color: Color, preset: int) -> Label:
