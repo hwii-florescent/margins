@@ -31,6 +31,16 @@ Elsewhere is fading. A white nothing called **the Blank** is eating every page t
 
 ---
 
+## Play the prototype
+
+A playable **Chapter 1 prototype** (Godot 4.7.2) has Wren's Crayon and Ollie's Kazoo, four co-op rooms, split-screen, and gamepads first.
+
+![Prototype: Room 1 caterpillar bridge](design/renders/prototype/04-room1-bridge.png)
+
+- **Quickest:** open `game/project.godot` in Godot 4.7.2 and press F5.
+- **Browser or Mac builds:** `tools/export-builds.sh`, then follow [08 · Prototype](docs/08-prototype.md#how-to-play).
+- **Tests:** `tools/run-godot-tests.sh` (all 16 test files, including a full start-to-goal playthrough driven by simulated controller input).
+
 ## Docs
 
 | # | Doc | What's in it |
@@ -43,6 +53,7 @@ Elsewhere is fading. A white nothing called **the Blank** is eating every page t
 | 05 | [Engine & Tech Stack](docs/05-tech-stack.md) | Engine comparison and recommendation, networking, architecture, the tool "design package" |
 | 06 | [Roadmap](docs/06-roadmap.md) | Phases, prototype goals, vertical slice definition, team, scope levers |
 | 07 | [Open Questions](docs/07-open-questions.md) | **Decisions we need to make next** |
+| 08 | [Prototype](docs/08-prototype.md) | **How to play the Chapter 1 prototype**, controls, room design, tuning, playtest script |
 
 Design tokens (colors) live in [`design/palettes.json`](design/palettes.json). Regenerate the palette sheet with:
 
@@ -60,4 +71,4 @@ python3 -m venv .venv-blender && .venv-blender/bin/pip install bpy
 
 ## Status
 
-🟡 **Pre-production / brainstorm.** Nothing here is locked. Everything is a proposal with a recommendation. Start with [Open Questions](docs/07-open-questions.md).
+🟢 **Prototype stage.** The engine (Godot 4.7.2) and the Chapter 1 co-op loop are decided and playable. Most other things are still proposals with a recommendation. Next: playtest with 8–10 pairs ([playtest script](docs/08-prototype.md#playtest-script)), then see [Open Questions](docs/07-open-questions.md).

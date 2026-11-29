@@ -1,7 +1,7 @@
 # 05 · Engine, Tech Stack & Design Package
 
-> **Provisional recommendation: Godot 4 (latest stable 4.x), GDScript-first, Steam for online.**
-> Unity 6 is effectively tied on paper and is the fallback. Both depend on **who's on the team**; see [Open Questions](07-open-questions.md). We confirm the pick with a one-week tech spike before committing.
+> **Decided (2026-11-28): Godot 4.7.2, GDScript, Compatibility renderer; Steam for online later.**
+> The owner chose Godot after comparing it with Unity, Unreal and Three.js. The Chapter 1 prototype ([08 · Prototype](08-prototype.md)) is built with it. The comparison below is kept as the record of why.
 
 ## Assumptions behind the pick
 - Small indie team (1–5 people), starting fresh
@@ -41,6 +41,20 @@ Before committing, build these in the chosen engine:
 3. **Style swap:** one scene rendered with two different StyleProfiles (crayon vs. ballpoint), switched at runtime.
 
 If any spike is painful in Godot, switch to Unity before writing more code.
+
+**Result so far (Chapter 1 prototype):**
+- **Spike 1 passed** without the networking part. Both tools work on 3D physics drawings in split-screen, including the caterpillar bridge and a bird that carries riders.
+- **Spike 2 passed** for local play: two gamepads with join and rejoin, and a keyboard fallback. Online play hasn't been tried yet.
+- **Spike 3 not started.** The crayon look exists, but the style-swap system is still to come.
+
+### Why not Three.js
+We considered a browser-only Three.js prototype and rejected it. Three.js draws 3D graphics but isn't a game engine: there's no editor, physics, split-screen, online play or console path, so a prototype in it would be thrown away. Godot also exports to the web, so we still get a browser build ([08 · Prototype](08-prototype.md#in-a-browser)).
+
+### How the prototype is built and tested
+- **Godot binary:** scripts use `${GODOT:-godot}` and refuse anything but 4.7.2.stable. The editor download and the export templates were verified against the official SHA-512 before use.
+- **Tests:** `tools/run-godot-tests.sh` runs each test file in its own headless Godot process with fixed 60 fps physics. A file fails on a failed assert, a runtime or parse error, a test with no asserts, or a timeout, and `--self-check` proves this. The simulation tests play every room, and the whole chapter, with simulated controller input only.
+- **Builds:** `tools/export-builds.sh` produces Web (single-threaded) and macOS builds in `exports/`. `tests/e2e/web-smoke.test.cjs` boots the web build in headless Chromium.
+- **Renderer:** Compatibility (OpenGL / WebGL2). It runs in browsers and with software GL, which is how the screenshots in `design/renders/prototype/` are made.
 
 ---
 
@@ -134,6 +148,6 @@ Every tool works the same way under the hood, which keeps each new chapter cheap
 
 ### Repo conventions (when the engine project lands)
 - `main` is always playable; short-lived feature branches; PR review for code.
-- Small concept files (a few `.blend` blockouts and renders, each under ~3 MB) live in plain git for now. Add a `.gitattributes` with **Git LFS** patterns before production art or the engine project lands.
+- Small concept files (a few `.blend` blockouts and renders, each under ~3 MB) and the prototype screenshots (~4 MB in total) live in plain git for now. **Git LFS is deferred until the repo has a GitHub remote**; add a `.gitattributes` with LFS patterns then, before any production art.
 - Large source art (`.blend`, `.kra`, `.psd`) in `art-source/`, engine-ready exports in the project folder.
 - Naming: `snake_case` files, `PascalCase` scene roots, chapter prefixes (`ch1_`, `ch2_`...).

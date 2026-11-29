@@ -3,3 +3,10 @@ __pycache__/
 *.pyc
 *.blend1
 .venv-blender/
+.godot/
+exports/
+node_modules/
+test-results/
+playwright-report/
+game/data/build_id.txt
+build/
