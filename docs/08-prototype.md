@@ -80,7 +80,7 @@ Gamepads are the primary input. The keyboard is a fallback for testing. Every ke
 
 | Move | How it works |
 |---|---|
-| **Dash** | A flat burst along your facing: 13 m/s for 0.16 s (about 2 m), then back to run speed. Cooldown 0.8 s. In the air you get one dash per jump, with no gravity during the burst. No dash while carrying, holding a heavy object or climbing. |
+| **Dash** | A flat burst along your facing: 13 m/s for 0.16 s (about 2 m), then back to run speed. Cooldown 0.8 s. You get one dash per stretch off the ground: a dash that carries you off an edge uses it up, and landing gives it back. No gravity during the burst. No dash while carrying, holding a heavy object or climbing. |
 | **Grab, carry, throw** | Press grab next to a carriable object (within 1.2 m, in front of you) to lift it over your head; press again to throw it (6 m/s forward and 4 m/s up). Players walk through carriables, so they're never a step stool. A carriable that falls out of the world returns to where it started. |
 | **Heavy objects** | A heavy object (the Prologue's trunk) moves only while both players hold grab within 0.9 m of it and walk the same way. Holders walk at 2.5 m/s. |
 | **Ladder** | Climb by pushing forward into it, but only while the *other* player holds grab within 1.6 m of its base or its top. It turns yellow while held and shows "▲ hold ●" otherwise. |
@@ -108,7 +108,7 @@ Gamepads are the primary input. The keyboard is a fallback for testing. Every ke
 | Blue ● with **\|\|** | Frozen | Ollie can wake it again |
 
 **Shared rules everywhere:**
-- **Nobody crosses alone.** Every gap a player must not cross solo is at least 10 m, or a wall of at least 4 m. A solo best effort (full run-up, a last-moment coyote jump, a dash at take-off or at the apex, and a held glide) falls short. Each chapter's tests check its own solo limits.
+- **Nobody crosses alone.** One player's best reach with every move (a ground dash just before the edge, a last-moment coyote jump and a held glide) is about 6 m on the flat, plus about 1.85 m for every metre the far side is lower. Every gap a player must not cross solo is wider than that with room to spare, and walls reach past the open floor edges so nobody jumps around their end. `test_moves_reach.gd` checks the reach budget, and each chapter's tests try its gates with the sim helpers `solo_can_cross` and `solo_can_go_around`.
 - **Falling in lava** (red) respawns that player at the latest checkpoint either player has reached, so a partner who's behind catches up. That's safe because nobody can reach a new checkpoint alone.
 - **The goal** is a flag. Both players standing in its zone completes the chapter.
 
