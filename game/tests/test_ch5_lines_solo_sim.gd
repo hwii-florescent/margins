@@ -4,7 +4,6 @@ extends "res://tests/support/test_case.gd"
 
 const Sim = preload("res://tests/support/sim.gd")
 const Registry = preload("res://scripts/chapters/registry.gd")
-const Ch4 = preload("res://scripts/chapters/ch4/build.gd")
 const Ch5 = preload("res://scripts/chapters/ch5/build.gd")
 
 

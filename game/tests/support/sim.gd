@@ -356,14 +356,19 @@ func best_solo_jump(id: String, far_edge: float) -> bool:
 ## (that spends the air dash). True when any try ends standing at z <= far_edge. A try that drops below both
 ## floors stops early.
 func solo_can_cross(id: String, start: Vector3, near_edge: float, far_edge: float, floor_y := 0.0) -> bool:
-	for air_dash_delay in [0, 25, 40, 60, 80]:
-		if await _solo_try(id, start, near_edge, far_edge, floor_y, null, 6, air_dash_delay):
+	for t in SOLO_TRIES:
+		if await _solo_try(id, start, near_edge, far_edge, floor_y, t[0], t[1], t[2]):
 			return true
-	for dash_at in [0.3]:  # the best ground-dash offset in sweeps of 0-1.4 m; this chain is weaker than the late air dash
-		for jump_delay in [-1, 6]:
-			if await _solo_try(id, start, near_edge, far_edge, floor_y, dash_at, jump_delay):
-				return true
 	return false
+
+
+## The solo chains every gap check tries: [ground dash offset before the edge or null, jump frames after leaving
+## (-1: when the ground dash ends), air dash frames after the jump]. 0.3 m is the best ground-dash offset in sweeps
+## of 0-1.4 m, and that chain is still about 1.2 m short of the late air dash.
+const SOLO_TRIES := [
+	[null, 6, 0], [null, 6, 25], [null, 6, 40], [null, 6, 60], [null, 6, 80],
+	[0.3, -1, 0], [0.3, 6, 0],
+]
 
 
 func _solo_try(id: String, start: Vector3, near_edge: float, far_edge: float, floor_y: float, dash_at, jump_delay: int, air_dash_delay := 0) -> bool:

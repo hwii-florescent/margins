@@ -23,23 +23,20 @@ func ollie_gutter_reach() -> float:
 		if p.global_position.y > 0.0:
 			reach["z"] = minf(reach["z"], p.global_position.z)
 	for age in [5.4]:
-		for dash_at in [null, 0.5, 0.3, 0.1]:
-			for jump_delay in [-1, 5, 6]:
-				if dash_at == null and jump_delay != 6:
-					continue
-				for b in speech().bubbles:
-					b.pop()
-				p.teleport(Vector3(0, 0.1, gutter["near"] + 0.1))   # right at the edge: the bubble as far out as it goes
-				await step(20)
-				await face("p2", "forward")
-				var bubble: Node3D = speech().use(p)
-				if bubble == null or not await hop_onto(["p2"], bubble, bubble):
-					print("    gutter check: Ollie never got onto his bubble")
-					return -INF   # can't check, so don't pass
-				await wait_until(func(): return bubble.age >= age - 0.5, 400)
-				test.get_tree().physics_frame.connect(track)
-				await _solo_try("p2", p.global_position, bubble.centre.z - bubble.RADIUS, gutter["far"], 0.0, dash_at, jump_delay)
-				test.get_tree().physics_frame.disconnect(track)
+		for t in SOLO_TRIES:
+			for b in speech().bubbles:
+				b.pop()
+			p.teleport(Vector3(0, 0.1, gutter["near"] + 0.1))   # right at the edge: the bubble as far out as it goes
+			await step(20)
+			await face("p2", "forward")
+			var bubble: Node3D = speech().use(p)
+			if bubble == null or not await hop_onto(["p2"], bubble, bubble):
+				print("    gutter check: Ollie never got onto his bubble")
+				return -INF   # can't check, so don't pass
+			await wait_until(func(): return bubble.age >= age - 0.5, 400)
+			test.get_tree().physics_frame.connect(track)
+			await _solo_try("p2", p.global_position, bubble.centre.z - bubble.RADIUS, gutter["far"], 0.0, t[0], t[1], t[2])
+			test.get_tree().physics_frame.disconnect(track)
 	print("    Ollie's farthest reach off his own bubble: z %.2f (gutter far edge %.2f)" % [reach["z"], gutter["far"]])
 	return reach["z"]
 

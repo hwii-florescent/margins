@@ -15,15 +15,6 @@ func _sim() -> Sim:
 	return sim
 
 
-## Makes a construction line solid for good (sketched, then inked), the most a solo player could
-## have under them.
-func _ink(sim: Sim, name: String) -> Node:
-	var line: Node = sim.level.by_name[name]
-	line.sketch(1.0)
-	line.ink()
-	return line
-
-
 func test_one_friend_alone_cannot_get_round_the_swap_wall() -> void:
 	var sim := await _sim()
 	var near := Ch5.WALL_Z + 0.2
