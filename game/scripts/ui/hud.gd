@@ -3,6 +3,7 @@ extends CanvasLayer
 ## full-screen panels for title, join, rejoin and chapter complete. Gamepad prompts first.
 
 var level: Node3D
+var net_label := ""  ## e.g. "online · you are Ollie", appended to the status line
 var _wren: Label
 var _ollie: Label
 var _status: Label
@@ -57,9 +58,14 @@ func refresh() -> void:
 	_ollie.text = "OLLIE" + _tool_text(level.players["p2"])
 	var state: Node = level.game_state
 	_status.text = "%s   ·   respawns %d" % [format_time(state.elapsed), state.respawns]
+	if net_label != "":
+		_status.text += "   ·   " + net_label
 
 
 static func _tool_text(player: Node) -> String:
+	if player.has_meta("net_hud"):  # an online client shows the host's tool state
+		var text: String = player.get_meta("net_hud")
+		return "" if text == "" else " · " + text
 	return "" if player.tool == null else " · " + player.tool.hud_text()
 
 
