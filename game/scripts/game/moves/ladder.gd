@@ -6,7 +6,7 @@ extends Node3D
 const Looks = preload("res://scripts/render/looks.gd")
 const WIDTH := 1.6
 const DEPTH := 1.2        ## climbable volume in front of the wall
-const HOLD_RANGE := 1.5
+const HOLD_RANGE := 1.6
 const HOLD_HEIGHT := 1.0
 
 var height := 4.5
@@ -48,7 +48,7 @@ func base_anchor() -> Vector3:
 
 
 func top_anchor() -> Vector3:
-	return global_position + Vector3(0, height, -0.8)
+	return global_position + Vector3(0, height, -1.2)
 
 
 ## Whether `player` is in the climbable volume.
