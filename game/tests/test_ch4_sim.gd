@@ -69,10 +69,53 @@ func test_chapter4_start_to_goal_with_inputs() -> void:
 	assert_true(await sim.walk_to_z(["p1"], Ch4.GAP_NEAR - Ch4.GAP - 2.0), "Wren crosses on the shadow")
 	assert_true(await sim.walk_to_z(["p2"], Ch4.GAP_NEAR - Ch4.GAP - 2.0), "Ollie crosses his ink bridge")
 	assert_eq(sim.level.game_state.checkpoint, 2)
+
+	# Room 3 · rhythm crossing
+	assert_true(await _rhythm_crossing(sim), "Ollie jumps, Wren clicks, twice")
 	assert_true(await sim.walk_to_z(BOTH, Ch4.GOAL_Z), "both walk to the goal")
 	await sim.step(5)
 	assert_true(sim.level.game_state.completed, "chapter complete")
 	assert_eq(sim.level.game_state.respawns, 0, "nobody fell")
+
+
+## Wren walks beside the beats; Ollie hops onto the first, then jumps twice and she clicks while
+## he's in the air, so the next platform appears under him. Ends with Ollie on the far floor.
+func _rhythm_crossing(sim: Sim) -> bool:
+	var ollie := sim.player("p2")
+	var beats: Array = ["beat_1", "beat_2", "beat_3"].map(func(n): return sim.level.by_name[n])
+	if not (beats[0].solid and not beats[1].solid and beats[2].solid):
+		return false
+	if not await sim.walk_to_z(["p1"], (Ch4.BEATS[1][0] + Ch4.BEATS[1][1]) / 2.0):
+		return false
+	if not await sim.walk_to_z(["p2"], Ch4.RHYTHM_NEAR + 0.6):
+		return false
+	if not await sim.walk_to_z(["p2"], Ch4.BEATS[0][0] - 1.5, true):
+		return false
+	if not await sim.wait_until(func(): return ollie.is_on_floor(), 120):
+		return false
+	Input.action_press("p2_forward")
+	for i in 2:
+		var takeoff: float = Ch4.BEATS[i][1] + 0.4
+		if not await sim.wait_until(func(): return sim.z("p2") <= takeoff and ollie.is_on_floor(), 200):
+			return false
+		Input.action_press("p2_jump")
+		await sim.step(6)
+		await sim.tap("p1_tool")  # Click! while he's in the air
+		Input.action_release("p2_jump")
+		if beats[i].solid or not beats[i + 1].solid:
+			return false
+		if not await sim.wait_until(func(): return ollie.is_on_floor(), 120):
+			return false
+	Input.action_release("p2_forward")
+	return await sim.walk_to_z(["p2"], Ch4.RHYTHM_FAR - 1.0, true) and sim.level.game_state.respawns == 0
+
+
+func test_ollie_alone_cannot_jump_the_rhythm_crossing() -> void:
+	var sim := await _sim()
+	sim.player("p2").teleport(Vector3(Ch4.LAMP_X, 0.1, Ch4.BEATS[0][0] - 0.5))
+	await sim.step(10)
+	assert_true(sim.player("p2").is_on_floor(), "on the first beat")
+	assert_false(await sim.best_solo_jump("p2", Ch4.BEATS[2][0]), "solid beats are too far apart to jump between")
 
 
 func test_wren_alone_cannot_climb_and_ollie_alone_cannot_pass_the_gate() -> void:

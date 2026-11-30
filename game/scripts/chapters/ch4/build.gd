@@ -9,6 +9,9 @@ extends RefCounted
 ## Room 2 · Light gate: an inked wall stops the beam before a ruler whose shadow would bridge
 ##   Wren's gap. One click opens the gate (light passes, her bridge appears) and makes Ollie's ink
 ##   bridge solid. He holds the light until she is across, then walks his own bridge.
+## Room 3 · Rhythm crossing: three ink platforms over Ollie's lava, every other one solid. He jumps,
+##   and while he's in the air she clicks ("Ready? ...Click!") so the next one appears under him.
+##   The solid ones alone are too far apart to jump between.
 
 const LevelBuilder = preload("res://scripts/level/level_builder.gd")
 const Looks = preload("res://scripts/render/looks.gd")
@@ -33,7 +36,10 @@ const CLIFF_TOP := 4.5       ## five steps up: unreachable without the shadows
 const GATE_Z := -14.0        ## Ollie's ink gate in room 1
 const GAP_NEAR := -30.0      ## room 2's gap, both lanes
 const GAP := 10.0
-const END_Z := -52.0
+const RHYTHM_NEAR := -50.0   ## room 3's lava, Ollie's lane only
+const BEATS := [[-51.0, -54.0], [-55.0, -59.0], [-60.0, -63.0]]  ## ink platforms (near, far z); 1st and 3rd start solid
+const RHYTHM_FAR := -64.0
+const END_Z := -72.0
 const GOAL_DEPTH := 4.0
 
 const LAMP_SPOTS := [Vector3(LAMP_X, 0, -7.0), Vector3(LAMP_X, 0, GAP_NEAR + 2.0)]
@@ -54,8 +60,14 @@ static func build() -> Node3D:
 	var geometry := _group(level, "Geometry")
 	var far_z := GAP_NEAR - GAP
 	geometry.add_child(slab(Vector3(0, -1, (START_Z + GAP_NEAR) / 2.0), Vector3(WIDTH, 2, START_Z - GAP_NEAR), "ch4.Graph Paper"))
-	geometry.add_child(slab(Vector3(0, -1, (far_z + END_Z) / 2.0), Vector3(WIDTH, 2, far_z - END_Z), "ch4.Graph Paper"))
+	geometry.add_child(slab(Vector3(0, -1, (far_z + RHYTHM_NEAR) / 2.0), Vector3(WIDTH, 2, far_z - RHYTHM_NEAR), "ch4.Graph Paper"))
+	geometry.add_child(slab(Vector3(0, -1, (RHYTHM_FAR + END_Z) / 2.0), Vector3(WIDTH, 2, RHYTHM_FAR - END_Z), "ch4.Graph Paper"))
 	var lane := WIDTH / 2.0 - PAGE_HALF
+	var rhythm_center := (RHYTHM_NEAR + RHYTHM_FAR) / 2.0
+	geometry.add_child(slab(Vector3(-(PAGE_HALF + lane / 2.0), -1, rhythm_center), Vector3(lane, 2, RHYTHM_NEAR - RHYTHM_FAR), "ch4.Graph Paper"))
+	var rhythm_glow := BoxMesh.new()
+	rhythm_glow.size = Vector3(lane + 0.2, 0.2, RHYTHM_NEAR - RHYTHM_FAR + 0.4)
+	geometry.add_child(LevelBuilder.mesh_instance(rhythm_glow, Looks.flat("ch4.Margin Red"), Vector3(PAGE_HALF + lane / 2.0, -0.9, rhythm_center)))
 	geometry.add_child(slab(Vector3(-(PAGE_HALF + lane / 2.0), CLIFF_TOP / 2.0, (CLIFF_NEAR + CLIFF_FAR) / 2.0),
 		Vector3(lane, CLIFF_TOP, CLIFF_NEAR - CLIFF_FAR), "ch4.Ruled Blue"))
 	geometry.add_child(slab(Vector3(0, 3, (START_Z + END_Z) / 2.0), Vector3(PAGE_HALF * 2.0, 18, START_Z - END_Z), "paper"))
@@ -77,6 +89,7 @@ static func build() -> Node3D:
 	level.game_state.checkpoints.append(LevelBuilder.spawns(0.0, far_z - 3.0))
 	var zones := _group(level, "Zones")
 	LevelBuilder.add_zone(level, zones, "lava", {"center": Vector3(0, -3.25, GAP_NEAR - GAP / 2.0), "size": Vector3(WIDTH, 5.5, GAP)}, 0)
+	LevelBuilder.add_zone(level, zones, "lava", {"center": Vector3(PAGE_HALF + lane / 2.0, -3.25, rhythm_center), "size": Vector3(lane, 5.5, RHYTHM_NEAR - RHYTHM_FAR)}, 0)
 	LevelBuilder.add_zone(level, zones, "checkpoint", {"center": Vector3(0, 2, -22.25), "size": Vector3(WIDTH, 4, 3.5)}, 1)
 	LevelBuilder.add_zone(level, zones, "checkpoint", {"center": Vector3(0, 2, far_z - 3.0), "size": Vector3(WIDTH, 4, 6)}, 2)
 	LevelBuilder.add_zone(level, zones, "goal", {"center": Vector3(0, 1.75, GOAL_Z), "size": Vector3(WIDTH, 3.5, GOAL_DEPTH)}, 0)
@@ -94,6 +107,10 @@ static func build() -> Node3D:
 	blocks.append(_add(level, ink, InkBlock.new(Vector3(PAGE_HALF + lane / 2.0, 2.0, GATE_Z), Vector3(lane, 4.0, 0.6), true), "ink_gate"))
 	blocks.append(_add(level, ink, InkBlock.new(Vector3(2.6, 1.0, GAP_NEAR - 4.0), Vector3(0.4, 4.0, GAP + 4.0), true, true), "light_gate"))
 	blocks.append(_add(level, ink, InkBlock.new(Vector3(2.6, -0.2, GAP_NEAR - GAP / 2.0), Vector3(4.8, 0.4, GAP + 1.0), false), "ink_bridge"))
+	for i in BEATS.size():
+		var near: float = BEATS[i][0]
+		var far: float = BEATS[i][1]
+		blocks.append(_add(level, ink, InkBlock.new(Vector3(2.6, -0.2, (near + far) / 2.0), Vector3(4.8, 0.4, near - far), i % 2 == 0), "beat_%d" % (i + 1)))
 
 	var pen := ClickyPen.new()
 	pen.drawings = blocks

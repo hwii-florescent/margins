@@ -34,7 +34,7 @@ const SWAP_Z := -29.0
 const SWAP_DEPTH := 4.0
 const WALL_Z := -31.5
 const BLANK_TRIGGER_Z := -36.5
-const BLANK_START_Z := -28.5
+const BLANK_START_Z := -30.0  ## 6.5 m behind the trigger: in view within seconds
 const END_Z := -80.0
 const GOAL_DEPTH := 4.0
 const GOAL_Z := END_Z + GOAL_DEPTH / 2.0
@@ -61,12 +61,12 @@ static func build() -> Node3D:
 	var geometry := _group(level, "Geometry")
 	var floor_from := START_Z
 	for near in CROSSINGS:
-		geometry.add_child(Ch4.slab(Vector3(0, -1, (floor_from + near) / 2.0), Vector3(WIDTH, 2, floor_from - near), "ch5.Tracing Paper"))
+		geometry.add_child(Ch4.slab(Vector3(0, -1, (floor_from + near) / 2.0), Vector3(WIDTH, 2, floor_from - near), "ch5.Smudge"))
 		var glow := BoxMesh.new()
 		glow.size = Vector3(WIDTH + 0.4, 0.2, CROSSING + 0.4)
-		geometry.add_child(LevelBuilder.mesh_instance(glow, Looks.flat("blankShadow"), Vector3(0, -0.9, near - CROSSING / 2.0)))
+		geometry.add_child(LevelBuilder.mesh_instance(glow, Looks.flat("ch4.Margin Red"), Vector3(0, -0.9, near - CROSSING / 2.0)))
 		floor_from = near - CROSSING
-	geometry.add_child(Ch4.slab(Vector3(0, -1, (floor_from + END_Z) / 2.0), Vector3(WIDTH, 2, floor_from - END_Z), "ch5.Tracing Paper"))
+	geometry.add_child(Ch4.slab(Vector3(0, -1, (floor_from + END_Z) / 2.0), Vector3(WIDTH, 2, floor_from - END_Z), "ch5.Smudge"))
 	geometry.add_child(LevelBuilder.goal_flag(Vector3(3.0, 0, GOAL_Z)))
 
 	for z in SPAWNS:

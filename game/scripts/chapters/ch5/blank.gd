@@ -24,13 +24,22 @@ var _ink_at_start := 0
 
 func _ready() -> void:
 	add_to_group("net_sync")
+	# The cameras always look along −Z from behind the players, so the wall is see-through (a white
+	# haze once it's between a camera and its player) and the page behind it turns blank.
 	var wall := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(10.6, 14.0, 1.0)
 	wall.mesh = mesh
-	wall.material_override = Looks.toon("blank")
+	wall.material_override = Looks.flat("blank", 0.4)
 	wall.position = Vector3(0, 4.0, 0.5)
 	add_child(wall)
+	var erased := MeshInstance3D.new()
+	var page := BoxMesh.new()
+	page.size = Vector3(10.6, 0.1, 40.0)
+	erased.mesh = page
+	erased.material_override = Looks.flat("blank")
+	erased.position = Vector3(0, 0.06, 20.0)
+	add_child(erased)
 	front_z = start_z
 	_place()
 
