@@ -352,8 +352,8 @@ func best_solo_jump(id: String, far_edge: float) -> bool:
 
 ## One player's strongest tries at crossing a gap alone, running toward -z from `start`: run off the edge, coyote
 ## jump on the last frames and glide, with the air dash fired at several delays after the jump (a late one, deep in
-## the glide, reaches farthest); then a ground dash at several offsets before `near_edge` with each jump timing
-## (that spends the air dash). True when any try ends standing at z <= far_edge. A try that drops below both
+## the glide, reaches farthest); then a ground dash just before `near_edge` with two jump timings (that spends
+## the air dash). The chains are listed in SOLO_TRIES. True when any try ends standing at z <= far_edge. A try that drops below both
 ## floors stops early.
 func solo_can_cross(id: String, start: Vector3, near_edge: float, far_edge: float, floor_y := 0.0) -> bool:
 	for t in SOLO_TRIES:
