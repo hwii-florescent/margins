@@ -46,6 +46,13 @@ client_pid=$!
 ( sleep "$TIMEOUT"; echo "run-online-test: timed out after $TIMEOUT s" >>"$LOGS/host.log"; kill "$host_pid" "$client_pid" 2>/dev/null ) >/dev/null 2>&1 &
 watchdog_pid=$!
 
+# Stop both early when either one fails (exits non-zero or logs a script error).
+while kill -0 "$host_pid" 2>/dev/null || kill -0 "$client_pid" 2>/dev/null; do
+  if grep -qE 'SCRIPT ERROR|Parse Error|^NET_CHECK FAIL' "$LOGS/host.log" "$LOGS/client.log" 2>/dev/null; then
+    sleep 2; kill "$host_pid" "$client_pid" 2>/dev/null; break
+  fi
+  sleep 0.5
+done
 wait "$host_pid"; host_status=$?
 wait "$client_pid"; client_status=$?
 pkill -P "$watchdog_pid" 2>/dev/null; kill "$watchdog_pid" 2>/dev/null; wait "$watchdog_pid" 2>/dev/null

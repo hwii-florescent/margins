@@ -368,7 +368,7 @@ func _walk_until(done: Callable, hop := false, max_frames := 1500) -> bool:
 func _walk_to_point(point: Vector3, max_frames := 1500) -> bool:
 	var reached := false
 	for i in max_frames:
-		var to := point - _player(me).global_position
+		var to: Vector3 = point - _player(me).global_position
 		var flat := Vector2(to.x, to.z)
 		_release_moves()
 		if flat.length() <= 0.3 or main.state == "complete":
@@ -383,7 +383,7 @@ func _walk_to_point(point: Vector3, max_frames := 1500) -> bool:
 
 ## Turns to face `point` with a short nudge of the stick.
 func _aim(point: Vector3) -> void:
-	var to := point - _player(me).global_position
+	var to: Vector3 = point - _player(me).global_position
 	_press_dir(Vector2(to.x, to.z).normalized())
 	await _frames(3)
 	_release_moves()

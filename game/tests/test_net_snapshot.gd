@@ -212,3 +212,8 @@ func test_camera_angles_travel_with_the_input() -> void:
 	Snapshot.apply_camera(plain, packed)  # and nothing breaks
 	for n in [client_side, host_side, plain]:
 		n.free()
+
+
+func test_the_online_check_script_compiles() -> void:
+	var script: Script = load("res://scripts/net/online_check.gd")
+	assert_true(script != null and script.can_instantiate(), "tools/run-online-test.sh can start")
