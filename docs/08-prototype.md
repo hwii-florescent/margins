@@ -337,4 +337,4 @@ Set `GODOT=/path/to/godot` if Godot 4.7.2 isn't on your PATH as `godot`. All scr
 - `game/scripts/level/`: the level root, shared builder helpers, and Chapter 1 as data (`level_data.gd`).
 - `game/scripts/net/`: LAN session, snapshots and the two-process online check.
 - `game/scripts/render/`, `game/scripts/ui/`, `game/scripts/main.gd`: looks, cue markers, orbit cameras, character animation, HUD, split-screen and game flow.
-- `game/tests/`: one file per area (43 files), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.
+- `game/tests/`: one file per area (51 files), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.
