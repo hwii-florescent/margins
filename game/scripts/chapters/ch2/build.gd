@@ -21,23 +21,24 @@ const WALL_HEIGHT := 4.0
 
 static func layout() -> Dictionary:
 	return {
-		# near z, far z, top y. Gaps between them are 8 (room 1, room 4) or 12 (relay) metres.
-		"platforms": [[4.0, -8.0, 0.0], [-16.0, -40.0, 0.0], [-40.0, -52.0, 6.0], [-64.0, -76.0, 2.5],
-			[-88.0, -96.0, -1.0], [-104.0, -124.0, -1.0]],
+		# near z, far z, top y. Gaps between them are 8 m at the same height (room 1, room 4) or 14 m with a 3.5 m
+		# drop (relay): both beyond one player's best reach alone, so the flap, the tape and the ziplines are needed.
+		"platforms": [[4.0, -8.0, 0.0], [-16.0, -40.0, 0.0], [-40.0, -52.0, 6.0], [-66.0, -76.0, 2.5],
+			[-90.0, -96.0, -1.0], [-104.0, -124.0, -1.0]],
 		"flap_bridge": {"hinge": Vector3(0, 0, -8.0), "length": 8.6, "far_anchor": Vector3(0, 0, -16.6)},
 		"lift": {"low": Vector3(-3.0, 0.0, -38.4), "high": Vector3(-3.0, 5.8, -38.4)},
 		"crate": {"hang": Vector3(3.0, 4.6, -26.5), "floor": 0.0, "cut": Vector3(3.0, 5.6, -26.5)},
 		"tower_anchor": Vector3(2.5, 10.0, -43.0),
 		"doors": [{"z": -46.0, "y": 6.0}, {"z": -69.0, "y": 2.5}],
 		# each zipline starts just past its ledge, its trolley flush with the floor, hanging over the gap
-		"ziplines": [[Vector3(0, 6.25, -53.0), Vector3(0, 3.0, -66.0)], [Vector3(0, 2.75, -77.0), Vector3(0, -0.5, -90.5)]],
+		"ziplines": [[Vector3(0, 6.25, -53.0), Vector3(0, 3.0, -68.0)], [Vector3(0, 2.75, -77.0), Vector3(0, -0.5, -92.5)]],
 		"bridge_anchors": [Vector3(0, -1.0, -95.3), Vector3(0, -1.0, -104.7)],
 		"tower": {"near": -114.0, "far": -124.0, "top": 2.0},
 		"ramp": {"hinge": Vector3(0, 2.0, -114.0), "length": 6.6},
 		# zone: [near z, far z] on floor y; index 0 is the start (no zone)
 		"checkpoints": [{"y": 0.0, "spawn_z": 2.0}, {"y": 0.0, "spawn_z": -19.0, "zone": [-16.0, -30.0]},
 			{"y": 6.0, "spawn_z": -48.5, "zone": [-47.0, -52.0]}, {"y": 2.5, "spawn_z": -71.0, "zone": [-70.0, -76.0]},
-			{"y": -1.0, "spawn_z": -92.0, "zone": [-88.0, -96.0]}, {"y": -1.0, "spawn_z": -106.0, "zone": [-104.0, -113.0]}],
+			{"y": -1.0, "spawn_z": -92.0, "zone": [-90.0, -96.0]}, {"y": -1.0, "spawn_z": -106.0, "zone": [-104.0, -113.0]}],
 		"goal": {"center": Vector3(0, 3.75, -119.5), "size": Vector3(WIDTH, 3.5, 9.0)},
 	}
 
@@ -167,9 +168,10 @@ static func _cut_line(parent: Node3D, name: String, at: Vector3, width: float, o
 	return c
 
 
-## A full-width cardboard wall with a door-sized hole (the door flap fills it until cut).
+## A cardboard wall with a door-sized hole (the door flap fills it until cut). It runs EDGE_WING past both
+## open side edges so the door can't be skipped by jumping around the wall's end.
 static func _door_wall(geo: Node3D, z: float, y: float) -> void:
-	var side := (WIDTH - DOOR_WIDTH) / 2.0
+	var side := (WIDTH - DOOR_WIDTH) / 2.0 + Parts.EDGE_WING
 	for sx in [-1.0, 1.0]:
 		geo.add_child(Parts.slab(Vector3(sx * (DOOR_WIDTH / 2.0 + side / 2.0), y + WALL_HEIGHT / 2.0, z), Vector3(side, WALL_HEIGHT, 0.4), "ch2.Corrugate"))
 	geo.add_child(Parts.slab(Vector3(0, y + (WALL_HEIGHT + DOOR_HEIGHT) / 2.0, z), Vector3(DOOR_WIDTH, WALL_HEIGHT - DOOR_HEIGHT, 0.4), "ch2.Corrugate"))

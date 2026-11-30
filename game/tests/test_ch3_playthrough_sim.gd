@@ -1,5 +1,6 @@
 extends "res://tests/support/test_case.gd"
-## Chapter 3 start to goal with simulated input only, plus "one player alone can't" checks.
+## Chapter 3 start to goal with simulated input only, plus "one player alone can't" checks. Ollie alone at the
+## gutter is test_ch3_gutter_solo_sim.gd; jumping around the gate and the hull is test_ch3_gates_solo_sim.gd.
 
 const Ch3Sim = preload("res://tests/support/ch3_sim.gd")
 
@@ -16,17 +17,12 @@ func test_chapter3_start_to_goal() -> void:
 	assert_eq(sim.level.game_state.respawns, 0)
 
 
-func test_ollie_alone_cannot_cross_the_gutter() -> void:
+func test_wren_alone_cannot_cross_the_gutter() -> void:
 	var sim := Ch3Sim.new(self)
 	sim.build_ch3()
 	await sim.step(10)
-	assert_true(await sim.walk_to_z(["p2"], -7.3))
-	await sim.tap("p2_tool")
-	var bubble: Node3D = sim.speech().bubbles[0]
-	assert_true(await sim.hop_onto(["p2"], bubble, bubble), "rides his bubble")
-	assert_eq(sim.speech().use(sim.player("p2")), null, "can't shout from a bubble")
-	await sim.wait_until(func(): return bubble.age >= 5.0, 400)
-	assert_false(await sim.best_solo_jump("p2", -22.0), "jumped and glided off the risen bubble across the gutter")
+	var gutter: Dictionary = sim.Ch3.layout()["gutter"]
+	assert_false(await sim.solo_can_cross("p1", Vector3(0, 0.1, gutter["near"] + 6.0), gutter["near"], gutter["far"]), "jumped the gutter")
 
 
 func test_wren_alone_cannot_ring_the_bell() -> void:

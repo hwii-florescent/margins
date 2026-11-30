@@ -1,5 +1,7 @@
 extends "res://tests/support/test_case.gd"
-## Chapter 2 co-op checks: one player alone can't get past the flap bridge or up the counterweight lift.
+## Chapter 2 co-op checks: one player alone can't get past the flap bridge, up the counterweight lift, or across
+## the room 4 gap without the tape bridge. The relay is checked in test_ch2_relay_solo_sim.gd and
+## test_ch2_doors_solo_sim.gd (each file has its own time budget).
 
 const Ch2Sim = preload("res://tests/support/ch2_sim.gd")
 
@@ -12,7 +14,8 @@ func test_wren_alone_cannot_bridge_the_first_gap() -> void:
 	await sim.tap("p1_tool")
 	await sim.tap("p1_tool")
 	assert_eq(sim.tape().order.size(), 0, "no strip without a cut flap")
-	assert_false(await sim.best_solo_jump("p1", -16.0), "jumped the 8 m gap")
+	# around the standing flap (it is only 3 m wide), with every dash and jump timing
+	assert_false(await sim.solo_can_cross("p1", Vector3(-3.0, 0.1, -2.0), -8.0, -16.0), "jumped the 8 m gap")
 
 
 func test_ollie_alone_cannot_cross_on_the_dangling_flap() -> void:
@@ -23,7 +26,8 @@ func test_ollie_alone_cannot_cross_on_the_dangling_flap() -> void:
 	await sim.tap("p2_tool")
 	assert_eq(sim.part("FlapBridge").state, "open")
 	await sim.wait_until(sim.part("FlapBridge").is_settled, 120)
-	assert_false(await sim.best_solo_jump("p2", -16.0), "crossed without the strap")
+	# in line with the dangling flap (off to the side it's the same jump Wren can't make)
+	assert_false(await sim.solo_can_cross("p2", Vector3(0.0, 0.1, -2.0), -8.0, -16.0), "crossed without the strap")
 
 
 func test_ollie_cannot_ride_the_lift_he_cuts() -> void:
@@ -52,3 +56,14 @@ func test_ollie_cannot_ride_the_lift_he_cuts() -> void:
 	Input.action_release("p2_left")
 	var boarded: bool = sim.player("p2").standing_on == lift
 	assert_false(boarded, "made it onto the rising lift")
+
+
+func test_no_one_alone_jumps_the_castle_gap() -> void:
+	var sim := Ch2Sim.new(self)
+	sim.build_ch2()
+	await sim.step(5)
+	var near: float = sim.data["platforms"][4][1]
+	var far: float = sim.data["platforms"][5][0]
+	# both players move alike, so Wren stands in for either
+	assert_false(await sim.solo_can_cross("p1", Vector3(-3.0, -0.9, near + 6.0), near, far, -1.0), "jumped the castle gap")
+
