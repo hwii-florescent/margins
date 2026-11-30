@@ -56,7 +56,7 @@ The building blocks every chapter mixes, using that chapter's tools:
 
 Mouse & keyboard is fully supported: aim with the mouse and use the tool with left click.
 
-> The [Chapter 1 prototype](08-prototype.md#controls) uses automatic aim (no LT yet), RT or RB for the tool, and a keyboard fallback for two players on one keyboard.
+> The [gray-box game](08-prototype.md#controls) uses automatic aim (no LT yet). RT is the tool and RB is ping, the right stick turns each player's orbit camera, and movement follows that camera. There's a keyboard fallback for two players on one keyboard, and the mouse turns Wren's camera.
 
 ---
 

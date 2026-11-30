@@ -31,15 +31,16 @@ Elsewhere is fading. A white nothing called **the Blank** is eating every page t
 
 ---
 
-## Play the prototype
+## Play the gray-box game
 
-A playable **Chapter 1 prototype** (Godot 4.7.2) has Wren's Crayon and Ollie's Kazoo, four co-op rooms, split-screen, and gamepads first.
+The whole game is playable as a gray box (Godot 4.7.2): the **Prologue**, **Chapters 1–6** with every chapter's tool pair, and two **Doodle Duels** (giant tic-tac-toe and a hopscotch race, with a saved scoreboard). Pick any of them from the chapter select. Chapter 1 is complete, with five rooms, the crayon rocket and the Scribble Beast. Everyone can dash, carry and throw, hold ladders, revive a downed partner and ping. Play split-screen on one couch with gamepads first, or over **LAN online** (host and join from the title).
 
 ![Prototype: Room 1 caterpillar bridge](design/renders/prototype/04-room1-bridge.png)
 
 - **Quickest:** open `game/project.godot` in Godot 4.7.2 and press F5.
-- **Browser or Mac builds:** `tools/export-builds.sh`, then follow [08 · Prototype](docs/08-prototype.md#how-to-play).
-- **Tests:** `tools/run-godot-tests.sh` (all 16 test files, including a full start-to-goal playthrough driven by simulated controller input).
+- **Browser or Mac builds:** `tools/export-builds.sh`, then follow [08 · Prototype](docs/08-prototype.md#how-to-play). Online play isn't available in the browser.
+- **Controls, rooms and tuning:** [08 · Prototype](docs/08-prototype.md#controls).
+- **Tests:** `tools/run-godot-tests.sh` (all 42 test files, including a start-to-goal playthrough of every chapter and duel driven by simulated controller input). `tools/run-online-test.sh` plays Chapter 1 between two Godot processes over LAN.
 
 ## Docs
 
@@ -53,7 +54,7 @@ A playable **Chapter 1 prototype** (Godot 4.7.2) has Wren's Crayon and Ollie's K
 | 05 | [Engine & Tech Stack](docs/05-tech-stack.md) | Engine comparison and recommendation, networking, architecture, the tool "design package" |
 | 06 | [Roadmap](docs/06-roadmap.md) | Phases, prototype goals, vertical slice definition, team, scope levers |
 | 07 | [Open Questions](docs/07-open-questions.md) | **Decisions we need to make next** |
-| 08 | [Prototype](docs/08-prototype.md) | **How to play the Chapter 1 prototype**, controls, room design, tuning, playtest script |
+| 08 | [Prototype](docs/08-prototype.md) | **How to play the gray-box game**: controls, online, every chapter's rooms and tuning, duels, playtest script |
 
 Design tokens (colors) live in [`design/palettes.json`](design/palettes.json). Regenerate the palette sheet with:
 
@@ -71,4 +72,4 @@ python3 -m venv .venv-blender && .venv-blender/bin/pip install bpy
 
 ## Status
 
-🟢 **Prototype stage.** The engine (Godot 4.7.2) and the Chapter 1 co-op loop are decided and playable. Most other things are still proposals with a recommendation. Next: playtest with 8–10 pairs ([playtest script](docs/08-prototype.md#playtest-script)), then see [Open Questions](docs/07-open-questions.md).
+🟢 **Gray-box stage.** The engine (Godot 4.7.2) is decided, and the whole game is playable as a gray box: the Prologue, Chapters 1–6, two Doodle Duels, local split-screen and LAN online. Art, audio, story scenes, and set pieces and bosses after Chapter 1 are still to come; most design beyond the gray box is still a proposal with a recommendation. Next: playtest with 8–10 pairs ([playtest script](docs/08-prototype.md#playtest-script)), then see [Open Questions](docs/07-open-questions.md).
