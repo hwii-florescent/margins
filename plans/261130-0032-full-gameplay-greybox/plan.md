@@ -15,6 +15,8 @@ The objective, Done means, scope and constraints are in the issue. This file is 
 | D · Chapters 4 + 5 | gp/ch45 | ../margins-wt/ch45 | [phase-d-chapters-4-5.md](phase-d-chapters-4-5.md) |
 | E · Chapter 6 + Doodle Duels | gp/ch6duels | ../margins-wt/ch6duels | [phase-e-chapter6-duels.md](phase-e-chapter6-duels.md) |
 | F · LAN online | gp/online | ../margins-wt/online | [phase-f-online.md](phase-f-online.md) |
+| G · Character animation | gp/anim | ../margins-wt/anim | [phase-g-character-animation.md](phase-g-character-animation.md) |
+| H · Orbit cameras | gp/camera | ../margins-wt/camera | [phase-h-orbit-cameras.md](phase-h-orbit-cameras.md) |
 
 ## Shared contract (already on the integration branch)
 
