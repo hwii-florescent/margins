@@ -8,7 +8,8 @@ extends Node
 ## must land on the title with a message. Prints `NET_CHECK PASS|FAIL <role> <why>` and exits 0 / 1.
 
 const Registry = preload("res://scripts/chapters/registry.gd")
-const LevelData = preload("res://scripts/level/level_data.gd")
+# Untyped on purpose: the full Chapter 1's constants (HIGH, ARENA_LAMP) don't exist in the prototype's.
+var LevelData = load("res://scripts/level/level_data.gd")
 const DrawingState = preload("res://scripts/core/drawing_state.gd")
 # Loaded by path: the prototype's Chapter 1 has no rocket or beast (and then rooms 5-7 are skipped).
 var Rocket = load("res://scripts/game/rocket.gd") if ResourceLoader.exists("res://scripts/game/rocket.gd") else null
