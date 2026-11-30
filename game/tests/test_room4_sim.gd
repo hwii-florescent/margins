@@ -8,8 +8,7 @@ func test_room4_completed_with_inputs() -> void:
 	var sim := Sim.new(self)
 	sim.build()
 	await sim.start_room(4)
-	assert_true(await sim.room4(), "color, wake, grow, climb")
-	assert_true(sim.level.game_state.completed, "both players in the goal")
+	assert_true(await sim.room4(), "color, wake, grow, climb to the high ledge")
 	assert_eq(sim.level.game_state.respawns, 0)
 
 

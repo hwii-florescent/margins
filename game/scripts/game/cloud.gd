@@ -12,6 +12,7 @@ func _init(position_: Vector3 = Vector3.ZERO, flowers_: Array = []) -> void:
 	super(Motion.new())
 	position = position_
 	flowers = flowers_
+	marker_height = 2.2
 
 
 func _ready() -> void:

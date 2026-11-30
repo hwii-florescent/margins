@@ -12,9 +12,8 @@ func test_solo_jump_and_glide_cannot_cross_any_gap() -> void:
 		var sim := Sim.new(self)
 		sim.build()
 		await sim.step(5)
-		sim.player("p1").teleport(Vector3(-0.6, gap["floor"] + 0.1, gap["near"] + 4.0))
-		await sim.step(5)
-		assert_false(await sim.best_solo_jump("p1", gap["far"]), "crossed the gap at %.0f from the ledge" % gap["near"])
+		var start := Vector3(-0.6, gap["floor"] + 0.1, gap["near"] + 4.0)
+		assert_false(await sim.solo_can_cross("p1", start, gap["near"], gap["far"], gap["floor"]), "crossed the gap at %.0f from the ledge" % gap["near"])
 		cleanup()
 		await sim.step(2)
 

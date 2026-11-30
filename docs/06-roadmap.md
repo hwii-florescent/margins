@@ -14,9 +14,11 @@ It fits the theme: **prototype it on actual paper first.**
 ## Phase 1: Core mechanic prototype *(6–8 weeks)*
 Gray-box only, no final art.
 
-> **Status (2026-11-28): Chapter 1 prototype playable, ready for the playtest gate.**
-> [08 · Prototype](08-prototype.md) has Crayon + Kazoo, four rooms (sequence, timing, hold & go, juggle), local split-screen and gamepads, plus a playtest script.
-> Not built yet: Chapter 2 tools, carry and ping, LAN online, the Doodle Duel, and the lamp drawing.
+> **Status (2026-11-30): the whole game is playable as a gray box, ready for the playtest gate.**
+> [08 · Prototype](08-prototype.md) has a chapter select with the Prologue, Chapters 1–6 and two Doodle Duels (tic-tac-toe and hopscotch, with a saved scoreboard). Every chapter has its tool pair, and every co-op room is proved impossible alone by a test.
+> Chapter 1 is complete: rooms 1–5 covering every challenge type (sequence, timing, hold & go, juggle, protect), the lamp drawing, the crayon rocket set piece and the Scribble Beast boss.
+> Everyone has dash, grab/carry/throw, heavy objects, ladders, revive and ping. Each player has an orbit camera, and the characters have stepped procedural animation. Local split-screen and host-authoritative LAN online both work.
+> Not built: set pieces and bosses for Chapters 2–6, final art, audio, double jump and manual aim.
 > The gate itself still needs 8–10 playtest pairs.
 
 - Both characters: movement, glide, carry, revive, ping.

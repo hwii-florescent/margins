@@ -93,6 +93,8 @@ test('web build boots, players join, and play starts', { timeout: 240000 }, asyn
     await page.waitForTimeout(150);
   };
   await tap('Enter');
+  await waitForLine(/^MARGINS_STATE select$/, 10000);
+  await tap('Enter'); // Chapter 1 is selected by default
   await waitForLine(/^MARGINS_STATE join$/, 10000);
   await tap('Space');      // Wren joins
   await tap('ShiftRight'); // Ollie joins

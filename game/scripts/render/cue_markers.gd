@@ -49,8 +49,8 @@ func cue() -> String:
 func refresh() -> void:
 	var s: int = drawing.state.state
 	var State = drawing.DrawingState.State
-	_triangle.visible = s == State.OUTLINE
-	_dot.visible = s == State.COLORED or s == State.FROZEN
+	_triangle.visible = drawing.enabled and s == State.OUTLINE
+	_dot.visible = drawing.enabled and (s == State.COLORED or s == State.FROZEN)
 	_label.visible = _dot.visible
 	_label.text = "Zzz" if s == State.COLORED else "||"
 

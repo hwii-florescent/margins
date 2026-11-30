@@ -1,7 +1,7 @@
 # 05 · Engine, Tech Stack & Design Package
 
 > **Decided (2026-11-28): Godot 4.7.2, GDScript, Compatibility renderer; Steam for online later.**
-> The owner chose Godot after comparing it with Unity, Unreal and Three.js. The Chapter 1 prototype ([08 · Prototype](08-prototype.md)) is built with it. The comparison below is kept as the record of why.
+> The owner chose Godot after comparing it with Unity, Unreal and Three.js. The gray-box game ([08 · Prototype](08-prototype.md): the Prologue, Chapters 1–6, two Doodle Duels and LAN online) is built with it. The comparison below is kept as the record of why.
 
 ## Assumptions behind the pick
 - Small indie team (1–5 people), starting fresh
@@ -42,9 +42,9 @@ Before committing, build these in the chosen engine:
 
 If any spike is painful in Godot, switch to Unity before writing more code.
 
-**Result so far (Chapter 1 prototype):**
-- **Spike 1 passed** without the networking part. Both tools work on 3D physics drawings in split-screen, including the caterpillar bridge and a bird that carries riders.
-- **Spike 2 passed** for local play: two gamepads with join and rejoin, and a keyboard fallback. Online play hasn't been tried yet.
+**Result so far (gray-box game):**
+- **Spike 1 passed.** Both Chapter 1 tools work on 3D physics drawings in split-screen, including the caterpillar bridge and a bird that carries riders, and every later chapter's tool pair works the same way. Over LAN the host simulates and the other machine mirrors, and the full Chapter 1 plays to the goal online (`tools/run-online-test.sh`).
+- **Spike 2 passed** for local and LAN play: two gamepads with join and rejoin, a keyboard fallback, and a host-authoritative LAN session on UDP port 24565. Online over Steam hasn't been tried yet.
 - **Spike 3 not started.** The crayon look exists, but the style-swap system is still to come.
 
 ### Why not Three.js
@@ -52,7 +52,7 @@ We considered a browser-only Three.js prototype and rejected it. Three.js draws 
 
 ### How the prototype is built and tested
 - **Godot binary:** scripts use `${GODOT:-godot}` and refuse anything but 4.7.2.stable. The editor download and the export templates were verified against the official SHA-512 before use.
-- **Tests:** `tools/run-godot-tests.sh` runs each test file in its own headless Godot process with fixed 60 fps physics. A file fails on a failed assert, a runtime or parse error, a test with no asserts, or a timeout, and `--self-check` proves this. The simulation tests play every room, and the whole chapter, with simulated controller input only.
+- **Tests:** `tools/run-godot-tests.sh` runs each test file in its own headless Godot process with fixed 60 fps physics. A file fails on a failed assert, a runtime or parse error, a test with no asserts, or a timeout, and `--self-check` proves this. The simulation tests play every chapter and duel start to goal, with simulated controller input only. `tools/run-online-test.sh` runs a host and a client as two headless processes.
 - **Builds:** `tools/export-builds.sh` produces Web (single-threaded) and macOS builds in `exports/`. `tests/e2e/web-smoke.test.cjs` boots the web build in headless Chromium.
 - **Renderer:** Compatibility (OpenGL / WebGL2). It runs in browsers and with software GL, which is how the screenshots in `design/renders/prototype/` are made.
 

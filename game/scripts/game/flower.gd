@@ -22,6 +22,7 @@ func _init(base_: Vector3 = Vector3.ZERO, max_height_: float = 1.0, index := 0) 
 
 
 func _ready() -> void:
+	add_to_group("net_sync")
 	sync_to_physics = true
 	collision_layer = 1
 	collision_mask = 0
@@ -49,6 +50,15 @@ func _ready() -> void:
 
 func grow(amount: float) -> void:
 	height = minf(height + amount, max_height)
+	_apply()
+
+
+func net_get() -> Dictionary:
+	return {"h": height}
+
+
+func net_set(d: Dictionary) -> void:
+	height = d["h"]
 	_apply()
 
 

@@ -3,6 +3,9 @@ extends Node3D
 
 const KILL_HEIGHT := -12.0
 
+var id := ""            ## registry id ("ch1", "prologue", ...), set by Registry.build
+var title := ""         ## menu title, set by Registry.build
+var result_text := ""   ## when set (e.g. a duel's winner), the results screen shows this instead of time/respawns
 var players := {}       ## "p1" / "p2" -> player
 var drawings: Array = []
 var by_name := {}       ## drawing name -> drawing (e.g. "caterpillar_1", "bird", "cloud")
