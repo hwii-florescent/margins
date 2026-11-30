@@ -33,6 +33,7 @@ const PING_DOWN_ANGLE := deg_to_rad(20.0)
 const PingMarker = preload("res://scripts/render/ping_marker.gd")
 const ReviveRing = preload("res://scripts/game/moves/revive_ring.gd")
 const Looks = preload("res://scripts/render/looks.gd")
+const CharacterAnimator = preload("res://scripts/render/character_animator.gd")
 
 @export var player_id := "p1"
 
@@ -53,6 +54,8 @@ var _coyote := 0.0
 var _held := {}  ## action -> was down last frame (edge detection)
 var _revive_frame := -10
 var _visual: Node3D
+var animator: Node3D  ## CharacterAnimator posing the Visual parts.
+var _mirror := {}  ## Animation flags last received by net_set (online client).
 var _ring: Node3D
 
 
@@ -79,36 +82,67 @@ func _ready() -> void:
 
 
 ## Crayon-figure look matching the character designs: Wren = triangle + pointy bangs,
-## Ollie = circle + curly hair (docs/03-art-direction.md).
+## Ollie = circle + curly hair (docs/03-art-direction.md). Parts hang off named pivots
+## (Body, LegL/LegR at the hips, ArmL/ArmR at the shoulders, Head) that the Animator poses.
 func _build_visual() -> void:
 	_visual = Node3D.new()
 	_visual.name = "Visual"
 	add_child(_visual)
+	var body := _node(_visual, "Body", Vector3.ZERO)
 	var wren := player_id == "p1"
-	for side in [-0.12, 0.12]:
-		_part(_cyl(0.05, 0.05, 0.4), "graphite", Vector3(side, 0.2, 0))
+	for i in 2:
+		var leg := _node(body, ["LegL", "LegR"][i], Vector3([-0.12, 0.12][i], 0.4, 0))
+		_part(leg, _cyl(0.05, 0.05, 0.4), "graphite", Vector3(0, -0.2, 0))
 	if wren:
-		_part(_cyl(0.05, 0.36, 0.8), "wren", Vector3(0, 0.75, 0))
+		_part(body, _cyl(0.05, 0.36, 0.8), "wren", Vector3(0, 0.75, 0))
 	else:
-		_part(_sphere(0.37), "ollie", Vector3(0, 0.75, 0))
-	_part(_sphere(0.27), "paper", Vector3(0, 1.38, 0))
+		_part(body, _sphere(0.37), "ollie", Vector3(0, 0.75, 0))
+	var shoulder := Vector3(0.13, 1.02, 0) if wren else Vector3(0.3, 0.95, 0)
+	for i in 2:
+		var arm := _node(body, ["ArmL", "ArmR"][i], Vector3(shoulder.x * [-1, 1][i], shoulder.y, 0))
+		_part(arm, _cyl(0.035, 0.035, 0.42), "graphite", Vector3(0, -0.21, 0))
+		_part(arm, _sphere(0.065), "paper", Vector3(0, -0.45, 0))
+	var head := _node(body, "Head", Vector3(0, 1.38, 0))
+	_part(head, _sphere(0.27), "paper", Vector3.ZERO)
 	for side in [-0.1, 0.1]:
-		_part(_sphere(0.045), "graphite", Vector3(side, 1.42, -0.24))
+		_part(head, _sphere(0.045), "graphite", Vector3(side, 0.04, -0.24))
 	if wren:
 		for a in [-0.5, 0.0, 0.5]:
-			_part(_cyl(0.0, 0.09, 0.28), "wrenDeep", Vector3(a * 0.22, 1.66, 0.05), Vector3(-0.3, 0, -a * 0.8))
+			_part(head, _cyl(0.0, 0.09, 0.28), "wrenDeep", Vector3(a * 0.22, 0.28, 0.05), Vector3(-0.3, 0, -a * 0.8))
 	else:
-		for p in [Vector3(0, 1.62, 0.05), Vector3(-0.15, 1.56, 0.08), Vector3(0.15, 1.56, 0.08), Vector3(0, 1.5, 0.2)]:
-			_part(_sphere(0.12), "ch2.Corrugate", p)
+		for p in [Vector3(0, 0.24, 0.05), Vector3(-0.15, 0.18, 0.08), Vector3(0.15, 0.18, 0.08), Vector3(0, 0.12, 0.2)]:
+			_part(head, _sphere(0.12), "ch2.Corrugate", p)
+	# Dash speed lines: a few crayon strokes trailing behind (shown only while dashing).
+	var streaks := _node(_visual, "Streaks", Vector3.ZERO)
+	streaks.visible = false
+	for p in [Vector3(-0.25, 0.55, 0.9), Vector3(0.2, 0.95, 1.0), Vector3(-0.05, 1.35, 0.85)]:
+		var stroke := BoxMesh.new()
+		stroke.size = Vector3(0.04, 0.04, 0.9)
+		var mi := MeshInstance3D.new()
+		mi.mesh = stroke
+		mi.position = p
+		mi.material_override = Looks.flat("wren" if wren else "ollie")
+		streaks.add_child(mi)
+	animator = CharacterAnimator.new()
+	animator.name = "Animator"
+	add_child(animator)
 
 
-func _part(mesh: Mesh, key: String, offset: Vector3, rotation_ := Vector3.ZERO) -> void:
+func _node(parent: Node3D, name_: String, offset: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.name = name_
+	n.position = offset
+	parent.add_child(n)
+	return n
+
+
+func _part(parent: Node3D, mesh: Mesh, key: String, offset: Vector3, rotation_ := Vector3.ZERO) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.position = offset
 	mi.rotation = rotation_
 	mi.material_override = Looks.toon(key)
-	_visual.add_child(mi)
+	parent.add_child(mi)
 
 
 static func _sphere(r: float) -> SphereMesh:
@@ -323,15 +357,41 @@ func revive() -> void:
 
 
 func net_get() -> Dictionary:
-	return {"downed": downed, "revive": revive_progress, "facing": facing}
+	var d := {"downed": downed, "revive": revive_progress, "facing": facing}
+	d.merge(anim_flags())
+	return d
 
 
 func net_set(d: Dictionary) -> void:
+	_mirror = d
 	downed = d.get("downed", downed)
 	revive_progress = d.get("revive", revive_progress)
 	facing = d.get("facing", facing)
 	_visual.rotation = Vector3(0, atan2(-facing.x, -facing.z), PI / 2.0 if downed else 0.0)
 	_ring.set_progress(revive_progress / REVIVE_TIME if downed else -1.0)
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
+## Holding jump while falling at the glide speed cap.
+func is_gliding() -> bool:
+	return not downed and not is_on_floor() and carrying == null \
+		and Input.is_action_pressed(player_id + "_jump") and velocity.y <= -GLIDE_FALL_SPEED + 0.01
+
+
+## State the animator needs: live while simulating, the last net_set() copy on an online client.
+## "revived" is the revive progress 0..1 while downed.
+func anim_flags() -> Dictionary:
+	if not can_process() and not _mirror.is_empty():
+		return {"floor": _mirror.get("floor", true), "downed": downed, "revived": revive_progress / REVIVE_TIME,
+			"carry": _mirror.get("carry", false), "heavy": _mirror.get("heavy", false),
+			"climb": _mirror.get("climb", false), "dash": _mirror.get("dash", false),
+			"glide": _mirror.get("glide", false)}
+	return {"floor": is_on_floor(), "downed": downed, "revived": revive_progress / REVIVE_TIME,
+		"carry": carrying != null, "heavy": holding_heavy != null, "climb": climbing,
+		"dash": is_dashing(), "glide": is_gliding()}
 
 
 func eye_position() -> Vector3:
