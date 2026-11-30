@@ -38,7 +38,7 @@ func hop_onto(ids: Array, body: Node3D, ride: Node, max_frames := 400) -> bool:
 			if done.has(id):
 				continue
 			var p: CharacterBody3D = player(id)
-			var ahead: float = p.global_position.z - body.global_position.z
+			var ahead: float = p.global_position.z - (body.aim_point() if body.has_method("aim_point") else body.global_position).z
 			if ahead > 0.15:
 				Input.action_press(id + "_forward")
 			else:
