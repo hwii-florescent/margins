@@ -20,8 +20,8 @@ const WIDTH := 10.0
 
 static func layout() -> Dictionary:
 	return {
-		# near z, far z, top y. The gutter between them is 16 m: past Ollie's best dash-jump and glide off his own
-		# bubble at its highest (about 2.6 m up, from its far rim 2.6 m out), with 1.5 m to spare.
+		# near z, far z, top y. The gutter between them is 16 m: Ollie's best dash-jump and glide off his own bubble
+		# at its highest (2.6 m up, rim 2.6 m out) gets him to about z -21.2, short of the far edge by 2.8 m.
 		"platforms": [[4.0, -8.0, 0.0], [-24.0, -66.0, 0.0]],
 		"gutter": {"near": -8.0, "far": -24.0},
 		"plate": Vector3(0.6, 0.3, -27.5),
