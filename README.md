@@ -40,7 +40,7 @@ The whole game is playable as a gray box (Godot 4.7.2): the **Prologue**, **Chap
 - **Quickest:** open `game/project.godot` in Godot 4.7.2 and press F5.
 - **Browser or Mac builds:** `tools/export-builds.sh`, then follow [08 · Prototype](docs/08-prototype.md#how-to-play). Online play isn't available in the browser.
 - **Controls, rooms and tuning:** [08 · Prototype](docs/08-prototype.md#controls).
-- **Tests:** `tools/run-godot-tests.sh` (all 51 test files, including a start-to-goal playthrough of every chapter and duel driven by simulated controller input). `tools/run-online-test.sh` runs two Godot processes over LAN: every chapter and duel must mirror on the joining side, then Chapter 1 is played to the goal.
+- **Tests:** `tools/run-godot-tests.sh` (all 52 test files, including a start-to-goal playthrough of every chapter and duel driven by simulated controller input). `tools/run-online-test.sh` runs two Godot processes over LAN: every chapter and duel must mirror on the joining side, then Chapter 1 is played to the goal.
 
 ## Docs
 

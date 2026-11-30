@@ -1,6 +1,7 @@
 extends "res://tests/support/test_case.gd"
 ## One player's reach alone, with every move: the budget every co-op gap is sized against
-## (about 6 m on the flat, plus about 1.85 m per metre the far side is lower).
+## (about 7.2 m on the flat, plus about 1.8 m per metre the far side is lower; the farthest is a late air dash
+## deep in a glide, which stops the fall for the 0.16 s burst).
 
 const Sim = preload("res://tests/support/sim.gd")
 const LevelBuilder = preload("res://scripts/level/level_builder.gd")
@@ -27,9 +28,9 @@ func _can_cross(gap: float, drop := 0.0) -> bool:
 	return crossed
 
 
-func test_flat_reach_is_about_six_metres() -> void:
-	assert_true(await _can_cross(5.5), "the dash chain clears 5.5 m (the helper finds it)")
-	assert_false(await _can_cross(6.5), "6.5 m on the flat is out of reach alone")
+func test_flat_reach_is_about_seven_metres() -> void:
+	assert_true(await _can_cross(6.9), "a late air dash in a glide clears 6.9 m (the helper finds it)")
+	assert_false(await _can_cross(7.8), "7.8 m on the flat is out of reach alone")
 
 
 func test_a_ground_dash_off_an_edge_spends_the_air_dash() -> void:
@@ -47,4 +48,4 @@ func test_a_ground_dash_off_an_edge_spends_the_air_dash() -> void:
 
 
 func test_one_metre_drop_reach() -> void:
-	assert_false(await _can_cross(8.4, 1.0), "8.4 m with a 1 m drop is out of reach alone")
+	assert_false(await _can_cross(9.6, 1.0), "9.6 m with a 1 m drop is out of reach alone")

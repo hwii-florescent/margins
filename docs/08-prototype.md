@@ -108,7 +108,7 @@ Gamepads are the primary input. The keyboard is a fallback for testing. Every ke
 | Blue ● with **\|\|** | Frozen | Ollie can wake it again |
 
 **Shared rules everywhere:**
-- **Nobody crosses alone.** One player's best reach with every move (a ground dash just before the edge, a last-moment coyote jump and a held glide) is about 6 m on the flat, plus about 1.85 m for every metre the far side is lower. Every gap a player must not cross solo is wider than that with room to spare, and walls reach past the open floor edges so nobody jumps around their end. `test_moves_reach.gd` checks the reach budget, and each chapter's tests try its gates with the sim helpers `solo_can_cross` and `solo_can_go_around`.
+- **Nobody crosses alone.** One player's best reach with every move  is about 7.2 m on the flat, plus about 1.8 m for every metre the far side is lower (the farthest chain is a run off the edge, a last-moment coyote jump, a held glide and a late air dash, which stops the fall for its 0.16 s). Every gap a player must not cross solo is wider than that with room to spare, and walls reach past the open floor edges so nobody jumps around their end. `test_moves_reach.gd` checks the reach budget, and each chapter's tests try its gates with the sim helpers `solo_can_cross` and `solo_can_go_around`.
 - **Falling in lava** (red) respawns that player at the latest checkpoint either player has reached, so a partner who's behind catches up. That's safe because nobody can reach a new checkpoint alone.
 - **The goal** is a flag. Both players standing in its zone completes the chapter.
 
@@ -337,4 +337,4 @@ Set `GODOT=/path/to/godot` if Godot 4.7.2 isn't on your PATH as `godot`. All scr
 - `game/scripts/level/`: the level root, shared builder helpers, and Chapter 1 as data (`level_data.gd`).
 - `game/scripts/net/`: LAN session, snapshots and the two-process online check.
 - `game/scripts/render/`, `game/scripts/ui/`, `game/scripts/main.gd`: looks, cue markers, orbit cameras, character animation, HUD, split-screen and game flow.
-- `game/tests/`: one file per area (51 files), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.
+- `game/tests/`: one file per area (52 files), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.
