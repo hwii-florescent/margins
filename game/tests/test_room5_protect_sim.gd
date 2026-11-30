@@ -19,8 +19,11 @@ func test_erasers_knock_down_a_player_in_the_dark() -> void:
 	sim.build()
 	await sim.start_room(5)
 	var cat := sim.drawing("caterpillar_5")
+	var respawns: int = sim.level.game_state.respawns
 	await sim.walk_to_z(["p1", "p2"], cat.tail.z + 1.0)
-	assert_true(await sim.wait_until(func(): return sim.anyone_downed(), 600), "an Eraser reached the players at the bridge")
+	# Two Erasers can knock both players down on the same tick; then both respawn at once (shared moves rule).
+	var hit := func(): return sim.anyone_downed() or sim.level.game_state.respawns > respawns
+	assert_true(await sim.wait_until(hit, 600), "an Eraser reached the players at the bridge")
 
 
 func test_wren_alone_cannot_light_the_lamp() -> void:
