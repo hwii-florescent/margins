@@ -50,9 +50,10 @@ The whole game as a playable gray box, built in **Godot 4.7.2**: the Prologue, a
 Online play runs over ENet on **UDP port 24565**, on the same local network. It isn't available in the browser build (browsers have no ENet), so the title there shows only Start.
 
 - **Host:** choose *Host a LAN game*. You play **Wren**. The screen shows your LAN address and the port while it waits for Ollie. Esc / B cancels. Once Ollie connects, the host chooses the chapter and starts play, exactly as on a couch.
-- **Join:** choose *Join a LAN game*. You play **Ollie**. Type the host's address (digits and dots, Backspace), or use Left / Right to change its last number, then press Start (or Enter) to connect. On the join screen press A or Space. On the joining machine, both WASD and the arrow keys move Ollie, or use a pad.
-- **Who decides what:** the host runs the whole simulation and sends snapshots; the joining machine sends its input every tick and mirrors what the host sends. Only the host picks chapters, starts play and chooses "again" on the results screen.
-- **Leaving:** Esc / B on the joining machine leaves the game. If either side drops, the other returns to the title with a message saying why ("Ollie disconnected", "The host disconnected", "Couldn't reach the host").
+- **Join:** choose *Join a LAN game*. You play **Ollie**. Type the host's address (digits and dots, Backspace; it starts as 127.0.0.1), or use Left / Right to change its last number, then press Start (or Enter) to connect. Ollie sees which chapter the host has selected. On the join screen, each player presses A (or Space) on their own machine, and the host presses Start once both are ready.
+- **Controls on the joining machine:** every local control works as Ollie: Wren's keys (WASD, Space, E...), Ollie's keys (arrows, Right Shift, /...) and any gamepad. A gamepad's right stick turns Ollie's camera. The split-screen layout is the same on both machines.
+- **Who decides what:** the host runs the whole simulation and sends a full snapshot every physics tick (60 Hz); the joining machine sends its input whenever it changes and mirrors what the host sends. Only the host picks chapters, starts play and chooses "again" (Start) or another chapter (Esc / B) on the results screen, which shows on both machines.
+- **Leaving:** on the joining machine, Esc / B leaves the game from any menu. On the host, Esc / B on chapter select ends the session. If either side drops, the other returns to the title with a message saying why ("Ollie disconnected", "The host disconnected", "Couldn't reach the host").
 
 ## Controls
 
@@ -309,7 +310,7 @@ Run with **8–10 pairs**, ideally one experienced player plus one less experien
 - **Simplifications:** the Prologue's blackout is lit by radius plus a light, with no real darkness pass. Chapter 4's shadows are a flat projection onto the page, not real light, and its props aren't solid (only their shadows are). Chapter 2's tower anchor and crate have no collision. Chapter 3's POW only shoves bubbles. Erasers have no idle wander, and the Scribble Beast harms only lamps.
 - **On a gamepad in Chapter 4**, a slight stick tilt turns Ollie and swings his beam. That's intended ("hold steady"), but it needs a playtest.
 - **The camera** has no fade of the character when it's pushed very close by a wall.
-- **Online** is LAN only (no internet play, no invites) and isn't available in the browser build.
+- **Online** is LAN only (no internet play, no invites) and isn't available in the browser build. Snapshots are full state with no delta compression or smoothing, which is fine on a LAN. Only objects a chapter's builder created are mirrored, so anything spawned at runtime shows on the joining machine only if an already-synced object shows it. The joining player's yellow aim ring can lag the host by a tick. A gamepad that disconnects on the joining machine during play isn't re-claimed.
 - **Recording and screenshots** (`tools/record-playthrough.sh`, `tools/capture-screenshots.sh`) still cover only Chapter 1's rooms 1–4.
 - Two players on one keyboard can hit key-ghosting on some keyboards. Gamepads are recommended.
 - The Mac build hasn't been launched yet (see the checklist).
@@ -325,7 +326,7 @@ Run with **8–10 pairs**, ideally one experienced player plus one less experien
 | Render the screenshot tour (needs `xvfb-run` + Mesa) | `tools/capture-screenshots.sh` |
 | Export Web + macOS (verifies the templates' official SHA-512) | `tools/export-builds.sh` |
 | Browser smoke test of the web export | `node --test tests/e2e/web-smoke.test.cjs` |
-| Online check: two headless Godot processes on localhost play Chapter 1 over UDP 24565 | `tools/run-online-test.sh` |
+| Online check: two headless Godot processes on localhost mirror all 9 entries, then play Chapter 1 to the goal over UDP 24565 | `tools/run-online-test.sh` |
 
 Set `GODOT=/path/to/godot` if Godot 4.7.2 isn't on your PATH as `godot`. All scripts refuse other versions. The test and export scripts work on Linux and macOS. Screenshot capture needs Linux (Xvfb + Mesa).
 
@@ -336,4 +337,4 @@ Set `GODOT=/path/to/godot` if Godot 4.7.2 isn't on your PATH as `godot`. All scr
 - `game/scripts/level/`: the level root, shared builder helpers, and Chapter 1 as data (`level_data.gd`).
 - `game/scripts/net/`: LAN session, snapshots and the two-process online check.
 - `game/scripts/render/`, `game/scripts/ui/`, `game/scripts/main.gd`: looks, cue markers, orbit cameras, character animation, HUD, split-screen and game flow.
-- `game/tests/`: one file per area (42 files on this branch), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.
+- `game/tests/`: one file per area (43 files), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.

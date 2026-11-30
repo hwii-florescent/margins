@@ -16,7 +16,8 @@ All of them are in `docs/08-prototype.md`. Every key and button was checked agai
 
 ## Partial / for the orchestrator
 
-- **Online notes didn't exist** when I finished (`margins-wt/online/.../reports/online.md`). The online section, the online test command and the 07 row come from `margins-wt/online/game/scripts/net/`, `main.gd` and `tools/run-online-test.sh` on `gp/online` at commit de268f5. Re-check them against the online notes after that branch merges.
+- **Re-checked after the merge (ab186f2):** the online section of 08 and README now match the merged `main.gd`, `scripts/net/` and `reports/online.md` (controls on the joining machine, who decides what, leaving, online limitations, the online check). Test count is 43 (suite: 43 passed, 0 failed). docs/05 no longer calls the game only a Chapter 1 prototype.
+- **Online notes didn't exist** when I first finished (`margins-wt/online/.../reports/online.md`). The online section, the online test command and the 07 row come from `margins-wt/online/game/scripts/net/`, `main.gd` and `tools/run-online-test.sh` on `gp/online` at commit de268f5. Re-check them against the online notes after that branch merges.
 - The test count (42) is for this branch. Merging `gp/online` adds `test_net_snapshot.gd` (43); update README and the code map in 08 if you want the merged number.
 - `docs/05-tech-stack.md` still says "Chapter 1 prototype" in two places. It isn't in my ownership list, so I didn't touch it.
 - The screenshots in 08 still show only Chapter 1's rooms 1–4 (the tour in main.gd and the recording tool stop there); the doc says so.
