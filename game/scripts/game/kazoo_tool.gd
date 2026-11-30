@@ -18,7 +18,7 @@ func _prefer_ridden(drawing: Node) -> bool:
 
 
 func _is_valid(drawing: Node) -> bool:
-	return not drawing.is_outline()
+	return drawing.enabled and not drawing.is_outline()
 
 
 func _apply(drawing: Node) -> void:

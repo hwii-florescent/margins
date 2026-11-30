@@ -1,7 +1,9 @@
 extends Node3D
 ## A drawing in the world (caterpillar, bird, cloud). Owns its DrawingState (single source of truth),
 ## its Motion, and a child AnimatableBody3D. Motion advances only while awake; collision is on only
-## while the drawing is colored in.
+## while the drawing is colored in. A disabled drawing ignores both tools and hides its cue
+## (e.g. a rocket part before its ring, the boss nightlight before the beast is drowsy).
+## Online: in group "net_sync"; net_get()/net_set() carry state, motion time and enabled.
 
 signal state_changed
 
@@ -14,6 +16,11 @@ var motion: Motion
 var body: AnimatableBody3D
 var shape: CollisionShape3D
 var parts: Array = []  ## [MeshInstance3D, palette key] pairs, restyled when the state changes
+var marker_height := 1.6  ## how high its cue floats above aim_point()
+var enabled := true:      ## false: tools ignore it and its cue hides
+	set(value):
+		enabled = value
+		state_changed.emit()
 
 
 func _init(motion_: Motion = null) -> void:
@@ -21,6 +28,7 @@ func _init(motion_: Motion = null) -> void:
 
 
 func _ready() -> void:
+	add_to_group("net_sync")
 	body = AnimatableBody3D.new()
 	body.sync_to_physics = true
 	body.collision_layer = 1
@@ -63,6 +71,18 @@ func fade() -> void:
 
 func is_outline() -> bool:
 	return state.state == DrawingState.State.OUTLINE
+
+
+func net_get() -> Dictionary:
+	return {"s": state.state, "t": motion.time, "e": enabled}
+
+
+func net_set(d: Dictionary) -> void:
+	state.state = d["s"]
+	motion.time = d["t"]
+	enabled = d["e"]
+	_update_pose()
+	_apply_state()
 
 
 ## Where tools aim at this drawing.

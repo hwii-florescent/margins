@@ -5,6 +5,8 @@ extends RefCounted
 const LevelBuilder = preload("res://scripts/level/level_builder.gd")
 const LevelData = preload("res://scripts/level/level_data.gd")
 const DrawingState = preload("res://scripts/core/drawing_state.gd")
+const Rocket = preload("res://scripts/game/rocket.gd")
+const ScribbleBeast = preload("res://scripts/game/scribble_beast.gd")
 
 const BOTH := ["p1", "p2"]
 
@@ -97,6 +99,56 @@ func walk_to_z(ids: Array, target_z: float, hop := false) -> bool:
 	return await walk_until(ids, "forward", func(id): return z(id) <= target_z, hop)
 
 
+## Walks each player in `targets` ({id: Vector3}) straight toward their point on the analog
+## stick until all are within 0.25 m (x/z only).
+func walk_to(targets: Dictionary, max_frames := 900) -> bool:
+	for i in max_frames:
+		var done := true
+		for id in targets:
+			_release_moves(id)
+			var to: Vector3 = targets[id] - player(id).global_position
+			var flat := Vector2(to.x, to.z)
+			if flat.length() > 0.25:
+				done = false
+				_press_dir(id, flat.normalized())
+		if done:
+			await step(20)
+			return true
+		await step(1)
+	for id in targets:
+		_release_moves(id)
+	return false
+
+
+## Turns `id` to face `point` with a short nudge of the stick (moves them a few centimeters).
+func aim(id: String, point: Vector3) -> void:
+	var to := point - player(id).global_position
+	_press_dir(id, Vector2(to.x, to.z).normalized())
+	await step(2)
+	_release_moves(id)
+	await step(2)
+
+
+func _press_dir(id: String, d: Vector2) -> void:
+	if d.x > 0.0:
+		Input.action_press(id + "_right", d.x)
+	elif d.x < 0.0:
+		Input.action_press(id + "_left", -d.x)
+	if d.y < 0.0:
+		Input.action_press(id + "_forward", -d.y)
+	elif d.y > 0.0:
+		Input.action_press(id + "_back", d.y)
+
+
+func _release_moves(id: String) -> void:
+	for dir in ["left", "right", "forward", "back"]:
+		Input.action_release(id + "_" + dir)
+
+
+func anyone_downed() -> bool:
+	return level.players.values().any(func(p): return p.downed)
+
+
 ## Color → wake → freeze at full length → both cross to `land_z`.
 func bridge(caterpillar_name: String, land_z: float) -> bool:
 	var cat := drawing(caterpillar_name)
@@ -167,7 +219,111 @@ func room4() -> bool:
 	var grown := func(): return level.flowers.all(func(f): return f.is_fully_grown())
 	if not await wait_until(grown, 900):
 		return false
-	return await walk_to_z(BOTH, LevelData.chapter_one()["goal_z"], true)
+	if not await walk_to_z(BOTH, LevelData.chapter_one()["ledge_z"], true):
+		return false
+	return BOTH.all(func(id): return player(id).global_position.y > LevelData.HIGH - 0.5)
+
+
+## Room 5 · Protect: light the lamp (the Erasers hide), then bridge the gap to the rocket pad.
+func room5() -> bool:
+	var lamp := drawing("lamp_1")
+	if not await walk_to_z(BOTH, lamp.base.z + 3.0):
+		return false
+	await tap("p1_tool")
+	if lamp.is_outline():
+		return false
+	await tap("p2_tool")
+	if not lamp.is_shining():
+		return false
+	if not await bridge("caterpillar_5", spawn_z(7)):
+		return false
+	return not anyone_downed()
+
+
+func rocket() -> Node:
+	return level.get_node("SetPiece/Rocket")
+
+
+func beast() -> Node:
+	return level.get_node("Boss/ScribbleBeast")
+
+
+## Set piece · crayon rocket: board, then at every ring Wren colors the part and Ollie fires the
+## booster; walk off onto the arena after landing.
+func room6() -> bool:
+	var r := rocket()
+	if not await walk_to_z(BOTH, r.path[0].z + 1.0):
+		return false
+	if not await wait_until(func(): return r.phase == Rocket.Phase.FLYING, 120):
+		return false
+	if not await fly_rings(r.ring_count()):
+		return false
+	if not await wait_until(func(): return r.phase == Rocket.Phase.LANDED, 900):
+		return false
+	return await walk_to_z(BOTH, spawn_z(8))
+
+
+## Plays `count` rings of a flight in progress. False on a miss.
+func fly_rings(count: int) -> bool:
+	var r := rocket()
+	var misses: int = r.misses
+	for i in count:
+		var part: Node = r.parts[i]
+		if not await wait_until(func(): return part.enabled, 300):
+			return false
+		await tap("p1_tool")
+		if not await wait_until(func(): return r.booster.enabled, 30):
+			return false
+		await tap("p2_tool")
+		if not r.booster.is_firing():
+			return false
+		if not await wait_until(func(): return r.leg > i or r.misses > misses, 900):
+			return false
+		if r.misses > misses:
+			return false
+	return true
+
+
+## Boss · the Scribble Beast: keep both front lamps shining (relighting what it knocks over) until
+## it is drowsy, walk around it to the nightlight, color and wake it, then walk through the gate.
+func room7() -> bool:
+	var b := beast()
+	var near: float = LevelData.chapter_one()["arena"]["near"]
+	if not await walk_to_z(BOTH, near - LevelData.ARENA_LAMP.y + 3.0):
+		return false
+	var front := [drawing("lamp_2"), drawing("lamp_3")]
+	for i in 1800:
+		if b.phase != ScribbleBeast.Phase.ANGRY:
+			break
+		for lamp in front:
+			if lamp.is_outline():
+				await aim("p1", lamp.aim_point())
+				await tap("p1_tool")
+			elif not lamp.is_shining():
+				await aim("p2", lamp.aim_point())
+				await tap("p2_tool")
+		await step(1)
+	if b.phase != ScribbleBeast.Phase.DROWSY:
+		return false
+	var nightlight := drawing("nightlight")
+	for waypoint in [[-4.5, -3.3, -5.0], [-4.5, -3.3, -13.0], [-2.4, -1.2, -13.0]]:
+		if not await walk_to({"p1": Vector3(waypoint[0], LevelData.HIGH, near + waypoint[2]),
+				"p2": Vector3(waypoint[1], LevelData.HIGH, near + waypoint[2])}):
+			return false
+	await aim("p1", nightlight.aim_point())
+	await tap("p1_tool")
+	if nightlight.is_outline():
+		return false
+	await aim("p2", nightlight.aim_point())
+	await tap("p2_tool")
+	if not await wait_until(func(): return b.is_calm(), 30):
+		return false
+	var goal_z: float = LevelData.chapter_one()["goal_z"]
+	for waypoint in [[-2.4, -1.2, near - 17.0], [-0.6, 0.6, goal_z]]:
+		if not await walk_to({"p1": Vector3(waypoint[0], LevelData.HIGH, waypoint[2]),
+				"p2": Vector3(waypoint[1], LevelData.HIGH, waypoint[2])}):
+			return false
+	return level.game_state.completed
 
 
 ## Runs `id` forward from where they stand and makes the best solo jump. Returns true if they
