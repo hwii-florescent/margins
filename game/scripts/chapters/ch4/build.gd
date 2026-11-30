@@ -2,7 +2,8 @@ extends RefCounted
 ## Chapter 4 · Notebook Nights: Clicky Pen (Wren) + Desk Lamp (Ollie). Progress runs along −Z.
 ## A tall page at x = 0 splits the notebook: Wren walks its left side, Ollie its right. His lamp
 ## shines through the page, so props on his side cast solid shadows on hers; her pen flips the
-## orange-inked things on both sides between solid and see-through. Neither can finish alone.
+## orange-inked things on both sides between solid and see-through. Neither can finish alone: the
+## page runs past both ends of the floor and the ink gate past the open edge, so no one jumps round them.
 ##
 ## Room 1 · Shadow stairs: Ollie stands on his lamp spot facing the page and lights a row of
 ##   pencils; their shadows are steps up Wren's cliff. From up there she clicks his ink gate open.
@@ -23,6 +24,9 @@ const Cue = preload("res://scripts/chapters/ch4/cue.gd")
 
 const WIDTH := 10.0          ## both lanes together; the page splits them at x = 0
 const PAGE_HALF := 0.1
+## The page and Ollie's ink gate run this far past the open floor edges, so getting round their
+## ends means a jump out and back of about 9 m, well past one player's 6 m flat reach.
+const OVERHANG := 4.0
 const START_Z := 4.0
 const STEP_RISE := 0.9       ## one jump per step, the same rise as Chapter 1's flowers
 const STEP_SPACING := 2.0
@@ -72,7 +76,7 @@ static func build() -> Node3D:
 	geometry.add_child(LevelBuilder.mesh_instance(rhythm_glow, Looks.flat("ch4.Margin Red"), Vector3(PAGE_HALF + lane / 2.0, -0.9, rhythm_center)))
 	geometry.add_child(slab(Vector3(-(PAGE_HALF + lane / 2.0), CLIFF_TOP / 2.0, (CLIFF_NEAR + CLIFF_FAR) / 2.0),
 		Vector3(lane, CLIFF_TOP, CLIFF_NEAR - CLIFF_FAR), "ch4.Ruled Blue"))
-	geometry.add_child(slab(Vector3(0, 3, (START_Z + END_Z) / 2.0), Vector3(PAGE_HALF * 2.0, 18, START_Z - END_Z), "paper"))
+	geometry.add_child(slab(Vector3(0, 3, (START_Z + END_Z) / 2.0), Vector3(PAGE_HALF * 2.0, 18, START_Z - END_Z + OVERHANG * 2.0), "paper"))
 	var lava_glow := BoxMesh.new()
 	lava_glow.size = Vector3(WIDTH + 0.4, 0.2, GAP + 0.4)
 	geometry.add_child(LevelBuilder.mesh_instance(lava_glow, Looks.flat("ch4.Margin Red"), Vector3(0, -0.9, GAP_NEAR - GAP / 2.0)))
@@ -106,7 +110,7 @@ static func build() -> Node3D:
 
 	var ink := _group(level, "Ink")
 	var blocks := []
-	blocks.append(_add(level, ink, InkBlock.new(Vector3(PAGE_HALF + lane / 2.0, 2.0, GATE_Z), Vector3(lane, 4.0, 0.6), true), "ink_gate"))
+	blocks.append(_add(level, ink, InkBlock.new(Vector3(PAGE_HALF + (lane + OVERHANG) / 2.0, 2.0, GATE_Z), Vector3(lane + OVERHANG, 4.0, 0.6), true), "ink_gate"))
 	blocks.append(_add(level, ink, InkBlock.new(Vector3(2.6, 1.0, GAP_NEAR - 4.0), Vector3(0.4, 4.0, GAP + 4.0), true, true), "light_gate"))
 	blocks.append(_add(level, ink, InkBlock.new(Vector3(2.6, -0.2, GAP_NEAR - GAP / 2.0), Vector3(4.8, 0.4, GAP + 1.0), false), "ink_bridge"))
 	for i in BEATS.size():

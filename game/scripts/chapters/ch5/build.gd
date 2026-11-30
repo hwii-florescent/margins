@@ -107,7 +107,8 @@ static func build() -> Node3D:
 		var pad_mi := LevelBuilder.mesh_instance(pad, Looks.flat("wren" if half < 0 else "ollie", 0.5), Vector3(half * WIDTH / 4.0, 0.02, SWAP_Z))
 		pad_mi.add_child(Cue.new(Vector3(0, 1.0, 0), "wren" if half < 0 else "ollie"))
 		swap.add_child(pad_mi)
-	swap.wall = Ch4.slab(Vector3(0, 3, WALL_Z), Vector3(WIDTH, 6, 0.4), "paper")
+	# Past both open floor edges (Ch4.OVERHANG), so nobody jumps round its ends.
+	swap.wall = Ch4.slab(Vector3(0, 3, WALL_Z), Vector3(WIDTH + Ch4.OVERHANG * 2.0, 6, 0.4), "paper")
 	swap.wall.name = "SwapWall"
 	swap.add_child(swap.wall)
 
