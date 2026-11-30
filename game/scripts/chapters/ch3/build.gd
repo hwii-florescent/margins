@@ -2,7 +2,9 @@ extends RefCounted
 ## Chapter 3 · The Panel Seas: POW! Gloves (Wren) + Speech Bubbles (Ollie). Progress runs along -Z.
 ## Room 1 bubble ferry: Ollie rides his bubble, Wren POWs it across the gutter; on the far side he steps on
 ## the button that drops a gutter bridge for her. Room 2 bubble stairs: Ollie puts up bubbles, Wren climbs
-## them to POW the high bell that opens the panel gate to the goal. Positions live in layout().
+## them to POW the high bell that opens the panel gate. Room 3 return to sender: the pirate ship's cannon
+## fires along the left lane; Ollie's bubble catches a cannonball and Wren POWs it back to sink the ship,
+## which opens the way to the goal. Positions live in layout().
 
 const LevelBuilder = preload("res://scripts/level/level_builder.gd")
 const Parts = preload("res://scripts/chapters/ch2/parts.gd")
@@ -11,6 +13,7 @@ const SpeechBubbles = preload("res://scripts/chapters/ch3/speech_bubbles.gd")
 const Bell = preload("res://scripts/chapters/ch3/bell.gd")
 const SwitchBlock = preload("res://scripts/chapters/ch3/switch_block.gd")
 const Plate = preload("res://scripts/chapters/ch3/plate.gd")
+const Cannon = preload("res://scripts/chapters/ch3/cannon.gd")
 
 const WIDTH := 10.0
 
@@ -18,12 +21,15 @@ const WIDTH := 10.0
 static func layout() -> Dictionary:
 	return {
 		# near z, far z, top y. The gutter between them is 14 m: wider than a glide off a risen bubble.
-		"platforms": [[4.0, -8.0, 0.0], [-22.0, -46.0, 0.0]],
+		"platforms": [[4.0, -8.0, 0.0], [-22.0, -66.0, 0.0]],
 		"gutter": {"near": -8.0, "far": -22.0},
 		"plate": Vector3(0.6, 0.3, -27.5),
 		"bell": Vector3(-3.0, 3.5, -35.0),
 		"gate": {"center": Vector3(0, 2.5, -38.0), "size": Vector3(WIDTH, 5.0, 0.6)},
-		"goal": {"center": Vector3(0, 1.75, -43.0), "size": Vector3(WIDTH, 3.5, 5.0)},
+		"cannon": Vector3(-2.5, 1.0, -55.5),
+		"hull": {"center": Vector3(0, 3.0, -56.5), "size": Vector3(WIDTH, 6.0, 1.6)},
+		"checkpoint": {"spawn_z": -41.0, "zone": [-39.0, -46.0]},
+		"goal": {"center": Vector3(0, 1.75, -62.0), "size": Vector3(WIDTH, 3.5, 6.0)},
 	}
 
 
@@ -36,7 +42,7 @@ static func build() -> Node3D:
 		geo.add_child(Parts.slab(Vector3(0, p[2] - 1.0, (p[0] + p[1]) / 2.0), Vector3(WIDTH, 2.0, p[0] - p[1]), "ch3.Newsprint"))
 		for sx in [-1.0, 1.0]:   # black panel borders
 			geo.add_child(Parts.slab(Vector3(sx * (WIDTH / 2.0 + 0.1), p[2] - 0.9, (p[0] + p[1]) / 2.0), Vector3(0.2, 2.2, p[0] - p[1]), "ch3.Key Black"))
-	geo.add_child(LevelBuilder.goal_flag(Vector3(3.0, 0, -44.0)))
+	geo.add_child(LevelBuilder.goal_flag(Vector3(3.0, 0, -63.0)))
 
 	var gutter: Dictionary = data["gutter"]
 	var bridge: StaticBody3D = SwitchBlock.new(Vector3(3.0, 0.3, gutter["near"] - gutter["far"] + 0.4), "ch3.Process Cyan", false)
@@ -59,17 +65,34 @@ static func build() -> Node3D:
 	bell.rang.connect(gate.set_solid.bind(false))
 	parts.add_child(gate)
 
+	var hull: StaticBody3D = SwitchBlock.new(data["hull"]["size"], "ch3.Key Black", true)
+	hull.name = "Hull"
+	hull.position = data["hull"]["center"]
+	parts.add_child(hull)
+	var cannon: Node3D = Cannon.new()
+	cannon.name = "Cannon"
+	cannon.position = data["cannon"]
+	cannon.wake_z = data["gate"]["center"].z - 0.5
+	cannon.level = level
+	cannon.sunk.connect(hull.set_solid.bind(false))
+	parts.add_child(cannon)
+
 	level.game_state.checkpoints.append(LevelBuilder.spawns(0.0, 2.0))
+	var cp: Dictionary = data["checkpoint"]
+	level.game_state.checkpoints.append(LevelBuilder.spawns(0.0, cp["spawn_z"]))
 	var zones := _group(level, "Zones")
+	LevelBuilder.add_zone(level, zones, "checkpoint", {"center": Vector3(0, 2.0, (cp["zone"][0] + cp["zone"][1]) / 2.0),
+		"size": Vector3(WIDTH, 4.0, cp["zone"][0] - cp["zone"][1])}, 1)
 	LevelBuilder.add_zone(level, zones, "goal", data["goal"], 0)
 
 	level.drawings.append(bell)
-	for n in [bridge, plate, bell, gate]:
+	for n in [bridge, plate, bell, gate, hull, cannon]:
 		level.by_name[n.name] = n
 
 	var gloves: Node = PowGloves.new()
 	var speech: Node = SpeechBubbles.new()
 	gloves.drawings = [bell] + speech.bubbles
+	cannon.bubbles = speech.bubbles
 	LevelBuilder.add_players(level, {"p1": gloves, "p2": speech})
 	return level
 

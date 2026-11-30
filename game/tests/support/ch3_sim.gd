@@ -71,4 +71,27 @@ func stairs() -> bool:
 	await charge_and_punch(20, func(): return player("p1").global_position.y >= 1.75)
 	if not bell.rung or level.by_name["Gate"].solid:
 		return _fail("bell")
-	return await walk_to_z(BOTH, -42.0)
+	return await walk_to_z(BOTH, -40.0)
+
+
+## Wren waits beside the cannon's lane; Ollie puts a bubble in it; the caught ball gets POWed home.
+func return_to_sender() -> bool:
+	var cannon: Node = level.by_name["Cannon"]
+	if not await walk_until(["p2"], "right", func(id): return x(id) >= -0.9):
+		return _fail("ollie right")
+	if not await walk_to_z(["p2"], -45.6):
+		return _fail("ollie forward")
+	if not await walk_until(["p1"], "right", func(id): return x(id) >= -1.5):
+		return _fail("wren out of the lane")
+	if not await walk_to_z(["p1"], -43.8):
+		return _fail("wren forward")
+	await face("p2", "left")
+	var bubble: Node3D = speech().use(player("p2"))
+	if bubble == null:
+		return _fail("bubble")
+	if not await wait_until(func(): return cannon.ball_state == "caught", 400):
+		return _fail("catch")
+	await charge_and_punch(62)
+	if not await wait_until(func(): return cannon.is_sunk, 200):
+		return _fail("sink")
+	return await walk_to_z(BOTH, -61.0)

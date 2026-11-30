@@ -15,6 +15,7 @@ const DRAG := 0.8         ## 1/s, sideways speed decay
 var active := false
 var age := 0.0
 var drift := Vector3.ZERO   ## sideways velocity from a POW!
+var laden := false          ## holding a cannonball: it stops rising
 var centre := Vector3.ZERO  ## where it is; kept here because a synced body reads back its old spot until the physics step
 var _shape: CollisionShape3D
 var _look: MeshInstance3D
@@ -47,6 +48,7 @@ func _ready() -> void:
 func spawn(at: Vector3) -> void:
 	centre = at
 	position = at
+	laden = false
 	age = 0.0
 	drift = Vector3.ZERO
 	_set_active(true)
@@ -61,6 +63,12 @@ func aim_point() -> Vector3:
 
 
 ## POW!: shoved along `direction` (flat) with `speed`.
+## A cannonball got caught inside: the bubble stops rising and starts a fresh lifetime.
+func catch_load() -> void:
+	laden = true
+	age = 0.0
+
+
 func powed(direction: Vector3, speed: float) -> void:
 	if active:
 		drift = direction * speed
@@ -83,13 +91,13 @@ func _physics_process(delta: float) -> void:
 		pop()
 		return
 	drift *= exp(-DRAG * delta)
-	centre += drift * delta + Vector3.UP * RISE * delta
+	centre += drift * delta + (Vector3.ZERO if laden else Vector3.UP * RISE * delta)
 	position = centre
 	_look.material_override = Looks.toon("ch3.Process Magenta" if age > LIFETIME - WARN else "paper")
 
 
 func net_get() -> Dictionary:
-	return {"active": active, "age": age}
+	return {"active": active, "age": age, "laden": laden}
 
 
 func net_set(d: Dictionary) -> void:
@@ -101,3 +109,4 @@ func net_set(d: Dictionary) -> void:
 			centre = keep
 			global_position = keep
 	age = d.get("age", age)
+	laden = d.get("laden", laden)

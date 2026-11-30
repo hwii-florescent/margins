@@ -71,3 +71,13 @@ func test_pow_launches_a_bubble_in_line_but_not_one_beside() -> void:
 	await sim.charge_and_punch(30)
 	assert_true(ahead.drift.z < -5.0, "flew forward")
 	assert_eq(beside.drift, Vector3.ZERO)
+
+
+func test_a_cannonball_sends_a_player_back_to_the_checkpoint() -> void:
+	var sim: Ch3Sim = await _level()
+	await sim.start_checkpoint(1)
+	sim.level.by_name["Gate"].set_solid(false)
+	sim.player("p1").teleport(Vector3(-2.5, 0.1, -47.0))   # stands in the cannon's lane
+	await sim.wait_until(func(): return sim.level.game_state.respawns > 0, 400)
+	assert_eq(sim.level.game_state.respawns, 1, "hit once")
+	assert_near(sim.z("p1"), -41.0, 0.5, "back at the checkpoint")
