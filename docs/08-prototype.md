@@ -179,7 +179,7 @@ Rooms 1–2 are at ground level, rooms 3–4 sit on a plateau 6 m up that only t
 |---|---|---|
 | **1 · Flap bridge** | Ollie cuts the tall flap at the 8 m gap, and it dangles. Wren tapes the flap's ▲ to the far ▲ and the strap pulls it level. | He cuts it loose, she fixes it in place. |
 | **2 · Counterweight lift** | Wren stands on the green lift. Ollie cuts the rope by the hanging crate (out of scissor reach from the lift). The crate drops and the lift rises to the 6 m ledge. Up top, Wren tapes from the crate's ▲ to the tall tower ▲, and the trolley reels Ollie up. | Each lifts the other. |
-| **3 · Zipline relay** | Two legs. On each ledge Ollie cuts the door in the cardboard wall, Wren tapes a zipline down across a 12 m gap, and both ride it. | Ride together. |
+| **3 · Zipline relay** | Two legs. On each ledge Ollie cuts the door in the cardboard wall, Wren tapes a zipline down across a 14 m gap, and both ride it. | Ride together. |
 | **4 · Castle climb** | Wren tapes a level bridge over an 8 m gap; Ollie cuts the ramp flap loose so it unfolds down the 3 m tower; both climb to the goal. | Both tools in one room. |
 
 **Tuning:** `ch2/strip.gd` (bridge slope 10°, trolley 6 m/s, leaves after 0.8 s, returns after 1.5 s), `ch2/tape_gun.gd` (18 m, 65°, 2 strips), `ch2/lift.gd` (3 m/s), `ch2/flap.gd` (4 rad/s).
@@ -193,7 +193,7 @@ Rooms 1–2 are at ground level, rooms 3–4 sit on a plateau 6 m up that only t
 
 | Room | What each player does | Design intent |
 |---|---|---|
-| **1 · Bubble ferry** | At the 14 m gutter Ollie makes a bubble and hops on; Wren charges and POWs it across. On the far side he steps on the blue ● button, which drops the cyan bridge for her. | He makes the platform, she launches it with him on board. |
+| **1 · Bubble ferry** | At the 16 m gutter Ollie makes a bubble and hops on; Wren charges and POWs it across. On the far side he steps on the blue ● button, which drops the cyan bridge for her. | He makes the platform, she launches it with him on board. |
 | **2 · Bubble stairs** | Ollie puts up bubbles one after another (older ones are higher); Wren hops up them and POWs the high bell (3.5 m up, out of reach from the ground or a jump), which opens the magenta gate. | He builds, she climbs. |
 | **3 · Return to sender** | Once someone is past the gate, the pirate hull's cannon fires along the left lane (a hit sends you to the checkpoint). Ollie's bubble catches a cannonball, which stops rising and gets a fresh lifetime; Wren POWs it back into the hull, which sinks and opens the way to the goal. | Catch and return, under fire. |
 
@@ -234,7 +234,7 @@ Every crossing has two blue lines over red lava. The first starts 1 m from the l
 
 **Tuning:** `ch5/pencil_tool.gd` (sketch 5 s), `ch5/build.gd` (first line 8.5 m, second 8 m, 1 m gaps, ink 2 + 2), `ch5/blank.gd` (1 m/s, catch margin 0.3 m).
 
-**Proved co-op in tests:** Wren alone with the pencil can't cross, and one player alone is held at the swap wall.
+**Proved co-op in tests:** Wren alone with the pencil can't cross, one player alone can't jump the 10 m and 10.5 m line gaps, and nobody gets round the swap wall, which runs 4 m past both floor edges.
 
 ## Chapter 6 · A New Page *(the Shared Brush)*
 
