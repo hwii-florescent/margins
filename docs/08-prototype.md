@@ -108,7 +108,7 @@ Gamepads are the primary input. The keyboard is a fallback for testing. Every ke
 | Blue ● with **\|\|** | Frozen | Ollie can wake it again |
 
 **Shared rules everywhere:**
-- **Nobody crosses alone.** One player's best reach with every move  is about 7.2 m on the flat, plus about 1.8 m for every metre the far side is lower (the farthest chain is a run off the edge, a last-moment coyote jump, a held glide and a late air dash, which stops the fall for its 0.16 s). Every gap a player must not cross solo is wider than that with room to spare, and walls reach past the open floor edges so nobody jumps around their end. `test_moves_reach.gd` checks the reach budget, and each chapter's tests try its gates with the sim helpers `solo_can_cross` and `solo_can_go_around`.
+- **Nobody crosses alone.** One player's best reach with every move is about 7.2 m on the flat, plus about 1.8 m for every metre the far side is lower (the farthest chain is a run off the edge, a last-moment coyote jump, a held glide and a late air dash, which stops the fall for its 0.16 s). Every gap a player must not cross solo is wider than that (the tightest are Chapter 2's 14 m relay legs, by about 0.4 m, and its 8 m gaps, by about 0.8 m), and walls reach past the open floor edges so nobody jumps around their end. `test_moves_reach.gd` checks the reach budget, and each chapter's tests try its gates with the sim helpers `solo_can_cross` and `solo_can_go_around`.
 - **Falling in lava** (red) respawns that player at the latest checkpoint either player has reached, so a partner who's behind catches up. That's safe because nobody can reach a new checkpoint alone.
 - **The goal** is a flag. Both players standing in its zone completes the chapter.
 
