@@ -217,3 +217,21 @@ func test_camera_angles_travel_with_the_input() -> void:
 func test_the_online_check_script_compiles() -> void:
 	var script: Script = load("res://scripts/net/online_check.gd")
 	assert_true(script != null and script.can_instantiate(), "tools/run-online-test.sh can start")
+
+
+func test_host_points_ollies_camera_where_the_client_looks() -> void:
+	InputSetup.reset_pads()
+	var host: Node = own(MAIN.instantiate())
+	await wait_physics_frames(3)
+	host.net.mode = "host"  # no socket: the input is queued as if it had arrived
+	host.joined = {"p1": true, "p2": true}
+	host._set_state("playing")
+	host._input_queue.append({"forward": 1.0, "camera_yaw": 0.8})
+	await wait_physics_frames(3)
+	assert_true(Input.is_action_pressed("p2_forward"), "the client's input drives Ollie")
+	var holder: Node = host._camera_holder()
+	if "camera_yaw" in holder:
+		assert_near(holder.camera_yaw, 0.8, 0.001, "Ollie's view follows the client's camera")
+	host._set_state("complete")
+	assert_false(Input.is_action_pressed("p2_forward"), "leaving play releases Ollie's input")
+	host.net.mode = ""
