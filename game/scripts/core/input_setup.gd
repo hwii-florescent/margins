@@ -3,21 +3,24 @@ extends Node
 ## second = Ollie/p2). A pad that disconnects leaves its player "waiting" until any pad presses A.
 ## Keyboard fallback is always active: P1 WASD move, Space jump, E tool, Q dash, F grab, R ping;
 ## P2 arrows move, Right Shift jump, / tool, . dash, ; grab, ' ping. Enter or Start = `start`.
-## Pad: A jump, B dash, X grab, RT tool, RB ping.
+## Camera: P1 mouse (FollowCamera) or Z/C turn, T/G tilt; P2 [ / ] turn, P/L tilt.
+## Pad: A jump, B dash, X grab, RT tool, RB ping, right stick camera.
 
 signal pads_changed
 
 const PLAYERS := ["p1", "p2"]
-const ACTIONS := ["left", "right", "forward", "back", "jump", "tool", "dash", "grab", "ping"]
+const ACTIONS := ["left", "right", "forward", "back", "jump", "tool", "dash", "grab", "ping", "look_left", "look_right", "look_up", "look_down"]
 const DEADZONE := 0.2
 const FREE := -1
 const KEYBOARD := -2
 
 const KEYS := {
 	"p1": {"left": KEY_A, "right": KEY_D, "forward": KEY_W, "back": KEY_S, "jump": KEY_SPACE, "tool": KEY_E,
-		"dash": KEY_Q, "grab": KEY_F, "ping": KEY_R},
+		"dash": KEY_Q, "grab": KEY_F, "ping": KEY_R,
+		"look_left": KEY_Z, "look_right": KEY_C, "look_up": KEY_T, "look_down": KEY_G},
 	"p2": {"left": KEY_LEFT, "right": KEY_RIGHT, "forward": KEY_UP, "back": KEY_DOWN, "jump": KEY_SHIFT, "tool": KEY_SLASH,
-		"dash": KEY_PERIOD, "grab": KEY_SEMICOLON, "ping": KEY_APOSTROPHE},
+		"dash": KEY_PERIOD, "grab": KEY_SEMICOLON, "ping": KEY_APOSTROPHE,
+		"look_left": KEY_BRACKETLEFT, "look_right": KEY_BRACKETRIGHT, "look_up": KEY_P, "look_down": KEY_L},
 }
 
 var pad_of := {"p1": FREE, "p2": FREE}  ## joypad device id, FREE, or KEYBOARD
@@ -127,6 +130,10 @@ func _bind_pad(player: String, device: int) -> void:
 	_add_button(player + "_dash", device, JOY_BUTTON_B)
 	_add_button(player + "_grab", device, JOY_BUTTON_X)
 	_add_button(player + "_ping", device, JOY_BUTTON_RIGHT_SHOULDER)
+	_add_axis(player + "_look_left", device, JOY_AXIS_RIGHT_X, -1.0)
+	_add_axis(player + "_look_right", device, JOY_AXIS_RIGHT_X, 1.0)
+	_add_axis(player + "_look_up", device, JOY_AXIS_RIGHT_Y, -1.0)
+	_add_axis(player + "_look_down", device, JOY_AXIS_RIGHT_Y, 1.0)
 
 
 func _add_axis(action: String, device: int, axis: JoyAxis, direction: float) -> void:
