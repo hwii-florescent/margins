@@ -11,6 +11,11 @@ const Cloud = preload("res://scripts/game/cloud.gd")
 const Flower = preload("res://scripts/game/flower.gd")
 const CrayonTool = preload("res://scripts/game/crayon_tool.gd")
 const KazooTool = preload("res://scripts/game/kazoo_tool.gd")
+const Lamp = preload("res://scripts/game/lamp.gd")
+const Eraser = preload("res://scripts/game/eraser.gd")
+const Rocket = preload("res://scripts/game/rocket.gd")
+const RocketPart = preload("res://scripts/game/rocket_part.gd")
+const ScribbleBeast = preload("res://scripts/game/scribble_beast.gd")
 const Zone = preload("res://scripts/game/zone.gd")
 const GameState = preload("res://scripts/game/game_state.gd")
 const CueMarker = preload("res://scripts/render/cue_markers.gd")
@@ -61,13 +66,69 @@ static func build(data: Dictionary = LevelData.chapter_one()) -> Node3D:
 		level.flowers.append(flower)
 	add_drawing(level, drawings, Cloud.new(cloud_data["position"], level.flowers), cloud_data["name"])
 
+	# room 5 · Protect: a lamp that scares the Erasers away
+	var room5: Dictionary = data["room5"]
+	var room5_lamp := Lamp.new(room5["lamp"]["base"])
+	add_drawing(level, drawings, room5_lamp, room5["lamp"]["name"])
+
+	# set piece · crayon rocket: three missing parts and the booster ride along with it
+	var rocket_parts := []
+	for part_name in ["fin_left", "fin_right", "nose"]:
+		var part := RocketPart.new("nose" if part_name == "nose" else "fin")
+		part.enabled = false
+		add_drawing(level, drawings, part, "rocket_" + part_name)
+		rocket_parts.append(part)
+	var booster := RocketPart.new("booster")
+	booster.enabled = false
+	add_drawing(level, drawings, booster, "rocket_booster")
+
+	# boss · the Scribble Beast: four lamps and the giant nightlight
+	var arena: Dictionary = data["arena"]
+	var arena_lamps := []
+	for i in arena["lamps"].size():
+		var lamp := Lamp.new(arena["lamps"][i])
+		add_drawing(level, drawings, lamp, "lamp_%d" % (i + 2))
+		arena_lamps.append(lamp)
+	var nightlight := Lamp.new(arena["nightlight"], LevelData.NIGHTLIGHT_SIZE)
+	nightlight.enabled = false
+	add_drawing(level, drawings, nightlight, "nightlight")
+
 	var markers := Node3D.new()
 	markers.name = "Markers"
 	level.add_child(markers)
 	for drawing in level.drawings:
-		var marker: Node3D = CueMarker.new(drawing, 2.2 if drawing.name == "cloud" else 1.6)
+		var marker: Node3D = CueMarker.new(drawing, drawing.marker_height)
 		markers.add_child(marker)
 		drawing.set_meta("marker", marker)
+
+	var set_piece := Node3D.new()
+	set_piece.name = "SetPiece"
+	level.add_child(set_piece)
+	var rocket: Node3D = Rocket.new(level, data["rocket"]["path"], data["rocket"]["deck"])
+	rocket.name = "Rocket"
+	rocket.parts = rocket_parts
+	rocket.booster = booster
+	set_piece.add_child(rocket)
+
+	var boss := Node3D.new()
+	boss.name = "Boss"
+	level.add_child(boss)
+	var gate := box_body(arena["gate"]["center"], arena["gate"]["size"])
+	gate.name = "Gate"
+	gate.add_to_group("net_sync")
+	boss.add_child(gate)
+	var beast: Node3D = ScribbleBeast.new(arena_lamps, nightlight, gate)
+	beast.name = "ScribbleBeast"
+	beast.position = arena["beast"]
+	boss.add_child(beast)
+
+	var enemies := Node3D.new()
+	enemies.name = "Enemies"
+	level.add_child(enemies)
+	for i in room5["erasers"].size():
+		var eraser: Node3D = Eraser.new(level, room5["erasers"][i], room5["bounds"], [room5_lamp])
+		eraser.name = "Eraser%d" % (i + 1)
+		enemies.add_child(eraser)
 
 	add_players(level, {"p1": CrayonTool.new(), "p2": KazooTool.new()})
 	return level
