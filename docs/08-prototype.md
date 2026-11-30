@@ -41,7 +41,7 @@ The whole game as a playable gray box, built in **Godot 4.7.2**: the Prologue, a
 1. **Title.** Press Start (or Enter). Outside the browser, the title offers three choices: *Play on this couch*, *Host a LAN game* and *Join a LAN game* (Up / Down to choose).
 2. **Chapter select.** Up / Down (arrow keys, D-pad or left stick) picks one of nine entries in this order: Prologue · The Attic, Chapter 1 · Crayon Country, Chapter 2 · The Cardboard Kingdom, Chapter 3 · The Panel Seas, Chapter 4 · Notebook Nights, Chapter 5 · The Unfinished, Chapter 6 · A New Page, Doodle Duel · Giant Tic-Tac-Toe, Doodle Duel · Hopscotch Race. Chapter 1 is selected first. Start plays it.
 3. **Join.** Each pad that presses A takes the next free player, so with two pads the first is Wren and the second is Ollie. On a keyboard, Wren joins with Space and Ollie with Right Shift, and a keyboard player keeps their slot. The screen shows each player's tool for that chapter. When both are ready, press Start.
-4. **Results.** Chapters show the time and the number of respawns. Duels show the winner and the saved score instead. Start plays the same entry again; **Esc or B** goes back to chapter select.
+4. **Results.** Chapters show the time and the number of respawns. Duels show the winner and the saved score instead. Start plays the same entry again; **Esc or the pad's Back button** goes back to chapter select (pad B is only ever dash).
 
 - **Rejoining:** if a pad disconnects, the game pauses. Reconnecting the same pad resumes play, or any pad can press A to take that player back. Other pads are ignored during play.
 - Jump can't skip the title or results screens; only Start does.
@@ -49,11 +49,11 @@ The whole game as a playable gray box, built in **Godot 4.7.2**: the Prologue, a
 ### Online (LAN)
 Online play runs over ENet on **UDP port 24565**, on the same local network. It isn't available in the browser build (browsers have no ENet), so the title there shows only Start.
 
-- **Host:** choose *Host a LAN game*. You play **Wren**. The screen shows your LAN address and the port while it waits for Ollie. Esc / B cancels. Once Ollie connects, the host chooses the chapter and starts play, exactly as on a couch.
+- **Host:** choose *Host a LAN game*. You play **Wren**. The screen shows your LAN address and the port while it waits for Ollie. Esc / pad Back cancels. Once Ollie connects, the host chooses the chapter and starts play, exactly as on a couch.
 - **Join:** choose *Join a LAN game*. You play **Ollie**. Type the host's address (digits and dots, Backspace; it starts as 127.0.0.1), or use Left / Right to change its last number, then press Start (or Enter) to connect. Ollie sees which chapter the host has selected. On the join screen, each player presses A (or Space) on their own machine, and the host presses Start once both are ready.
 - **Controls on the joining machine:** every local control works as Ollie: Wren's keys (WASD, Space, E...), Ollie's keys (arrows, Right Shift, /...) and any gamepad. A gamepad's right stick turns Ollie's camera. The split-screen layout is the same on both machines.
-- **Who decides what:** the host runs the whole simulation and sends a full snapshot every physics tick (60 Hz); the joining machine sends its input whenever it changes and mirrors what the host sends. Only the host picks chapters, starts play and chooses "again" (Start) or another chapter (Esc / B) on the results screen, which shows on both machines.
-- **Leaving:** on the joining machine, Esc / B leaves the game from any menu. On the host, Esc / B on chapter select ends the session. If either side drops, the other returns to the title with a message saying why ("Ollie disconnected", "The host disconnected", "Couldn't reach the host").
+- **Who decides what:** the host runs the whole simulation and sends a full, compressed snapshot every physics tick (60 Hz; each packet stays under 1100 bytes, one network fragment); the joining machine sends its input whenever it changes and mirrors what the host sends. Only the host picks chapters, starts play and chooses "again" (Start) or another chapter (Esc / pad Back) on the results screen, which shows on both machines.
+- **Leaving:** on the joining machine, Esc / pad Back leaves the game from any menu (every panel says so). On the host, Esc / pad Back on chapter select ends the session. The Esc press that frees a captured mouse only frees the mouse. If either side drops, the other returns to the title with a message saying why ("Ollie disconnected", "The host disconnected", "Couldn't reach the host").
 
 ## Controls
 
@@ -70,9 +70,9 @@ Gamepads are the primary input. The keyboard is a fallback for testing. Every ke
 | Turn camera | Right stick left / right | Mouse, or Z / C | [ / ] |
 | Tilt camera | Right stick up / down | Mouse, or T (up) / G (down) | P (up) / L (down) |
 | Start / confirm / play again | Start | Enter | Enter |
-| Back (results → chapter select; leave online) | B | Esc | Esc |
+| Back (results → chapter select; leave online) | Back (Select / View) | Esc | Esc |
 
-- **Camera:** each player's camera orbits their own character, a full 360° turn and a clamped tilt. Moving always follows your camera. The mouse only turns Wren's camera, and only while she plays on the keyboard: click the game to capture the mouse, and Esc releases it. A pad's right stick turns only its own player's camera.
+- **Camera:** each player's camera orbits their own character, a full 360° turn and a clamped tilt. Moving always follows your camera. The mouse only turns Wren's camera, and only while she plays on the keyboard: click the game to capture the mouse, and Esc releases it (that press does nothing else). On a joining machine online, every local look control, the mouse included, turns Ollie's camera. A pad's right stick turns only its own player's camera.
 - **Aim assist:** there's no aim button. Each tool picks the best target in front of you, shown by a yellow ring.
 - **Hands full:** while carrying something you can't jump or dash.
 
@@ -294,7 +294,7 @@ Run with **8–10 pairs**, ideally one experienced player plus one less experien
 - [ ] RT uses the tool, B dashes, X grabs, RB pings, and the right stick turns only that player's camera.
 - [ ] Moving follows the camera after turning it.
 - [ ] A knocked-down player is revived by the partner holding X next to them for 2 s.
-- [ ] Start begins a chapter; on the results screen Start plays again and B goes back to chapter select.
+- [ ] Start begins a chapter; on the results screen Start plays again and Back goes back to chapter select.
 - [ ] Unplug one pad mid-game: it pauses and offers "press A to rejoin".
 - [ ] A chapter can be finished, and the results screen shows time and respawns; a duel shows the winner and score.
 - [ ] Two Macs on one network: one hosts, the other joins with the host's address, and Chapter 1 plays to the end.
