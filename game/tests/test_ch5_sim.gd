@@ -1,6 +1,7 @@
 extends "res://tests/support/test_case.gd"
 ## Chapter 5 played with simulated input only: start to goal through the swap and the Blank, and
-## Wren alone with the pencil can't cross the first gap.
+## Wren alone with the pencil can't cross the first gap (the strongest solo chains, the swap wall
+## included, are in test_ch5_solo_sim.gd).
 
 const Sim = preload("res://tests/support/sim.gd")
 const Registry = preload("res://scripts/chapters/registry.gd")
@@ -108,12 +109,3 @@ func test_wren_alone_with_the_pencil_cannot_cross() -> void:
 	await sim.walk_until(["p1"], "forward", func(id): return _z(sim, id) <= Ch5.SPAWNS[1] or sim.level.game_state.respawns > respawns, true)
 	assert_eq(sim.level.game_state.respawns, respawns + 1, "she falls in")
 	assert_true(sim.level.game_state.checkpoint == 0, "never reached the far side")
-
-
-func test_one_friend_alone_is_held_at_the_swap_wall() -> void:
-	var sim := await _sim()
-	_p(sim, "p1").teleport(sim.level.game_state.checkpoints[1]["p1"])
-	await sim.step(10)
-	assert_false(await sim.walk_to_z(["p1"], Ch5.WALL_Z - 1.0), "the paper wall holds her")
-	assert_false(sim.level.by_name["swap"].swapped, "no trade without Ollie")
-	assert_eq(_p(sim, "p1").tool.display_name, "Pencil")

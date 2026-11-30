@@ -1,5 +1,6 @@
 extends "res://tests/support/test_case.gd"
-## Chapter 4 played with simulated input only: start to goal, and each friend alone gets stuck.
+## Chapter 4 played with simulated input only: start to goal, and each friend alone gets stuck
+## (the strongest solo chains are in test_ch4_solo_sim.gd).
 
 const Sim = preload("res://tests/support/sim.gd")
 const Registry = preload("res://scripts/chapters/registry.gd")
@@ -15,30 +16,6 @@ func _p(sim: Sim, id: String) -> CharacterBody3D:
 
 func _z(sim: Sim, id: String) -> float:
 	return _p(sim, id).global_position.z
-
-
-## Runs `id` forward from where they stand, jumps at the last moment off the ledge (coyote) and
-## glides. True only if they land at or past `far_edge` without respawning.
-func _best_solo_jump(sim: Sim, id: String, far_edge: float) -> bool:
-	var p := _p(sim, id)
-	var respawns: int = sim.level.game_state.respawns
-	var jumped := false
-	var crossed := false
-	Input.action_press(id + "_forward")
-	for i in 400:
-		if not jumped and not p.is_on_floor() and p.velocity.y <= 0.0:
-			Input.action_press(id + "_jump")
-			jumped = true
-		if p.global_position.z <= far_edge and p.is_on_floor():
-			crossed = true
-			break
-		if sim.level.game_state.respawns > respawns:
-			break
-		await sim.step(1)
-	Input.action_release(id + "_forward")
-	Input.action_release(id + "_jump")
-	await sim.step(2)
-	return crossed
 
 
 func _sim() -> Sim:
@@ -143,25 +120,13 @@ func _rhythm_crossing(sim: Sim) -> bool:
 	return await sim.walk_to_z(["p2"], Ch4.RHYTHM_FAR - 1.0, true) and sim.level.game_state.respawns == 0
 
 
-func test_ollie_alone_cannot_jump_the_rhythm_crossing() -> void:
-	var sim := await _sim()
-	_p(sim, "p2").teleport(Vector3(Ch4.LAMP_X, 0.1, Ch4.BEATS[0][0] - 0.5))
-	await sim.step(10)
-	assert_true(_p(sim, "p2").is_on_floor(), "on the first beat")
-	assert_false(await _best_solo_jump(sim, "p2", Ch4.BEATS[2][0]), "solid beats are too far apart to jump between")
-
-
-func test_wren_alone_cannot_climb_and_ollie_alone_cannot_pass_the_gate() -> void:
+## Ollie alone at the ink gate (jumping round its end too) is in test_ch4_solo_sim.gd.
+func test_wren_alone_cannot_climb() -> void:
 	var sim := await _sim()
 	# Wren hops at the cliff for a while: without the lamp there are no steps.
 	await sim.walk_until(["p1"], "forward", func(_id): return false, true, 300)
 	assert_true(_p(sim, "p1").global_position.y < Ch4.STEP_RISE * 2.0, "no shadows, no climb")
 	assert_true(_p(sim, "p1").global_position.z > Ch4.CLIFF_NEAR, "stuck below the cliff")
-	# Ollie lights the pencils for nobody, then tries the gate.
-	assert_true(await _to_lamp_spot(sim, Ch4.LAMP_SPOTS[0]))
-	await sim.tap("p2_tool")
-	assert_false(await sim.walk_to_z(["p2"], Ch4.GATE_Z - 2.0), "the solid ink gate stops Ollie")
-	assert_true(_z(sim, "p2") > Ch4.GATE_Z, "he's still before the gate")
 
 
 func test_each_alone_falls_at_the_light_gap() -> void:
