@@ -311,7 +311,7 @@ Run with **8–10 pairs**, ideally one experienced player plus one less experien
 - **On a gamepad in Chapter 4**, a slight stick tilt turns Ollie and swings his beam. That's intended ("hold steady"), but it needs a playtest.
 - **The camera** has no fade of the character when it's pushed very close by a wall.
 - **Online** is LAN only (no internet play, no invites) and isn't available in the browser build. Snapshots are full state with no delta compression or smoothing, which is fine on a LAN. Only objects a chapter's builder created are mirrored, so anything spawned at runtime shows on the joining machine only if an already-synced object shows it. The joining player's yellow aim ring can lag the host by a tick. A gamepad that disconnects on the joining machine during play isn't re-claimed.
-- **Recording and screenshots** (`tools/record-playthrough.sh`, `tools/capture-screenshots.sh`) still cover only Chapter 1's rooms 1–4.
+- **Recording and screenshots** (`tools/record-playthrough.sh`, `tools/capture-screenshots.sh`) still cover only Chapter 1's rooms 1–4. Run directly on macOS (`-- --screenshot-tour <dir>`), the tour needs its window visible: macOS stops drawing a covered window, and the tour waits until it is drawn again.
 - Two players on one keyboard can hit key-ghosting on some keyboards. Gamepads are recommended.
 - The Mac build hasn't been launched yet (see the checklist).
 
