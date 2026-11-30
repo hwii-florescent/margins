@@ -8,6 +8,14 @@ const CrayonRules = preload("res://scripts/core/crayon_rules.gd")
 var rules := CrayonRules.new()
 
 
+func _init() -> void:
+	display_name = "Crayon"
+
+
+func hud_text() -> String:
+	return "Crayon\nDrawings %d / %d" % [rules.count(), CrayonRules.MAX_COLORED]
+
+
 func _is_valid(drawing: Node) -> bool:
 	return drawing.is_outline()
 

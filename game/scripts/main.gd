@@ -1,9 +1,9 @@
 extends Node
 ## Split-screen game shell. Two SubViewports share one World3D (Wren left, Ollie right).
-## Flow: title → join → playing → complete. Every state change prints `MARGINS_STATE <state>`
+## Flow: title → select (chapter) → join → playing → complete (START: again · Esc/B: chapters). Every state change prints `MARGINS_STATE <state>`
 ## (and `MARGINS_READY build=<id>` at start) for the browser smoke test.
 
-const LevelBuilder = preload("res://scripts/level/level_builder.gd")
+const Registry = preload("res://scripts/chapters/registry.gd")
 const FollowCamera = preload("res://scripts/render/follow_camera.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
 const Looks = preload("res://scripts/render/looks.gd")
@@ -18,6 +18,8 @@ var hud: CanvasLayer
 var views: Array[SubViewport] = []
 var cameras := {}
 var joined := {"p1": false, "p2": false}
+var chapter_id := "ch1"
+var select_index := Registry.ids().find("ch1")
 var build_id := "dev"
 var log_lines: Array[String] = []
 
@@ -73,14 +75,15 @@ func _build_views() -> void:
 func _new_level() -> void:
 	if level != null:
 		level.free()
-	level = LevelBuilder.build()
+	level = Registry.build(chapter_id)
 	views[0].add_child(level)
 	for id in PLAYERS:
 		cameras[id].target = level.players[id]
 		cameras[id].snap()
 	# Deferred: completion fires from a physics callback (the goal zone), where pausing physics bodies isn't allowed.
 	level.game_state.chapter_completed.connect(func(): _set_state("complete"), CONNECT_DEFERRED)
-	level.players["p2"].tool_used.connect(_on_kazoo)
+	if chapter_id == "ch1":
+		level.players["p2"].tool_used.connect(_on_kazoo)
 	hud.bind(level)
 	_apply_running()
 
@@ -95,11 +98,18 @@ func _refresh() -> void:
 	_apply_running()
 	match state:
 		"title":
-			hud.show_panel("THE MARGINS\nChapter 1 · Crayon Country\n\nPress START (or Enter)")
+			hud.show_panel("THE MARGINS\n\nPress START (or Enter)")
+		"select":
+			var lines := ["Choose a chapter"]
+			for i in Registry.ENTRIES.size():
+				lines.append(("> %s <" if i == select_index else "%s") % Registry.ENTRIES[i]["title"])
+			lines.append("\nUp / Down to choose  ·  START (or Enter) to play")
+			hud.show_panel("\n".join(lines))
 		"join":
 			var lines := ["Join in!"]
 			for id in PLAYERS:
-				var who := "%s (%s)" % [NAMES[id], "crayon" if id == "p1" else "kazoo"]
+				var tool: Node = level.players[id].tool
+				var who := "%s (%s)" % [NAMES[id], "hands" if tool == null else tool.display_name.to_lower()]
 				var join_key := "Space" if id == "p1" else "Right Shift"
 				var status := "READY!" if joined[id] else "press A  ·  keyboard: " + join_key
 				lines.append("%s: %s" % [who, status])
@@ -113,7 +123,10 @@ func _refresh() -> void:
 				hud.show_panel("Controller disconnected\n%s: press A to rejoin" % NAMES[waiting[0]])
 		"complete":
 			var gs: Node = level.game_state
-			hud.show_panel("Chapter 1 complete!\nTime %s · respawns %d\n\nPress START (or Enter) to play again" % [Hud.format_time(gs.elapsed), gs.respawns])
+			var result: String = level.result_text
+			if result == "":
+				result = "%s complete!\nTime %s · respawns %d" % [level.title, Hud.format_time(gs.elapsed), gs.respawns]
+			hud.show_panel(result + "\n\nPress START (or Enter) to play again\nEsc / B: choose a chapter")
 
 
 func _apply_running() -> void:
@@ -131,10 +144,21 @@ func _all_joined() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if state in ["join", "playing"]:
 		_try_join(event)
+	if state == "select":
+		var step := int(event.is_action_pressed("ui_down")) - int(event.is_action_pressed("ui_up"))
+		if step != 0:
+			select_index = posmod(select_index + step, Registry.ENTRIES.size())
+			_refresh()
+	elif state == "complete" and event.is_action_pressed("ui_cancel"):
+		_set_state("select")
 	if not event.is_action_pressed("start"):
 		return
 	match state:
 		"title":
+			_set_state("select")
+		"select":
+			chapter_id = Registry.ENTRIES[select_index]["id"]
+			_new_level()
 			_set_state("join")
 		"join":
 			if _all_joined():
@@ -165,11 +189,14 @@ func _process(_delta: float) -> void:
 	if state != "playing" or level == null:
 		return
 	for drawing in level.drawings:
-		drawing.get_meta("marker").set_highlight(false)
+		if drawing.has_meta("marker"):
+			drawing.get_meta("marker").set_highlight(false)
 	for id in PLAYERS:
 		var player: Node = level.players[id]
+		if player.tool == null or not player.tool.has_method("current_target"):
+			continue
 		var target: Node = player.tool.current_target(player)
-		if target != null:
+		if target != null and target.has_meta("marker"):
 			target.get_meta("marker").set_highlight(true)
 	hud.refresh()
 

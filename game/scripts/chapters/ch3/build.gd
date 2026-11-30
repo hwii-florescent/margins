@@ -1,0 +1,9 @@
+extends RefCounted
+## Chapter 3 · The Panel Seas: POW! Gloves (Wren) + Speech Bubbles (Ollie).
+## Placeholder until it is built: a flat platform and a goal.
+
+const LevelBuilder = preload("res://scripts/level/level_builder.gd")
+
+
+static func build() -> Node3D:
+	return LevelBuilder.placeholder()

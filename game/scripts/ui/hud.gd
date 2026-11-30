@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Per-player status (name, tool, crayon drawings used), shared time/respawns, and the
+## Per-player status (name, the tool's HUD text), shared time/respawns, and the
 ## full-screen panels for title, join, rejoin and chapter complete. Gamepad prompts first.
 
 var level: Node3D
@@ -53,11 +53,14 @@ func bind(level_: Node3D) -> void:
 func refresh() -> void:
 	if level == null:
 		return
-	var wren: Node = level.players["p1"]
-	_wren.text = "WREN · Crayon\nDrawings %d / 2" % wren.tool.rules.count()
-	_ollie.text = "OLLIE · Kazoo\nWake / freeze"
+	_wren.text = "WREN" + _tool_text(level.players["p1"])
+	_ollie.text = "OLLIE" + _tool_text(level.players["p2"])
 	var state: Node = level.game_state
 	_status.text = "%s   ·   respawns %d" % [format_time(state.elapsed), state.respawns]
+
+
+static func _tool_text(player: Node) -> String:
+	return "" if player.tool == null else " · " + player.tool.hud_text()
 
 
 func wren_status_text() -> String:

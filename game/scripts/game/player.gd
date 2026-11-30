@@ -4,6 +4,7 @@ extends CharacterBody3D
 ## All gameplay time advances in _physics_process.
 
 signal tool_used(target)
+signal downed_changed(is_downed: bool)
 
 const RUN_SPEED := 5.5
 const ACCELERATION := 40.0
@@ -20,6 +21,7 @@ const Looks = preload("res://scripts/render/looks.gd")
 var tool: Node  ## CrayonTool or KazooTool, set by the level builder.
 var facing := Vector3(0, 0, -1)
 var standing_on: Node = null  ## The drawing under the player's feet, if any.
+var downed := false  ## Knocked down (erased): can't move, jump or use the tool until revived.
 var _coyote := 0.0
 var _jump_was_down := false
 var _tool_was_down := false
@@ -91,6 +93,8 @@ func _physics_process(delta: float) -> void:
 	var input := Vector2(
 		Input.get_action_strength(player_id + "_right") - Input.get_action_strength(player_id + "_left"),
 		Input.get_action_strength(player_id + "_back") - Input.get_action_strength(player_id + "_forward"))
+	if downed:
+		input = Vector2.ZERO
 	if input.length() > 1.0:
 		input = input.normalized()
 	var wish := Vector3(input.x, 0.0, input.y)
@@ -101,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, target_velocity.x, ACCELERATION * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, ACCELERATION * delta)
 
-	var jump_down := Input.is_action_pressed(player_id + "_jump")
+	var jump_down := not downed and Input.is_action_pressed(player_id + "_jump")
 	var jump_pressed := jump_down and not _jump_was_down
 	_jump_was_down = jump_down
 
@@ -119,10 +123,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_standing_on()
 
-	var tool_down := Input.is_action_pressed(player_id + "_tool")
+	var tool_down := not downed and Input.is_action_pressed(player_id + "_tool")
 	if tool_down and not _tool_was_down and tool != null:
 		tool_used.emit(tool.use(self))
 	_tool_was_down = tool_down
+
+
+func knock_down() -> void:
+	if not downed:
+		downed = true
+		downed_changed.emit(true)
+
+
+func revive() -> void:
+	if downed:
+		downed = false
+		downed_changed.emit(false)
 
 
 func eye_position() -> Vector3:

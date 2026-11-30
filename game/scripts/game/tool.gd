@@ -4,6 +4,12 @@ extends Node
 const Targeting = preload("res://scripts/core/targeting.gd")
 
 var drawings: Array = []  ## Set by the level builder.
+var display_name := ""    ## Shown in the HUD and on the join screen.
+
+
+## The player's HUD line under their name (first line is the tool's name).
+func hud_text() -> String:
+	return display_name
 
 
 func candidates() -> Array:
