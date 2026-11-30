@@ -28,9 +28,17 @@ func _exit_tree() -> void:
 	close()
 
 
+## ENet is looked up by name: web export templates may not include it, and a static reference
+## would stop main.gd from loading in the browser (where the online menu is hidden anyway).
+static func _new_enet() -> MultiplayerPeer:
+	return ClassDB.instantiate("ENetMultiplayerPeer") if ClassDB.class_exists("ENetMultiplayerPeer") else null
+
+
 func host() -> Error:
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_server(PORT, 1)
+	var peer := _new_enet()
+	if peer == null:
+		return ERR_UNAVAILABLE
+	var err: Error = peer.create_server(PORT, 1)
 	if err != OK:
 		return err
 	multiplayer.multiplayer_peer = peer
@@ -39,8 +47,10 @@ func host() -> Error:
 
 
 func join(address: String) -> Error:
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(address, PORT)
+	var peer := _new_enet()
+	if peer == null:
+		return ERR_UNAVAILABLE
+	var err: Error = peer.create_client(address, PORT)
 	if err != OK:
 		return err
 	multiplayer.multiplayer_peer = peer
@@ -55,11 +65,11 @@ func close() -> void:
 	var peer := multiplayer.multiplayer_peer
 	var peers := multiplayer.get_peers()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-	if peer is ENetMultiplayerPeer and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+	if peer.is_class("ENetMultiplayerPeer") and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		# Send a graceful disconnect now, so the other side hears it at once, not after ENet's timeout.
 		for id in peers:
 			peer.disconnect_peer(id)
-		peer.host.flush()
+		peer.get("host").flush()
 		peer.close()
 
 
