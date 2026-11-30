@@ -1,6 +1,7 @@
 extends CharacterBody3D
 ## One player (Wren = "p1", Ollie = "p2"). Reads only its own `<id>_*` actions.
-## Movement is relative to the level's forward axis (−Z), matching the fixed-yaw cameras.
+## Movement is relative to the player's camera: `camera_yaw` (set by its FollowCamera) turns the
+## stick/keys away from the level's forward axis (−Z); 0 = straight along −Z.
 ## All gameplay time advances in _physics_process.
 ## Shared moves: dash (along facing, cooldown), grab (pick up / throw a "carriable", hold a "heavy",
 ## hold a ladder, revive a downed partner by holding grab), ping (marker both screens see).
@@ -41,6 +42,7 @@ var facing := Vector3(0, 0, -1)
 var standing_on: Node = null  ## The drawing under the player's feet, if any.
 var downed := false  ## Knocked down (erased): can't move, jump or use the tool until revived.
 var wish := Vector3.ZERO  ## This frame's move input (world space, length ≤ 1).
+var camera_yaw := 0.0  ## Radians the view is turned from −Z (positive = left); move input follows it.
 var carrying: Node3D = null  ## The carriable above our head.
 var holding_heavy: Node3D = null  ## The heavy object we're holding this frame.
 var climbing := false
@@ -134,7 +136,7 @@ func _physics_process(delta: float) -> void:
 		input = Vector2.ZERO
 	if input.length() > 1.0:
 		input = input.normalized()
-	wish = Vector3(input.x, 0.0, input.y)
+	wish = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, camera_yaw)
 	if wish.length() > 0.1:
 		facing = wish.normalized()
 	_visual.rotation = Vector3(0, atan2(-facing.x, -facing.z), PI / 2.0 if downed else 0.0)
