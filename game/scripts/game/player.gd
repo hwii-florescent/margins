@@ -71,7 +71,7 @@ func _ready() -> void:
 	_build_visual()
 	_ring = ReviveRing.new()
 	_ring.name = "ReviveRing"
-	_ring.position.y = 2.1
+	_ring.position.y = 1.3
 	add_child(_ring)
 	ping_marker = PingMarker.new(player_id)
 	ping_marker.name = "Ping"
