@@ -3,8 +3,6 @@ extends Node3D
 ## takes the Ink and Ollie the Pencil, the ink refills to `refill`, and the paper wall ahead lifts.
 ## One time only. Synced online: net_set replays the trade on the client.
 
-signal swapped_tools
-
 const Looks = preload("res://scripts/render/looks.gd")
 
 var level: Node3D
@@ -49,7 +47,6 @@ func swap() -> void:
 	for line in lines:
 		line.set_holders(pencil_who, "ollie" if pencil_who == "wren" else "wren")
 	_apply()
-	swapped_tools.emit()
 
 
 ## The Ink tool, whoever holds it.

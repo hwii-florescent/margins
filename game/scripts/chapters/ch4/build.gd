@@ -37,9 +37,11 @@ const GATE_Z := -14.0        ## Ollie's ink gate in room 1
 const GAP_NEAR := -30.0      ## room 2's gap, both lanes
 const GAP := 10.0
 const RHYTHM_NEAR := -50.0   ## room 3's lava, Ollie's lane only
-const BEATS := [[-51.0, -54.0], [-55.0, -59.0], [-60.0, -63.0]]  ## ink platforms (near, far z); 1st and 3rd start solid
-const RHYTHM_FAR := -64.0
-const END_Z := -72.0
+## Ink platforms (near, far z); the 1st and 3rd start solid, 10 m apart: no jump, glide or dash
+## clears that (Chapter 1's gap), so the middle one must be clicked in under him.
+const BEATS := [[-51.0, -54.0], [-55.0, -63.0], [-64.0, -67.0]]
+const RHYTHM_FAR := -68.0
+const END_Z := -76.0
 const GOAL_DEPTH := 4.0
 
 const LAMP_SPOTS := [Vector3(LAMP_X, 0, -7.0), Vector3(LAMP_X, 0, GAP_NEAR + 2.0)]

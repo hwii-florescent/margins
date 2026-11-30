@@ -48,10 +48,6 @@ func set_highlight(on: bool) -> void:
 		_ring.visible = on
 
 
-func is_highlighted() -> bool:
-	return _ring != null and _ring.visible
-
-
 func _process(delta: float) -> void:
 	_time += delta
 	position = _base + Vector3(0, sin(_time * 3.0) * 0.08, 0)

@@ -3,8 +3,6 @@ extends Node3D
 ## and, with blocks_light, stops Ollie's lamp) or see-through (a dashed orange outline you pass
 ## through, and light passes too). Orange ▲ cue: it's Wren's job.
 
-signal toggled(solid: bool)
-
 const Looks = preload("res://scripts/render/looks.gd")
 const Cue = preload("res://scripts/chapters/ch4/cue.gd")
 
@@ -54,7 +52,6 @@ func set_solid(on: bool) -> void:
 		return
 	solid = on
 	_apply()
-	toggled.emit(solid)
 
 
 func bounds() -> AABB:

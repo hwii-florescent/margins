@@ -26,22 +26,27 @@ const START_Z := 4.0
 const LINE_WIDTH := 4.0
 const LINE_THICKNESS := 0.4
 const EDGE_GAP := 1.0      ## ledge → first line → second line → far ledge: one hop each
-const FIRST_LINE := 8.5    ## long enough that the second line is out of pencil reach (and jump) from the ledge
-const SECOND_LINE := 3.0
+## Solo-proof distances are at least 10 m, Chapter 1's gap (no jump, glide or dash clears it):
+## ledge → second line, and the end of a bare sketch of the first line → far ledge.
+const FIRST_LINE := 8.5    ## also puts the second line out of pencil reach from the ledge
+const SECOND_LINE := 8.0
 const CROSSING := EDGE_GAP * 3.0 + FIRST_LINE + SECOND_LINE
-const CROSSINGS := [-8.0, -38.0, -56.0]  ## near edge of each crossing: room 1, then the Blank's two
-const SWAP_Z := -29.0
+const ROOM1_NEAR := -8.0
+const AFTER_ROOM1 := ROOM1_NEAR - CROSSING
 const SWAP_DEPTH := 4.0
-const WALL_Z := -31.5
-const BLANK_TRIGGER_Z := -36.5
-const BLANK_START_Z := -30.0  ## 6.5 m behind the trigger: in view within seconds
-const END_Z := -80.0
+const SWAP_Z := AFTER_ROOM1 - 6.5
+const WALL_Z := SWAP_Z - SWAP_DEPTH / 2.0 - 0.5
+const BLANK_TRIGGER_Z := WALL_Z - 5.0
+const BLANK_START_Z := BLANK_TRIGGER_Z + 6.5  ## just behind the cameras: in view within seconds
+const MID_FLOOR := 3.5
+const CROSSINGS := [ROOM1_NEAR, WALL_Z - 6.5, WALL_Z - 6.5 - CROSSING - MID_FLOOR]  ## near edges: room 1, the Blank's two
 const GOAL_DEPTH := 4.0
+const END_Z: float = CROSSINGS[2] - CROSSING - 9.5
 const GOAL_Z := END_Z + GOAL_DEPTH / 2.0
 const INK_FIRST_HALF := 2
 const INK_SECOND_HALF := 2  ## exactly the two first lines of the Blank's crossings
 
-const SPAWNS := [2.0, -24.5, -34.5]  ## checkpoint spawn z: start, after room 1, after the swap
+const SPAWNS := [2.0, AFTER_ROOM1 - 2.0, WALL_Z - 3.0]  ## checkpoint spawn z: start, after room 1, after the swap
 
 
 ## Line name, center and size, crossing by crossing ("line_1a", "line_1b", "line_2a", ...).
@@ -74,10 +79,9 @@ static func build() -> Node3D:
 	var zones := _group(level, "Zones")
 	for near in CROSSINGS:
 		LevelBuilder.add_zone(level, zones, "lava", {"center": Vector3(0, -3.25, near - CROSSING / 2.0), "size": Vector3(WIDTH, 5.5, CROSSING)}, 0)
-	var after_room1: float = CROSSINGS[0] - CROSSING
-	LevelBuilder.add_zone(level, zones, "checkpoint", {"center": Vector3(0, 2, (after_room1 + SWAP_Z + SWAP_DEPTH / 2.0) / 2.0),
-		"size": Vector3(WIDTH, 4, after_room1 - SWAP_Z - SWAP_DEPTH / 2.0)}, 1)
-	LevelBuilder.add_zone(level, zones, "checkpoint", {"center": Vector3(0, 2, -34.5), "size": Vector3(WIDTH, 4, 5.0)}, 2)
+	LevelBuilder.add_zone(level, zones, "checkpoint", {"center": Vector3(0, 2, (AFTER_ROOM1 + SWAP_Z + SWAP_DEPTH / 2.0) / 2.0),
+		"size": Vector3(WIDTH, 4, AFTER_ROOM1 - SWAP_Z - SWAP_DEPTH / 2.0)}, 1)
+	LevelBuilder.add_zone(level, zones, "checkpoint", {"center": Vector3(0, 2, SPAWNS[2]), "size": Vector3(WIDTH, 4, 5.0)}, 2)
 	LevelBuilder.add_zone(level, zones, "goal", {"center": Vector3(0, 1.75, GOAL_Z), "size": Vector3(WIDTH, 3.5, GOAL_DEPTH)}, 0)
 
 	var drawn := _group(level, "Lines")

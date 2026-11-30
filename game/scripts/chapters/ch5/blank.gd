@@ -4,8 +4,6 @@ extends Node3D
 ## (or someone falls and respawns behind it) the room resets: wall back and hidden, its lines back to
 ## blue, the ink back to what it was, both friends at the checkpoint.
 
-signal caught
-
 const Looks = preload("res://scripts/render/looks.gd")
 
 const SPEED := 1.0
@@ -60,7 +58,6 @@ func _physics_process(delta: float) -> void:
 	for player in level.players.values():
 		if player.global_position.z > front_z - CATCH_MARGIN:
 			reset()
-			caught.emit()
 			return
 
 

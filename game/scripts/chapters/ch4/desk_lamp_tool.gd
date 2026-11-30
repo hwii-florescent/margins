@@ -31,8 +31,9 @@ func _ready() -> void:
 	add_child(beam)
 
 
+## Reads the beam, not `on`: the beam is what an online client receives.
 func hud_text() -> String:
-	return "Desk Lamp\n" + ("On · face the page" if on else "Off")
+	return "Desk Lamp\n" + ("On · face the page" if beam != null and beam.visible else "Off")
 
 
 func current_target(_player: Node) -> Node:

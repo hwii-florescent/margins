@@ -49,6 +49,7 @@ func test_lamp_casts_shadows_on_the_far_face_of_the_page() -> void:
 	assert_false(pencil.lit)
 	lamp.use(null)
 	assert_eq(lamp.shine(origin, Vector3(-1, 0, 0)).size(), 1, "on and facing the page: lit")
+	assert_true(lamp.hud_text().ends_with("On · face the page"), "HUD: on")
 	assert_true(pencil.lit)
 	var center: Vector3 = pencil.shadow.global_position
 	assert_near(center.x, -0.1 - ShadowCaster.SHADOW_DEPTH / 2.0, 0.001, "on Wren's face of the page")
