@@ -29,6 +29,7 @@ var _lit_since := {}
 var _pulse := 0.0
 var _look: Node3D
 var _zzz: Label3D
+var _meter: Label3D
 
 
 func _init(lamps_: Array = [], nightlight_: Node = null, gate_: StaticBody3D = null) -> void:
@@ -61,9 +62,19 @@ func _ready() -> void:
 		var ring := _mesh(torus, "ch5.Graphite Dark", Vector3.ZERO)
 		ring.rotation = t
 		_look.add_child(ring)
+	# eyes look back toward the arena entrance (+Z), where the players come in
 	for side in [-1.0, 1.0]:
-		_look.add_child(_mesh(_sphere(0.32), "paper", Vector3(side * 0.6, 0.5, -RADIUS * 0.85)))
-		_look.add_child(_mesh(_sphere(0.14), "ch1.Apple Red", Vector3(side * 0.6, 0.5, -RADIUS * 0.85 - 0.25)))
+		_look.add_child(_mesh(_sphere(0.32), "paper", Vector3(side * 0.6, 0.5, RADIUS * 0.85)))
+		_look.add_child(_mesh(_sphere(0.14), "ch1.Apple Red", Vector3(side * 0.6, 0.5, RADIUS * 0.85 + 0.25)))
+	_meter = Label3D.new()
+	_meter.font_size = 96
+	_meter.outline_size = 20
+	_meter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_meter.no_depth_test = true
+	_meter.modulate = Palette.color("graphite")
+	_meter.outline_modulate = Palette.color("paper")
+	_meter.position = Vector3(0, RADIUS * 2.0 + 1.2, 0)
+	add_child(_meter)
 	_zzz = Label3D.new()
 	_zzz.text = "Zzz"
 	_zzz.font_size = 160
@@ -76,6 +87,8 @@ func _ready() -> void:
 	add_child(_zzz)
 	if nightlight != null:
 		nightlight.enabled = false
+		nightlight.visible = false  # appears when the beast grows drowsy
+	_update_meter()
 
 
 func shining_count() -> int:
@@ -111,8 +124,18 @@ func _physics_process(delta: float) -> void:
 	_pulse = maxf(_pulse - delta * 3.0, 0.0)
 	var base_scale := 1.0 if phase == Phase.ANGRY else 0.8
 	_look.scale = Vector3.ONE * (base_scale + _pulse * 0.25)
-	if phase == Phase.ANGRY:
-		_look.rotation.y += delta * 1.2
+	_update_meter()
+
+
+## Floating text over the beast: how calm it is, then what to do next.
+func _update_meter() -> void:
+	match phase:
+		Phase.ANGRY:
+			_meter.text = "Calm %d%%" % int(100.0 * calm_time / CALM_NEEDED)
+		Phase.DROWSY:
+			_meter.text = "Sleepy... the nightlight!"
+		Phase.CALM:
+			_meter.text = ""
 
 
 func _knock_oldest() -> void:
@@ -127,7 +150,7 @@ func _knock_oldest() -> void:
 	knocks += 1
 	_pulse = 1.0
 	var to: Vector3 = oldest.global_position - global_position
-	_look.rotation.y = atan2(-to.x, -to.z)
+	_look.rotation.y = atan2(to.x, to.z)  # turn its eyes (+Z) toward the lamp it swats
 
 
 func _set_phase(p: Phase) -> void:
@@ -135,6 +158,8 @@ func _set_phase(p: Phase) -> void:
 	match p:
 		Phase.DROWSY:
 			nightlight.enabled = true
+			nightlight.visible = true
+			_look.rotation.y = 0.0
 			drowsy.emit()
 		Phase.CALM:
 			_open_gate()
@@ -162,6 +187,7 @@ func net_set(d: Dictionary) -> void:
 			_open_gate()
 		phase = d["phase"]
 		_zzz.visible = phase == Phase.CALM
+	_update_meter()
 
 
 func _mesh(mesh: Mesh, key: String, offset: Vector3) -> MeshInstance3D:
