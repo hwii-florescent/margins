@@ -13,6 +13,7 @@ var level: Node3D
 var rules := Rules.new()
 var _marks: Array = []   ## per cell: {"p1": Node3D, "p2": Node3D}
 var _turn_cue := {}      ## "p1"/"p2" -> Node3D floating over the board on that player's turn
+var _seen_open := false  ## online client: a snapshot showed this duel still being played
 
 
 func _init() -> void:
@@ -81,6 +82,14 @@ func net_set(d: Dictionary) -> void:
 	rules.cells = d["cells"].duplicate()
 	rules.turn = d["turn"]
 	refresh()
+	# An online client saves the result to its own scoreboard too: once, and only for a duel it saw
+	# being played (not one already over when it joined).
+	var result := rules.result()
+	if result == "":
+		_seen_open = true
+	elif _seen_open:
+		_seen_open = false
+		Scoreboard.finish("" if result == "draw" else result)
 
 
 func _x_mark(at: Vector3) -> Node3D:

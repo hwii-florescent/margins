@@ -3,10 +3,12 @@ extends "res://tests/support/test_case.gd"
 
 const MAIN := preload("res://scenes/main.tscn")
 const LevelData = preload("res://scripts/level/level_data.gd")
+const FollowCamera = preload("res://scripts/render/follow_camera.gd")
 
 
 func _main() -> Node:
 	InputSetup.reset_pads()
+	FollowCamera.capture_mouse(false)
 	var main := own(MAIN.instantiate())
 	await wait_physics_frames(3)
 	return main
@@ -29,9 +31,13 @@ func _press_key(keycode: Key, location := KEY_LOCATION_UNSPECIFIED) -> void:
 
 
 func _press_pad_a(device: int) -> void:
+	await _press_pad(device, JOY_BUTTON_A)
+
+
+func _press_pad(device: int, button: JoyButton) -> void:
 	var e := InputEventJoypadButton.new()
 	e.device = device
-	e.button_index = JOY_BUTTON_A
+	e.button_index = button
 	e.pressed = true
 	Input.parse_input_event(e)
 	await wait_physics_frames(2)
@@ -179,3 +185,35 @@ func test_chapter_select_builds_the_chosen_chapter() -> void:
 	Input.parse_input_event(cancel)
 	await wait_physics_frames(2)
 	assert_eq(main.state, "select", "Esc on the results goes back to chapter select")
+
+
+func _to_results(main: Node) -> void:
+	await _press_key(KEY_ENTER)
+	await _press_key(KEY_ENTER)
+	await _press_key(KEY_SPACE)
+	await _press_key(KEY_SHIFT, KEY_LOCATION_RIGHT)
+	await _press_key(KEY_ENTER)
+	main.level.game_state.complete()
+	await wait_physics_frames(2)
+
+
+func test_escape_that_frees_the_mouse_does_nothing_else() -> void:
+	var main := await _main()
+	await _to_results(main)
+	assert_eq(main.state, "complete")
+	FollowCamera.capture_mouse(true)  # the player clicked the game
+	await _press_key(KEY_ESCAPE)
+	assert_false(FollowCamera.mouse_captured, "Esc frees the mouse")
+	assert_eq(main.state, "complete", "and does not also skip the results")
+	await _press_key(KEY_ESCAPE)
+	assert_eq(main.state, "select", "the next Esc goes back to chapter select")
+
+
+func test_pad_b_is_dash_and_never_skips_the_results() -> void:
+	var main := await _main()
+	await _to_results(main)
+	await _press_pad(0, JOY_BUTTON_B)
+	assert_eq(main.state, "complete", "B (dash) leaves the results up")
+	assert_true(main.hud.panel_text().contains("Esc / pad Back"), "the panel says how to go back")
+	await _press_pad(0, JOY_BUTTON_BACK)
+	assert_eq(main.state, "select", "the pad's Back button goes back")
