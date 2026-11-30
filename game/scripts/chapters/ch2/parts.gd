@@ -3,6 +3,10 @@ extends RefCounted
 
 const Looks = preload("res://scripts/render/looks.gd")
 
+## A wall or gate that spans a floor runs this far past each open side edge, out over the void, so no one can
+## jump around its end: going out past it and back in is about 2 x (4 m + the capsule), well past a solo jump.
+const EDGE_WING := 4.0
+
 
 static func box(size: Vector3) -> BoxMesh:
 	var m := BoxMesh.new()

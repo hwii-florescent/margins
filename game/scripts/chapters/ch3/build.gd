@@ -20,14 +20,16 @@ const WIDTH := 10.0
 
 static func layout() -> Dictionary:
 	return {
-		# near z, far z, top y. The gutter between them is 14 m: wider than a glide off a risen bubble.
-		"platforms": [[4.0, -8.0, 0.0], [-22.0, -66.0, 0.0]],
-		"gutter": {"near": -8.0, "far": -22.0},
+		# near z, far z, top y. The gutter between them is 16 m: past Ollie's best dash-jump and glide off his own
+		# bubble at its highest (about 2.6 m up, from its far rim 2.6 m out), with 1.5 m to spare.
+		"platforms": [[4.0, -8.0, 0.0], [-24.0, -66.0, 0.0]],
+		"gutter": {"near": -8.0, "far": -24.0},
 		"plate": Vector3(0.6, 0.3, -27.5),
 		"bell": Vector3(-3.0, 3.5, -35.0),
-		"gate": {"center": Vector3(0, 2.5, -38.0), "size": Vector3(WIDTH, 5.0, 0.6)},
+		# the gate and the hull run Parts.EDGE_WING past both side edges, so no one jumps around their ends
+		"gate": {"center": Vector3(0, 2.5, -38.0), "size": Vector3(WIDTH + 2.0 * Parts.EDGE_WING, 5.0, 0.6)},
 		"cannon": Vector3(-2.5, 1.0, -55.5),
-		"hull": {"center": Vector3(0, 3.0, -56.5), "size": Vector3(WIDTH, 6.0, 1.6)},
+		"hull": {"center": Vector3(0, 3.0, -56.5), "size": Vector3(WIDTH + 2.0 * Parts.EDGE_WING, 6.0, 1.6)},
 		"checkpoint": {"spawn_z": -41.0, "zone": [-39.0, -46.0]},
 		"goal": {"center": Vector3(0, 1.75, -62.0), "size": Vector3(WIDTH, 3.5, 6.0)},
 	}

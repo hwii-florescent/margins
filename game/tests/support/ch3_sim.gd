@@ -9,6 +9,34 @@ func build_ch3() -> Node3D:
 	return level
 
 
+## Ollie alone over the gutter: he shouts a bubble at the edge, rides it up to each age, then tries every
+## dash / jump timing of solo_can_cross from its far rim (the bubble only rises, so the rim stays put).
+## Age 5 leaves him time to jump before the pop at 6 s; younger bubbles are lower, so weaker take-offs.
+## True when any try ends standing across. A fresh bubble for each try.
+func ollie_can_cross_gutter_alone() -> bool:
+	var gutter: Dictionary = Ch3.layout()["gutter"]
+	var p := player("p2")
+	for age in [3.5, 5.0]:
+		for dash_at in [null, 0.5, 0.3, 0.1]:
+			for jump_delay in [-1, 5, 6]:
+				if dash_at == null and jump_delay != 6:
+					continue
+				for b in speech().bubbles:
+					b.pop()
+				p.teleport(Vector3(0, 0.1, gutter["near"] + 0.7))
+				await step(20)
+				await face("p2", "forward")
+				var bubble: Node3D = speech().use(p)
+				if bubble == null or not await hop_onto(["p2"], bubble, bubble):
+					print("    gutter check: Ollie never got onto his bubble")
+					return true   # can't check, so don't pass
+				await wait_until(func(): return bubble.age >= age - 0.5, 400)
+				if await _solo_try("p2", p.global_position, bubble.centre.z - bubble.RADIUS, gutter["far"], 0.0, dash_at, jump_delay):
+					print("    gutter crossed alone: age=", age, " dash_at=", dash_at, " jump_delay=", jump_delay)
+					return true
+	return false
+
+
 func gloves() -> Node:
 	return player("p1").tool
 
