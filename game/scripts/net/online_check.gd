@@ -10,6 +10,9 @@ extends Node
 const Registry = preload("res://scripts/chapters/registry.gd")
 const LevelData = preload("res://scripts/level/level_data.gd")
 const DrawingState = preload("res://scripts/core/drawing_state.gd")
+# Loaded by path: the prototype's Chapter 1 has no rocket or beast (and then rooms 5-7 are skipped).
+var Rocket = load("res://scripts/game/rocket.gd") if ResourceLoader.exists("res://scripts/game/rocket.gd") else null
+var ScribbleBeast = load("res://scripts/game/scribble_beast.gd") if ResourceLoader.exists("res://scripts/game/scribble_beast.gd") else null
 const WATCHDOG_SECONDS := 420.0
 
 var main: Node
@@ -138,7 +141,10 @@ func _saw(what: String) -> void:
 # --- Chapter 1, played by whichever player this machine controls
 
 func _play() -> bool:
-	for room in [_room1, _room2, _room3, _room4]:
+	var rooms := [_room1, _room2, _room3, _room4]
+	if _has_upper_rooms():
+		rooms.append_array([_room5, _room6, _room7])
+	for room in rooms:
 		if not await room.call():
 			return false
 	var goal_z: float = LevelData.chapter_one()["goal_z"]
@@ -196,6 +202,98 @@ func _room4() -> bool:
 	var grown := func(): return main.level.flowers.all(func(f): return f.is_fully_grown())
 	if not await _until(grown, 1200):
 		return _step_failed("flowers grown")
+	if _has_upper_rooms() and not await _walk_to(LevelData.chapter_one()["ledge_z"], true):
+		return _step_failed("climb to the ledge")
+	return true
+
+
+## The full Chapter 1 (lamp room, rocket, boss) beyond the prototype's four rooms.
+func _has_upper_rooms() -> bool:
+	return main.level.by_name.has("lamp_1")
+
+
+## Room 5: light the lamp (Wren colors, Ollie wakes) so the Erasers hide, then bridge the gap.
+func _room5() -> bool:
+	var lamp: Node = _drawing("lamp_1")
+	if not await _walk_to(lamp.base.z + 3.0):
+		return _step_failed("reach the lamp")
+	if me == "p1":
+		await _tap("tool")
+	else:
+		if not await _until(func(): return not lamp.is_outline(), 600):
+			return _step_failed("lamp colored")
+		await _tap("tool")
+	if not await _until(func(): return lamp.is_shining(), 300):
+		return _step_failed("lamp shining")
+	return await _bridge("caterpillar_5", _spawn_z(7))
+
+
+## The crayon rocket: both board; at every ring Wren colors the missing part, Ollie fires the booster.
+func _room6() -> bool:
+	var rocket: Node = main.level.get_node("SetPiece/Rocket")
+	if not await _walk_to(rocket.path[0].z + 1.0):
+		return _step_failed("board the rocket")
+	if not await _until(func(): return rocket.phase == Rocket.Phase.FLYING, 600):
+		return _step_failed("lift-off")
+	for i in rocket.ring_count():
+		if me == "p1":
+			var part: Node = rocket.parts[i]
+			if not await _until(func(): return part.enabled, 600):
+				return _step_failed("part %d shows" % i)
+			await _tap("tool")
+		else:
+			if not await _until(func(): return rocket.booster.enabled, 600):
+				return _step_failed("booster ready %d" % i)
+			await _tap("tool")
+		if not await _until(func(): return rocket.leg > i or rocket.phase != Rocket.Phase.FLYING, 900):
+			return _step_failed("ring %d" % i)
+		if rocket.leg <= i:
+			return _step_failed("missed ring %d" % i)
+	if not await _until(func(): return rocket.phase == Rocket.Phase.LANDED, 900):
+		return _step_failed("landing")
+	return await _walk_to(_spawn_z(8))
+
+
+## The Scribble Beast: keep both front lamps shining until it is drowsy, go round it to the
+## nightlight, color and wake that, then walk through the gate.
+func _room7() -> bool:
+	var beast: Node = main.level.get_node("Boss/ScribbleBeast")
+	var near: float = LevelData.chapter_one()["arena"]["near"]
+	if not await _walk_to(near - LevelData.ARENA_LAMP.y + 3.0):
+		return _step_failed("reach the arena")
+	var front := [_drawing("lamp_2"), _drawing("lamp_3")]
+	for i in 3600:
+		if beast.phase != ScribbleBeast.Phase.ANGRY:
+			break
+		for lamp in front:
+			if me == "p1" and lamp.is_outline():
+				await _aim(lamp.aim_point())
+				await _tap("tool")
+				await _until(func(): return not lamp.is_outline(), 30)
+			elif me == "p2" and not lamp.is_outline() and not lamp.is_shining():
+				await _aim(lamp.aim_point())
+				await _tap("tool")
+				await _until(func(): return lamp.is_shining() or lamp.is_outline(), 30)
+		await _frames(1)
+	if beast.phase == ScribbleBeast.Phase.ANGRY:
+		return _step_failed("beast drowsy")
+	var nightlight: Node = _drawing("nightlight")
+	var lane := 0 if me == "p1" else 1
+	for waypoint in [[-4.5, -3.3, -5.0], [-4.5, -3.3, -13.0], [-2.4, -1.2, -13.0]]:
+		if not await _walk_to_point(Vector3(waypoint[lane], LevelData.HIGH, near + waypoint[2])):
+			return _step_failed("round the beast")
+	if me == "p2" and not await _until(func(): return not nightlight.is_outline(), 900):
+		return _step_failed("nightlight colored")
+	await _aim(nightlight.aim_point())
+	await _tap("tool")
+	if not await _until(func(): return beast.is_calm(), 600):
+		return _step_failed("beast asleep")
+	var goal_z: float = LevelData.chapter_one()["goal_z"]
+	for waypoint in [[-2.4, -1.2, near - 17.0], [-0.6, 0.6, goal_z]]:
+		if main.state == "complete":
+			break
+		if not await _walk_to_point(Vector3(waypoint[lane], LevelData.HIGH, waypoint[2])):
+			return _step_failed("through the gate")
 	return true
 
 
@@ -263,6 +361,49 @@ func _walk_until(done: Callable, hop := false, max_frames := 1500) -> bool:
 	Input.action_release("p1_jump")
 	await _frames(20)  # settle
 	return reached
+
+
+## Walks this machine's player toward `point` (x/z) on the analog stick, easing off near it so
+## the client's input lag can't make it circle the spot.
+func _walk_to_point(point: Vector3, max_frames := 1500) -> bool:
+	var reached := false
+	for i in max_frames:
+		var to := point - _player(me).global_position
+		var flat := Vector2(to.x, to.z)
+		_release_moves()
+		if flat.length() <= 0.3 or main.state == "complete":
+			reached = true
+			break
+		_press_dir(flat.normalized() * clampf(flat.length() * 1.5, 0.3, 1.0))
+		await _frames(1)
+	_release_moves()
+	await _frames(20)
+	return reached
+
+
+## Turns to face `point` with a short nudge of the stick.
+func _aim(point: Vector3) -> void:
+	var to := point - _player(me).global_position
+	_press_dir(Vector2(to.x, to.z).normalized())
+	await _frames(3)
+	_release_moves()
+	await _frames(3)
+
+
+func _press_dir(d: Vector2) -> void:
+	if d.x > 0.0:
+		Input.action_press("p1_right", d.x)
+	elif d.x < 0.0:
+		Input.action_press("p1_left", -d.x)
+	if d.y < 0.0:
+		Input.action_press("p1_forward", -d.y)
+	elif d.y > 0.0:
+		Input.action_press("p1_back", d.y)
+
+
+func _release_moves() -> void:
+	for dir in ["left", "right", "forward", "back"]:
+		Input.action_release("p1_" + dir)
 
 
 func _tap(suffix: String) -> void:

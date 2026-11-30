@@ -295,7 +295,10 @@ func _client_input(event: InputEvent) -> void:
 	var key: bool = event is InputEventKey and event.pressed and not event.echo \
 		and (event.is_action_pressed("p1_jump") or event.is_action_pressed("p2_jump"))
 	if pad:
-		InputSetup.claim(event.device)  # binds the pad to a local slot; both slots are read and sent as Ollie
+		# Keep the pad on the local Ollie slot, so its look stick turns Ollie's camera. Movement reads
+		# both slots, so WASD and the arrows both move Ollie too.
+		InputSetup.join_keyboard("p1")
+		InputSetup.claim(event.device)
 	elif key:
 		InputSetup.join_keyboard("p1")
 	if pad or key:
@@ -400,12 +403,7 @@ func _on_snapshot(snap: Dictionary) -> void:
 		return
 	if int(main_state.get("serial", -1)) != level_serial:
 		return  # for a level we haven't built yet (or an old one)
-	# Ollie's camera is ours: keep it if the host's copy comes back in the player's net state.
-	var ollie: Node = level.players["p2"]
-	var camera := Snapshot.pack_camera(ollie, {})
 	last_missing = Snapshot.apply(level, level_state)
-	for property in camera:
-		ollie.set(property, camera[property])
 	applied_serial = level_serial
 	var menu_before := [select_index, joined.duplicate()]
 	select_index = clampi(int(main_state.get("select", 0)), 0, Registry.ENTRIES.size() - 1)
@@ -417,6 +415,12 @@ func _on_snapshot(snap: Dictionary) -> void:
 		_set_state(host_state)
 	elif menu_before != [select_index, joined]:
 		_refresh()
+
+
+## Where Ollie's view angles live: his orbit camera (it writes them to the player every frame),
+## or the player itself when the camera has none.
+func _camera_holder() -> Node:
+	return cameras["p2"] if "camera_yaw" in cameras["p2"] else level.players["p2"]
 
 
 func _snapshot() -> Dictionary:
@@ -437,11 +441,11 @@ func _physics_process(_delta: float) -> void:
 				while _input_queue.size() > 8:
 					_remote_input = _input_queue.pop_front()
 				Snapshot.apply_input("p2", _remote_input)  # overrides any local device on p2
-				Snapshot.apply_camera(level.players["p2"], _remote_input)
+				Snapshot.apply_camera(_camera_holder(), _remote_input)
 			if net.has_partner():
 				net.send_snapshot(_snapshot())
 		"client":
-			var input := Snapshot.pack_camera(level.players["p2"], Snapshot.pack_input(["p1", "p2"])) if state == "playing" else {}
+			var input := Snapshot.pack_camera(_camera_holder(), Snapshot.pack_input(["p1", "p2"])) if state == "playing" else {}
 			if input != _sent_input:
 				net.send_input(input)
 				_sent_input = input
