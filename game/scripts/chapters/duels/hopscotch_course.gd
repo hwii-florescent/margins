@@ -49,8 +49,8 @@ func _ready() -> void:
 			number.font_size = 180
 			number.outline_size = 24
 			number.modulate = Palette.color("wrenDeep" if id == "p1" else "ollie")
-			number.rotation.x = -PI / 2.0
-			number.position.y = HEIGHT / 2.0 + 0.02
+			number.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			number.position.y = HEIGHT / 2.0 + 0.5
 			body.add_child(number)
 			add_child(body)
 			_squares[id].append(mi)

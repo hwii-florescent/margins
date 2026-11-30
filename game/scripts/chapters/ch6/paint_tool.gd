@@ -3,6 +3,8 @@ extends "res://scripts/game/tool.gd"
 ## shoots color at blank shapes; the steerer's tool does nothing until the final stroke, which the
 ## brush reads as a two-player hold.
 
+const Looks = preload("res://scripts/render/looks.gd")
+
 var brush: Node3D  ## set by the level builder
 
 
@@ -36,3 +38,20 @@ func _is_valid(shape: Node) -> bool:
 
 func _apply(shape: Node) -> void:
 	shape.paint()
+	_splat(shape)
+
+
+## A blob of the painter's color flies from the brush to the shape (visual only).
+func _splat(shape: Node) -> void:
+	var player: Node = get_parent()
+	var blob := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.35
+	ball.height = 0.7
+	blob.mesh = ball
+	blob.material_override = Looks.flat("wren" if player.player_id == "p1" else "ollie")
+	brush.level.add_child(blob)
+	blob.global_position = player.eye_position()
+	var tween := blob.create_tween()
+	tween.tween_property(blob, "global_position", shape.aim_point(), 0.35)
+	tween.tween_callback(blob.queue_free)
