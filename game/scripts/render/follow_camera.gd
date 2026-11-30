@@ -2,8 +2,9 @@ extends Camera3D
 ## Third-person orbit camera for one player. It circles the character at a fixed distance: full 360°
 ## turn, pitch clamped to a comfortable range, and a spring arm (sphere cast against the world) that
 ## pulls it in front of walls and floors. Each player turns their own camera: right stick on their own
-## pad, look keys, and for Wren on the keyboard the mouse (click the game to capture it, Esc releases).
-## Every frame it writes `camera_yaw` to the player, so movement follows the view.
+## pad, look keys, and for Wren on the keyboard the mouse (click the game to capture it; Esc releases it,
+## handled by main.gd so that press does nothing else). Online, `controls` hands every local look control
+## to the one local player's camera and none to the remote player's. Every frame it writes `camera_yaw` to the player, so movement follows the view.
 ## Visual only, so it runs in _process. `camera_yaw` / `camera_pitch` are plain properties (online sync).
 
 const PIVOT_HEIGHT := 1.2  ## orbit center above the feet
@@ -26,6 +27,12 @@ var camera_yaw := 0.0  ## radians; 0 = looking along −Z, positive turns left
 var camera_pitch := DEFAULT_PITCH
 var arm_length := DISTANCE
 var require_capture := true  ## false: uncaptured mouse motion turns the camera too (headless tests)
+## Whose local controls turn this camera: "own" (its player's look keys / pad, and the mouse for a
+## keyboard Wren), "all" (an online client: every local look control and the mouse are its one
+## player's) or "none" (the remote player's camera online: its angles arrive over the network).
+var controls := "own"
+## Whether the game holds the mouse. Kept here because Input.mouse_mode can't be read back headless.
+static var mouse_captured := false
 var _pivot := Vector3.ZERO
 var _arm_shape := SphereShape3D.new()
 
@@ -51,9 +58,9 @@ func snap() -> void:
 func _process(delta: float) -> void:
 	if target == null or not is_instance_valid(target):
 		return
-	var id: String = target.player_id
-	turn(_axis(id, "look_left", "look_right") * TURN_SPEED * delta,
-		_axis(id, "look_down", "look_up") * PITCH_SPEED * delta)
+	var ids: Array = {"own": [target.player_id], "all": ["p1", "p2"]}.get(controls, [])
+	turn(_axis(ids, "look_left", "look_right") * TURN_SPEED * delta,
+		_axis(ids, "look_down", "look_up") * PITCH_SPEED * delta)
 	_pivot = _pivot.lerp(_pivot_target(), 1.0 - exp(-FOLLOW_RATE * delta))
 	var reach := _arm_reach()
 	arm_length = reach if reach < arm_length else lerpf(arm_length, reach, 1.0 - exp(-EXTEND_RATE * delta))
@@ -66,21 +73,38 @@ func turn(yaw_delta: float, pitch_delta: float) -> void:
 	camera_pitch = clampf(camera_pitch + pitch_delta, MIN_PITCH, MAX_PITCH)
 
 
-func _axis(id: String, negative: String, positive: String) -> float:
-	return Input.get_action_strength(id + "_" + negative) - Input.get_action_strength(id + "_" + positive)
+## Strongest press over the players in `ids` (an online client merges both keyboard halves and its pad).
+func _axis(ids: Array, negative: String, positive: String) -> float:
+	var s := 0.0
+	for id in ids:
+		s += Input.get_action_strength(id + "_" + negative) - Input.get_action_strength(id + "_" + positive)
+	return clampf(s, -1.0, 1.0)
+
+
+static func capture_mouse(on: bool) -> void:
+	mouse_captured = on
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
+
+
+## Whether the mouse turns this camera: always for an online client's own player, never for a remote
+## one, and on the couch only for Wren on the keyboard.
+func uses_mouse() -> bool:
+	if target == null or not is_instance_valid(target):
+		return false
+	match controls:
+		"all":
+			return true
+		"own":
+			return target.player_id == "p1" and InputSetup.pad_of["p1"] < 0
+	return false
 
 
 func _on_window_input(event: InputEvent) -> void:
-	if target == null or not is_instance_valid(target) or target.player_id != "p1":
+	if not uses_mouse():
 		return
-	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		return
-	if InputSetup.pad_of["p1"] >= 0:
-		return  # Wren plays on a pad: the mouse is not hers
 	if event is InputEventMouseButton and event.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or not require_capture):
+		capture_mouse(true)
+	elif event is InputEventMouseMotion and (mouse_captured or not require_capture):
 		turn(-event.relative.x * MOUSE_SENSITIVITY, event.relative.y * MOUSE_SENSITIVITY)
 
 

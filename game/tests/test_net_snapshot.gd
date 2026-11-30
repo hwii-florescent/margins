@@ -6,6 +6,9 @@ const Registry = preload("res://scripts/chapters/registry.gd")
 const Snapshot = preload("res://scripts/net/snapshot.gd")
 const DrawingState = preload("res://scripts/core/drawing_state.gd")
 const MAIN := preload("res://scenes/main.tscn")
+const FollowCamera = preload("res://scripts/render/follow_camera.gd")
+const Scoreboard = preload("res://scripts/core/scoreboard.gd")
+const NetSession = preload("res://scripts/net/net_session.gd")
 
 
 func _pair(id: String) -> Array:
@@ -235,3 +238,131 @@ func test_host_points_ollies_camera_where_the_client_looks() -> void:
 	host._set_state("complete")
 	assert_false(Input.is_action_pressed("p2_forward"), "leaving play releases Ollie's input")
 	host.net.mode = ""
+
+
+func _client_main() -> Node:
+	InputSetup.reset_pads()
+	FollowCamera.capture_mouse(false)
+	var client: Node = own(MAIN.instantiate())
+	await wait_physics_frames(3)
+	client.net.mode = "client"  # no socket
+	client._on_level_requested("ch1", 1)
+	client._set_state("playing")
+	return client
+
+
+func test_client_look_controls_turn_only_ollies_camera() -> void:
+	var client := await _client_main()
+	for id in ["p1", "p2"]:
+		client.cameras[id].require_capture = false
+	Input.action_press("p1_look_left")  # Z, the WASD side's look key
+	await wait_physics_frames(20)
+	Input.action_release("p1_look_left")
+	assert_eq(client.cameras["p1"].camera_yaw, 0.0, "the client never turns its copy of Wren's camera")
+	var yaw: float = client.cameras["p2"].camera_yaw
+	assert_true(yaw > 0.5, "Z turns Ollie's camera (yaw %.2f)" % yaw)
+	var motion := InputEventMouseMotion.new()
+	motion.relative = Vector2(100, 0)
+	Input.parse_input_event(motion)
+	await wait_physics_frames(2)
+	assert_eq(client.cameras["p1"].camera_yaw, 0.0, "nor does the mouse")
+	assert_near(client.cameras["p2"].camera_yaw, yaw - 100 * FollowCamera.MOUSE_SENSITIVITY, 0.001, "the mouse turns Ollie")
+	Input.action_press("p2_look_up")  # P, the arrows side
+	await wait_physics_frames(10)
+	Input.action_release("p2_look_up")
+	assert_true(client.cameras["p2"].camera_pitch < FollowCamera.DEFAULT_PITCH, "P tilts Ollie's camera too")
+	var sent := Snapshot.pack_camera(client._camera_holder(), {})
+	assert_near(sent["camera_yaw"], client.cameras["p2"].camera_yaw, 0.001, "and those angles are what goes to the host")
+	client._on_snapshot({"main": {"serial": client.level_serial, "state": "playing", "cam": {"camera_yaw": 1.0, "camera_pitch": 0.2}},
+		"level": {}})
+	assert_near(client.cameras["p1"].camera_yaw, 1.0, 0.001, "Wren's view follows the host's Wren")
+	client.net.mode = ""
+	client._set_state("title")
+	assert_eq(client.cameras["p1"].controls, "own", "back on the couch, each camera has its own controls")
+
+
+func test_host_ignores_local_look_controls_for_ollie() -> void:
+	InputSetup.reset_pads()
+	var host: Node = own(MAIN.instantiate())
+	await wait_physics_frames(3)
+	host.net.mode = "host"
+	host.joined = {"p1": true, "p2": true}
+	host._set_state("playing")
+	host._input_queue.append({"camera_yaw": 0.8})
+	Input.action_press("p2_look_left")  # [ on the host keyboard (a p2 pad's stick binds the same action)
+	await wait_physics_frames(15)
+	Input.action_release("p2_look_left")
+	assert_near(host.level.players["p2"].camera_yaw, 0.8, 0.001, "only the client's angle steers Ollie")
+	assert_eq(host.cameras["p1"].controls, "own", "Wren keeps her own look controls")
+	host._set_state("complete")
+	host.net.mode = ""
+
+
+func test_client_leaves_only_on_back_never_on_dash_or_the_mouse_escape() -> void:
+	var client := await _client_main()
+	client._set_state("complete")
+	assert_true(client.hud.panel_text().contains("Esc / pad Back: leave"), "the results say how to leave")
+	var b := InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_B
+	b.pressed = true
+	Input.parse_input_event(b)
+	await wait_physics_frames(2)
+	assert_eq(client.net.mode, "client", "B (dash) doesn't end the online game")
+	FollowCamera.capture_mouse(true)
+	await _key(KEY_ESCAPE)
+	assert_eq(client.net.mode, "client", "the Esc that frees the mouse doesn't either")
+	assert_false(FollowCamera.mouse_captured)
+	await _key(KEY_ESCAPE)
+	assert_eq(client.state, "title", "the next Esc leaves")
+	assert_false(client.net.is_online())
+
+
+func test_every_chapter_snapshot_fits_one_fragment() -> void:
+	InputSetup.reset_pads()
+	var host: Node = own(MAIN.instantiate())
+	await wait_physics_frames(3)
+	var sizes: Array[String] = []
+	for id in Registry.ids():
+		host.chapter_id = id
+		host._new_level()
+		await wait_physics_frames(3)
+		var snap: Dictionary = host._snapshot()
+		var packet := Snapshot.pack(snap)
+		sizes.append("%s %d/%d" % [id, packet.size(), var_to_bytes(snap).size()])
+		assert_true(packet.size() <= Snapshot.PACKET_BUDGET, "%s: %d bytes" % [id, packet.size()])
+		assert_eq(var_to_str(Snapshot.unpack(packet)), var_to_str(snap), id + " survives the round trip")
+	print("snapshot packet / raw bytes: ", ", ".join(sizes))
+	assert_eq(Snapshot.unpack(PackedByteArray()), {}, "an empty packet is no snapshot")
+
+
+func _duel_board(level: Node, method: String) -> Node:
+	for node in level.find_children("*", "", true, false):
+		if node.has_method(method):
+			return node
+	return null
+
+
+func test_online_client_saves_the_duel_result_once() -> void:
+	Scoreboard.path = "user://test_scoreboard_net.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Scoreboard.path))
+	var pair := _pair("duel_tictactoe")
+	var board: Node = _duel_board(pair[0], "try_claim")
+	Snapshot.apply(pair[1], Snapshot.encode(pair[0]))  # the client watches the duel being played
+	board.rules.cells = ["p2", "p2", "p2", "p1", "p1", "", "", "", ""]
+	var over := Snapshot.encode(pair[0])
+	Snapshot.apply(pair[1], over)
+	assert_eq(Scoreboard.wins(), {"p1": 0, "p2": 1}, "the client saved Ollie's win")
+	Snapshot.apply(pair[1], over)
+	assert_eq(Scoreboard.wins()["p2"], 1, "once, not every snapshot")
+	var late: Node3D = own(Registry.build("duel_tictactoe"))
+	Snapshot.stable_names(late)
+	Snapshot.make_mirror(late)
+	Snapshot.apply(late, over)
+	assert_eq(Scoreboard.wins()["p2"], 1, "joining after the end saves nothing")
+	var race := _pair("duel_hopscotch")
+	var course: Node = _duel_board(race[0], "square_under")
+	Snapshot.apply(race[1], Snapshot.encode(race[0]))
+	course.rules.winner = "p1"
+	Snapshot.apply(race[1], Snapshot.encode(race[0]))
+	assert_eq(Scoreboard.wins(), {"p1": 1, "p2": 1}, "hopscotch too")
+	Scoreboard.path = Scoreboard.DEFAULT_PATH

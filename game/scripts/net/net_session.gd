@@ -6,7 +6,7 @@ extends Node
 signal connected                          ## host: the partner joined · client: reached the host
 signal disconnected(reason: String)
 signal level_requested(id: String, serial: int)   ## client
-signal snapshot_received(snap: Dictionary)        ## client
+signal snapshot_received(packet: PackedByteArray) ## client: a Snapshot.pack()ed snapshot
 signal input_received(input: Dictionary)          ## host
 signal join_requested                             ## host: Ollie pressed join on the client
 signal event_received(event: String)              ## client: one-off effects (the kazoo note)
@@ -95,9 +95,9 @@ func send_level(id: String, serial: int) -> void:
 		_level.rpc(id, serial)
 
 
-func send_snapshot(snap: Dictionary) -> void:
+func send_snapshot(packet: PackedByteArray) -> void:
 	if has_partner() and mode == "host":
-		_snapshot.rpc(snap)
+		_snapshot.rpc(packet)
 
 
 func send_event(event: String) -> void:
@@ -111,8 +111,8 @@ func _level(id: String, serial: int) -> void:
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
-func _snapshot(snap: Dictionary) -> void:
-	snapshot_received.emit(snap)
+func _snapshot(packet: PackedByteArray) -> void:
+	snapshot_received.emit(packet)
 
 
 @rpc("authority", "call_remote", "reliable")

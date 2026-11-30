@@ -1,9 +1,11 @@
 extends Node
 ## Split-screen game shell. Two SubViewports share one World3D (Wren left, Ollie right).
-## Flow: title → select (chapter) → join → playing → complete (START: again · Esc/B: chapters). Every state change prints `MARGINS_STATE <state>`
+## Flow: title → select (chapter) → join → playing → complete (START: again · Esc / pad Back: chapters). Every state change prints `MARGINS_STATE <state>`
 ## (and `MARGINS_READY build=<id>` at start) for the browser smoke test.
 ## Online (LAN, scripts/net): the title also offers Host / Join. The host plays Wren and simulates;
 ## the client plays Ollie, sends its input every tick and mirrors the host's snapshots and state.
+## Back / leave is Esc or the pad's Back button, never pad B (that is dash) and never the Esc press
+## that frees a captured mouse, so no gameplay press can end an online game or skip the results.
 
 const Registry = preload("res://scripts/chapters/registry.gd")
 const FollowCamera = preload("res://scripts/render/follow_camera.gd")
@@ -15,6 +17,7 @@ const Snapshot = preload("res://scripts/net/snapshot.gd")
 const PLAYERS := ["p1", "p2"]
 const NAMES := {"p1": "Wren", "p2": "Ollie"}
 const BUILD_ID_PATH := "res://data/build_id.txt"
+const BACK := "Esc / pad Back"  ## how the panels name the back / leave button (see _is_back)
 
 var state := ""
 var level: Node3D
@@ -35,6 +38,7 @@ var net: Node               ## NetSession
 var level_serial := 0       ## bumps on every level build, so the client drops stale snapshots
 var applied_serial := -1    ## client: serial of the last snapshot applied
 var last_missing := 0       ## client: synced nodes the last snapshot named that this level lacks
+var snapshot_bytes := 0     ## host: size of the last snapshot packet sent (compressed)
 var _input_queue: Array = []  ## host: client input states, applied one per tick so no tap is lost
 var _remote_input := {}
 var _sent_input = null
@@ -50,7 +54,7 @@ func _ready() -> void:
 	net.connected.connect(_on_net_connected)
 	net.disconnected.connect(_leave_online)
 	net.level_requested.connect(_on_level_requested)
-	net.snapshot_received.connect(_on_snapshot)
+	net.snapshot_received.connect(func(packet): _on_snapshot(Snapshot.unpack(packet)))
 	net.input_received.connect(func(input): _input_queue.append(input))
 	net.join_requested.connect(_on_remote_join)
 	net.event_received.connect(_on_net_event)
@@ -129,6 +133,10 @@ func _set_state(new_state: String) -> void:
 		_remote_input = {}
 		Snapshot.apply_input("p2", {})
 	state = new_state
+	# Online, each machine's look controls turn only its own player's camera; the other one's angles
+	# come over the network (the client's Ollie angles in its input, the host's Wren in snapshots).
+	for id in PLAYERS:
+		cameras[id].controls = "none" if _is_remote(id) else ("all" if net.mode == "client" else "own")
 	_log("MARGINS_STATE " + state)
 	_refresh()
 
@@ -150,19 +158,19 @@ func _refresh() -> void:
 			hud.show_panel("\n".join(lines))
 		"host_wait":
 			var ips := Array(IP.get_local_addresses()).filter(func(a): return a.count(".") == 3 and not a.begins_with("127."))
-			hud.show_panel("Hosting a LAN game (you are Wren)\nYour address: %s  ·  port %d\n\nWaiting for Ollie to join…\nEsc / B: cancel"
-				% [", ".join(ips) if not ips.is_empty() else "127.0.0.1", NetSession.PORT])
+			hud.show_panel("Hosting a LAN game (you are Wren)\nYour address: %s  ·  port %d\n\nWaiting for Ollie to join…\n%s: cancel"
+				% [", ".join(ips) if not ips.is_empty() else "127.0.0.1", NetSession.PORT, BACK])
 		"address":
-			hud.show_panel("Join a LAN game (you are Ollie)\nHost address:\n[ %s ]\n\nType it (digits and dots, Backspace)\nor Left / Right to change the last number\nSTART (or Enter): connect  ·  Esc / B: back" % join_address)
+			hud.show_panel("Join a LAN game (you are Ollie)\nHost address:\n[ %s ]\n\nType it (digits and dots, Backspace)\nor Left / Right to change the last number\nSTART (or Enter): connect  ·  %s: back" % [join_address, BACK])
 		"connecting":
-			hud.show_panel("Connecting to %s…\nEsc / B: cancel" % join_address)
+			hud.show_panel("Connecting to %s…\n%s: cancel" % [join_address, BACK])
 		"select" when net.mode == "client":
-			hud.show_panel("Connected! The host is choosing a chapter:\n%s\n\nEsc / B: leave" % Registry.ENTRIES[select_index]["title"])
+			hud.show_panel("Connected! The host is choosing a chapter:\n%s\n\n%s: leave" % [Registry.ENTRIES[select_index]["title"], BACK])
 		"select":
 			var lines := ["Choose a chapter"]
 			for i in Registry.ENTRIES.size():
 				lines.append(("> %s <" if i == select_index else "%s") % Registry.ENTRIES[i]["title"])
-			lines.append("\nUp / Down to choose  ·  START (or Enter) to play" + ("  ·  Esc / B: leave" if net.is_online() else ""))
+			lines.append("\nUp / Down to choose  ·  START (or Enter) to play" + ("  ·  %s: leave" % BACK if net.is_online() else ""))
 			hud.show_panel("\n".join(lines))
 		"join":
 			var lines := ["Join in!"]
@@ -178,6 +186,7 @@ func _refresh() -> void:
 				lines.append("%s: %s" % [who, status])
 			if net.mode == "client":
 				lines.append("\nThe host starts when both are ready" if _all_joined() else "")
+				lines.append("%s: leave the online game" % BACK)
 			else:
 				lines.append("\nBoth ready? Press START (or Enter)" if _all_joined() else "")
 			hud.show_panel("\n".join(lines))
@@ -193,9 +202,9 @@ func _refresh() -> void:
 			if result == "":
 				result = "%s complete!\nTime %s · respawns %d" % [level.title, Hud.format_time(gs.elapsed), gs.respawns]
 			if net.mode == "client":
-				hud.show_panel(result + "\n\nThe host picks what's next")
+				hud.show_panel(result + "\n\nThe host picks what's next\n%s: leave the online game" % BACK)
 			else:
-				hud.show_panel(result + "\n\nPress START (or Enter) to play again\nEsc / B: choose a chapter")
+				hud.show_panel(result + "\n\nPress START (or Enter) to play again\n%s: choose a chapter" % BACK)
 
 
 func _apply_running() -> void:
@@ -211,6 +220,20 @@ func _all_joined() -> bool:
 	return joined["p1"] and joined["p2"]
 
 
+## The Esc press that frees a captured mouse does only that: it never reaches the menus below.
+func _input(event: InputEvent) -> void:
+	if FollowCamera.mouse_captured and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		FollowCamera.capture_mouse(false)
+		get_viewport().set_input_as_handled()
+
+
+## Back / leave: Esc or the pad's Back (Select / View) button. Not ui_cancel, whose pad B is also dash.
+static func _is_back(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE
+	return event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if net.mode == "client":
 		_client_input(event)
@@ -223,7 +246,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			title_index = posmod(title_index + step, TITLE_OPTIONS.size())
 			_refresh()
 	elif state == "address":
-		if event.is_action_pressed("ui_cancel"):
+		if _is_back(event):
 			_set_state("title")
 		elif event.is_action_pressed("start"):
 			_connect()
@@ -231,10 +254,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_edit_address(event)
 		return
 	elif state in ["host_wait", "connecting"]:
-		if event.is_action_pressed("ui_cancel"):
+		if _is_back(event):
 			_leave_online("")
 		return
-	if state == "select" and net.is_online() and event.is_action_pressed("ui_cancel"):
+	if state == "select" and net.is_online() and _is_back(event):
 		_leave_online("")
 		return
 	if state == "select":
@@ -242,7 +265,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if step != 0:
 			select_index = posmod(select_index + step, Registry.ENTRIES.size())
 			_refresh()
-	elif state == "complete" and event.is_action_pressed("ui_cancel"):
+	elif state == "complete" and _is_back(event):
 		_set_state("select")
 	if not event.is_action_pressed("start"):
 		return
@@ -286,7 +309,7 @@ func _try_join(event: InputEvent) -> void:
 
 ## The client's menus belong to the host: here it can only join (as Ollie) or leave.
 func _client_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and state in ["connecting", "select", "join", "complete"]:
+	if _is_back(event) and state in ["connecting", "select", "join", "complete"]:
 		_leave_online("")
 		return
 	if state != "join" or joined["p2"]:
@@ -405,6 +428,7 @@ func _on_snapshot(snap: Dictionary) -> void:
 		return  # for a level we haven't built yet (or an old one)
 	last_missing = Snapshot.apply(level, level_state)
 	applied_serial = level_serial
+	Snapshot.apply_camera(cameras["p1"], main_state.get("cam"))  # the left view looks where the host's Wren looks
 	var menu_before := [select_index, joined.duplicate()]
 	select_index = clampi(int(main_state.get("select", 0)), 0, Registry.ENTRIES.size() - 1)
 	var j = main_state.get("joined")
@@ -425,7 +449,8 @@ func _camera_holder() -> Node:
 
 func _snapshot() -> Dictionary:
 	return {
-		"main": {"serial": level_serial, "state": state, "select": select_index, "joined": [joined["p1"], joined["p2"]]},
+		"main": {"serial": level_serial, "state": state, "select": select_index, "joined": [joined["p1"], joined["p2"]],
+			"cam": Snapshot.pack_camera(cameras["p1"], {})},
 		"level": Snapshot.encode(level),
 	}
 
@@ -443,7 +468,11 @@ func _physics_process(_delta: float) -> void:
 				Snapshot.apply_input("p2", _remote_input)  # overrides any local device on p2
 				Snapshot.apply_camera(_camera_holder(), _remote_input)
 			if net.has_partner():
-				net.send_snapshot(_snapshot())
+				# ponytail: full state every tick, deflated to one ENet fragment (under 1200 bytes; per-chapter
+				# sizes in reports/onlinefix.md). A chapter that outgrows it needs changed-nodes-only packets.
+				var packet := Snapshot.pack(_snapshot())
+				snapshot_bytes = packet.size()
+				net.send_snapshot(packet)
 		"client":
 			var input := Snapshot.pack_camera(_camera_holder(), Snapshot.pack_input(["p1", "p2"])) if state == "playing" else {}
 			if input != _sent_input:

@@ -10,6 +10,9 @@ const DrawingState = preload("res://scripts/core/drawing_state.gd")
 const INPUT_ACTIONS := ["left", "right", "forward", "back", "jump", "tool", "dash", "grab", "ping"]
 ## Player properties the client owns and sends with its input (its orbit camera), when they exist.
 const CAMERA_PROPERTIES := ["camera_yaw", "camera_pitch"]
+## A packed snapshot must fit one ENet fragment (about 1200 bytes) with room for the RPC header.
+const PACKET_BUDGET := 1100
+const MAX_UNPACKED := 1 << 20  ## a packet that inflates past this is refused (it came off the network)
 
 
 ## Every node the mirror carries, by its path relative to the level (stable, since builders are
@@ -79,6 +82,21 @@ static func encode(level: Node) -> Dictionary:
 		"result": level.result_text,
 		"nodes": nodes,
 	}
+
+
+## A snapshot as one deflated packet: full state is mostly repeated identity bases and zeros, so it
+## shrinks about 5x, to well under one fragment, while one lost packet still loses only one tick.
+static func pack(snap: Dictionary) -> PackedByteArray:
+	return var_to_bytes(snap).compress(FileAccess.COMPRESSION_DEFLATE)
+
+
+## The client side of pack(): the Dictionary, or {} when the packet is empty, too big or not one.
+static func unpack(packet: PackedByteArray) -> Dictionary:
+	if packet.is_empty():
+		return {}
+	var bytes := packet.decompress_dynamic(MAX_UNPACKED, FileAccess.COMPRESSION_DEFLATE)
+	var snap = bytes_to_var(bytes) if not bytes.is_empty() else null  # never with objects
+	return snap if snap is Dictionary else {}
 
 
 ## Applies a snapshot onto `level`. Returns how many synced nodes the snapshot named that this

@@ -5,12 +5,14 @@ extends Node
 ## through Input.action_press, exactly like a player's keys). First every registry chapter is loaded
 ## on the client and must mirror with no missing nodes; then Chapter 1 is played start to goal.
 ## The host must complete it, the client must see "complete", then the host leaves and the client
-## must land on the title with a message. Prints `NET_CHECK PASS|FAIL <role> <why>` and exits 0 / 1.
+## must land on the title with a message. Every snapshot packet (each chapter on the join screen, and
+## the largest during Chapter 1) must fit Snapshot.PACKET_BUDGET, i.e. one ENet fragment. Prints `NET_CHECK PASS|FAIL <role> <why>` and exits 0 / 1.
 
 const Registry = preload("res://scripts/chapters/registry.gd")
 # Untyped on purpose: the full Chapter 1's constants (HIGH, ARENA_LAMP) don't exist in the prototype's.
 var LevelData = load("res://scripts/level/level_data.gd")
 const DrawingState = preload("res://scripts/core/drawing_state.gd")
+const Snapshot = preload("res://scripts/net/snapshot.gd")
 # Loaded by path: the prototype's Chapter 1 has no rocket or beast (and then rooms 5-7 are skipped).
 var Rocket = load("res://scripts/game/rocket.gd") if ResourceLoader.exists("res://scripts/game/rocket.gd") else null
 var ScribbleBeast = load("res://scripts/game/scribble_beast.gd") if ResourceLoader.exists("res://scripts/game/scribble_beast.gd") else null
@@ -23,6 +25,7 @@ var _acks := {}  ## host: chapter id -> missing node count the client reported
 var _client_saw := ""
 var _acked_serial := -1
 var _done := false
+var _largest_in_play := 0  ## host: biggest snapshot packet sent while playing
 
 
 func _ready() -> void:
@@ -55,13 +58,18 @@ func _host() -> void:
 		return _finish(false, "could not host: " + main.title_message)
 	if not await _until(func(): return main.state == "select", 60 * 60):
 		return _finish(false, "no client connected")
+	var sizes: Array[String] = []
 	for id in Registry.ids():
 		_pick(id)
 		if not await _until(func(): return _acks.has(id), 60 * 10):
 			return _finish(false, "client never loaded " + id)
 		if _acks[id] != 0:
 			return _finish(false, "%s: %d synced nodes missing on the client" % [id, _acks[id]])
+		sizes.append("%s %d" % [id, main.snapshot_bytes])
+		if main.snapshot_bytes > Snapshot.PACKET_BUDGET:
+			return _finish(false, "%s: snapshot packet %d bytes, over %d" % [id, main.snapshot_bytes, Snapshot.PACKET_BUDGET])
 	print("NET_CHECK every chapter mirrors on the client: ", ", ".join(Registry.ids()))
+	print("NET_CHECK snapshot packet bytes on the join screen: ", ", ".join(sizes))
 	_pick("ch1")
 	await _key(KEY_SPACE)  # Wren joins
 	if not await _until(func(): return main.joined["p1"] and main.joined["p2"], 60 * 20):
@@ -76,7 +84,9 @@ func _host() -> void:
 	if not await _until(func(): return _client_saw == "complete", 60 * 10):
 		return _finish(false, "client never reported the results screen")
 	var gs: Node = main.level.game_state
-	print("NET_CHECK chapter 1 online: %.1f s, %d respawns" % [gs.elapsed, gs.respawns])
+	print("NET_CHECK chapter 1 online: %.1f s, %d respawns, largest snapshot packet %d bytes" % [gs.elapsed, gs.respawns, _largest_in_play])
+	if _largest_in_play > Snapshot.PACKET_BUDGET:
+		return _finish(false, "a snapshot packet during play was %d bytes, over %d" % [_largest_in_play, Snapshot.PACKET_BUDGET])
 	main._leave_online("")
 	await _frames(30)
 	_finish(true, "Chapter 1 completed online")
@@ -104,6 +114,8 @@ func _client() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if role == "host" and main.state == "playing":
+		_largest_in_play = maxi(_largest_in_play, main.snapshot_bytes)
 	if role != "client" or main.net.mode != "client":
 		return
 	if main.applied_serial != _acked_serial:

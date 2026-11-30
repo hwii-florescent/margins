@@ -20,6 +20,7 @@ const FOOT_SLACK := 0.35   ## the player's capsule radius: standing on the edge 
 var level: Node3D
 var rules := Rules.new(COUNT)
 var _squares := {"p1": [], "p2": []}  ## MeshInstance3D per square, lit when landed in order
+var _seen_open := false  ## online client: a snapshot showed this race still being run
 
 
 func _init() -> void:
@@ -129,3 +130,9 @@ func net_set(d: Dictionary) -> void:
 	rules.progress = d["progress"].duplicate()
 	rules.winner = d["winner"]
 	refresh()
+	# An online client saves the result to its own scoreboard too: once, and only for a race it saw run.
+	if rules.winner == "":
+		_seen_open = true
+	elif _seen_open:
+		_seen_open = false
+		Scoreboard.finish(rules.winner)
