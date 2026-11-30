@@ -11,6 +11,8 @@ const MAIN := preload("res://scenes/main.tscn")
 func _pair(id: String) -> Array:
 	var host: Node3D = own(Registry.build(id))
 	var client: Node3D = own(Registry.build(id))
+	Snapshot.stable_names(host)
+	Snapshot.stable_names(client)
 	Snapshot.make_mirror(client)
 	return [host, client]
 

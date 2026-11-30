@@ -107,6 +107,7 @@ func _new_level() -> void:
 		level.free()
 	level = Registry.build(chapter_id)
 	views[0].add_child(level)
+	Snapshot.stable_names(level)
 	level_serial += 1
 	if net.mode == "client":
 		Snapshot.make_mirror(level)

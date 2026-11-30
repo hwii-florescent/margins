@@ -28,6 +28,14 @@ static func sync_nodes(level: Node) -> Array:
 	return nodes
 
 
+## Both sides call this after building: a player's tool node gets a fixed name, because an unnamed
+## node's auto name ("@Node@35") differs between builds and its children couldn't be matched.
+static func stable_names(level: Node) -> void:
+	for p in level.players.values():
+		if p.tool != null and String(p.tool.name).begins_with("@"):
+			p.tool.name = "Tool"
+
+
 ## Turns a freshly built level into a client mirror: nothing simulates, moving bodies take their
 ## transform directly (sync_to_physics only moves them through a running physics step), and purely
 ## visual nodes (particles, cue markers) keep animating.
