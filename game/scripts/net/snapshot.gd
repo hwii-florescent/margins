@@ -8,6 +8,8 @@ const DrawingState = preload("res://scripts/core/drawing_state.gd")
 
 ## Per-player action suffixes sent over the wire. Missing actions (not registered yet) are skipped.
 const INPUT_ACTIONS := ["left", "right", "forward", "back", "jump", "tool", "dash", "grab", "ping"]
+## Player properties the client owns and sends with its input (its orbit camera), when they exist.
+const CAMERA_PROPERTIES := ["camera_yaw", "camera_pitch"]
 
 
 ## Every node the mirror carries, by its path relative to the level (stable, since builders are
@@ -16,8 +18,9 @@ const INPUT_ACTIONS := ["left", "right", "forward", "back", "jump", "tool", "das
 ## cache the list per level if big chapters get slow, spawn by message if runtime nodes need syncing.
 static func sync_nodes(level: Node) -> Array:
 	var nodes: Array = []
+	var players: Array = level.players.values()
 	for node in level.find_children("*", "", true, false):
-		if node.is_in_group("net_sync"):
+		if node.is_in_group("net_sync") and not players.has(node):  # players have their own entry
 			nodes.append(node)
 	for node in level.drawings + level.flowers:
 		if not nodes.has(node):
@@ -51,6 +54,7 @@ static func encode(level: Node) -> Dictionary:
 			"floor": p.is_on_floor(),
 			"on": String(level.get_path_to(ridden)) if ridden != null and level.is_ancestor_of(ridden) else "",
 			"hud": "" if p.tool == null else p.tool.hud_text(),
+			"net": p.net_get() if p.has_method("net_get") else null,
 		}
 	var gs: Node = level.game_state
 	var nodes := {}
@@ -88,9 +92,12 @@ static func apply(level: Node, snap: Dictionary) -> int:
 				visual.rotation.y = d["yaw"]
 			if d.get("facing") is Vector3:
 				p.facing = d["facing"]
-			var downed: bool = d.get("downed", false) == true
-			if downed != p.downed:
-				p.knock_down() if downed else p.revive()
+			if p.has_method("net_set") and d.get("net") is Dictionary:
+				p.net_set(d["net"])  # downed, revive, animation flags...: the player decides
+			else:
+				var downed: bool = d.get("downed", false) == true
+				if downed != p.downed:
+					p.knock_down() if downed else p.revive()
 			p.set_meta("net_on_floor", d.get("floor", false) == true)
 			p.set_meta("net_hud", str(d.get("hud", "")))
 			var on := str(d.get("on", ""))
@@ -160,6 +167,24 @@ static func pack_input(prefixes: Array) -> Dictionary:
 		if s > 0.0:
 			d[a] = snappedf(s, 0.01)
 	return d
+
+
+## Adds the client player's own camera angles to its input packet (orbit cameras).
+static func pack_camera(player: Node, input: Dictionary) -> Dictionary:
+	for property in CAMERA_PROPERTIES:
+		if property in player:
+			input[property] = snappedf(float(player.get(property)), 0.0001)
+	return input
+
+
+## Host side: points the remote player's camera (and so their movement) where the client looks.
+static func apply_camera(player: Node, d) -> void:
+	if not d is Dictionary:
+		return
+	for property in CAMERA_PROPERTIES:
+		var v = d.get(property)
+		if property in player and (v is float or v is int) and is_finite(float(v)):
+			player.set(property, wrapf(float(v), -TAU, TAU) if property == "camera_yaw" else clampf(float(v), -PI / 2.0, PI / 2.0))
 
 
 ## Replays packed input as `player_id`'s actions. Input comes from the network: unknown or

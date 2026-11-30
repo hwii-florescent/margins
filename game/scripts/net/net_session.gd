@@ -55,12 +55,11 @@ func close() -> void:
 	var peer := multiplayer.multiplayer_peer
 	var peers := multiplayer.get_peers()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-	if peer is ENetMultiplayerPeer:
+	if peer is ENetMultiplayerPeer and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		# Send a graceful disconnect now, so the other side hears it at once, not after ENet's timeout.
 		for id in peers:
 			peer.disconnect_peer(id)
-		if peer.host != null:
-			peer.host.flush()
+		peer.host.flush()
 		peer.close()
 
 

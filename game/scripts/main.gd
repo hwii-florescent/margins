@@ -399,7 +399,12 @@ func _on_snapshot(snap: Dictionary) -> void:
 		return
 	if int(main_state.get("serial", -1)) != level_serial:
 		return  # for a level we haven't built yet (or an old one)
+	# Ollie's camera is ours: keep it if the host's copy comes back in the player's net state.
+	var ollie: Node = level.players["p2"]
+	var camera := Snapshot.pack_camera(ollie, {})
 	last_missing = Snapshot.apply(level, level_state)
+	for property in camera:
+		ollie.set(property, camera[property])
 	applied_serial = level_serial
 	var menu_before := [select_index, joined.duplicate()]
 	select_index = clampi(int(main_state.get("select", 0)), 0, Registry.ENTRIES.size() - 1)
@@ -431,10 +436,11 @@ func _physics_process(_delta: float) -> void:
 				while _input_queue.size() > 8:
 					_remote_input = _input_queue.pop_front()
 				Snapshot.apply_input("p2", _remote_input)  # overrides any local device on p2
+				Snapshot.apply_camera(level.players["p2"], _remote_input)
 			if net.has_partner():
 				net.send_snapshot(_snapshot())
 		"client":
-			var input := Snapshot.pack_input(["p1", "p2"]) if state == "playing" else {}
+			var input := Snapshot.pack_camera(level.players["p2"], Snapshot.pack_input(["p1", "p2"])) if state == "playing" else {}
 			if input != _sent_input:
 				net.send_input(input)
 				_sent_input = input

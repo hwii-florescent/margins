@@ -184,3 +184,29 @@ func test_host_waits_for_a_partner_and_can_cancel() -> void:
 	await _key(KEY_ESCAPE)
 	assert_eq(main.state, "title")
 	assert_false(main.net.is_online(), "cancel closes the port")
+
+
+class FakePlayer extends Node:
+	var camera_yaw := 0.0
+	var camera_pitch := 0.0
+
+
+func test_camera_angles_travel_with_the_input() -> void:
+	var client_side := FakePlayer.new()
+	client_side.camera_yaw = 1.25
+	client_side.camera_pitch = -0.4
+	var packed := Snapshot.pack_camera(client_side, {"forward": 1.0})
+	assert_near(packed["camera_yaw"], 1.25, 0.001)
+	assert_eq(packed["forward"], 1.0, "actions stay in the packet")
+	var host_side := FakePlayer.new()
+	Snapshot.apply_camera(host_side, packed)
+	assert_near(host_side.camera_yaw, 1.25, 0.001, "Ollie on the host looks where the client looks")
+	assert_near(host_side.camera_pitch, -0.4, 0.001)
+	Snapshot.apply_camera(host_side, {"camera_yaw": NAN, "camera_pitch": 99})
+	assert_near(host_side.camera_yaw, 1.25, 0.001, "non-finite angles are ignored")
+	assert_near(host_side.camera_pitch, PI / 2.0, 0.001, "pitch is clamped")
+	var plain := Node.new()
+	assert_eq(Snapshot.pack_camera(plain, {}), {}, "no camera properties: nothing added")
+	Snapshot.apply_camera(plain, packed)  # and nothing breaks
+	for n in [client_side, host_side, plain]:
+		n.free()
