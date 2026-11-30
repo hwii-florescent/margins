@@ -51,7 +51,7 @@ var revive_progress := 0.0  ## Seconds of partner revive so far (while downed).
 var dash_cooldown := 0.0  ## Seconds until the next dash.
 var ping_marker: Node3D
 var _dash_left := 0.0
-var _air_dash_used := false
+var _dash_spent := false  ## One dash per stretch off the ground: a ground dash that carries off an edge counts.
 var _coyote := 0.0
 var _held := {}  ## action -> was down last frame (edge detection)
 var _revive_frame := -10
@@ -177,10 +177,10 @@ func _physics_process(delta: float) -> void:
 
 	dash_cooldown = maxf(dash_cooldown - delta, 0.0)
 	var can_dash := dash_cooldown == 0.0 and carrying == null and holding_heavy == null and not climbing
-	if _edge("dash") and can_dash and (is_on_floor() or not _air_dash_used):
+	if _edge("dash") and can_dash and not _dash_spent:
 		_dash_left = DASH_TIME
 		dash_cooldown = DASH_COOLDOWN
-		_air_dash_used = not is_on_floor()
+		_dash_spent = true
 
 	if _dash_left > 0.0:
 		_dash_left -= delta
@@ -199,7 +199,8 @@ func _physics_process(delta: float) -> void:
 	climbing = ladder != null and input.y < -0.5 and not grab_held() and ladder.is_held_for(self)
 	if is_on_floor():
 		_coyote = COYOTE_TIME
-		_air_dash_used = false
+		if _dash_left <= 0.0:
+			_dash_spent = false  # refilled only by landing after the dash ends
 	else:
 		_coyote = maxf(_coyote - delta, 0.0)
 		if _dash_left <= 0.0:

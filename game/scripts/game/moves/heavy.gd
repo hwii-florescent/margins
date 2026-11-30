@@ -8,7 +8,10 @@ const GRAVITY := 20.0
 const SAME_WAY := 0.7    ## min dot between the two players' move directions
 
 var size := Vector3(2.4, 0.8, 1.0)
+const KILL_HEIGHT := -12.0  ## pushed off the world: back to where it started, so a room is never left unwinnable
+
 var _holds := {}  ## player_id -> [physics frame, wish]
+var _home := Vector3.ZERO
 
 
 ## Position is the center of the bottom face.
@@ -43,6 +46,10 @@ func _init(size_ := Vector3(2.4, 0.8, 1.0), look := "ch2.Kraft") -> void:
 	add_child(label)
 
 
+func _ready() -> void:
+	_home = global_position
+
+
 ## Horizontal distance from `point` to this object's footprint.
 func reach(point: Vector3) -> float:
 	var local := point - global_position
@@ -75,3 +82,6 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move.z
 	velocity.y -= GRAVITY * delta
 	move_and_slide()
+	if global_position.y < KILL_HEIGHT:
+		velocity = Vector3.ZERO
+		global_position = _home

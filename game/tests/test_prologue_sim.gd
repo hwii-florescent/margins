@@ -203,3 +203,22 @@ func test_alone_the_dark_path_cant_be_crossed() -> void:
 	assert_true(stones.all(func(s): return not s.solid))
 	assert_false(_prop(sim, "Bridge").solid)
 	assert_false(level.game_state.completed)
+
+
+func test_a_trunk_pushed_off_the_floor_comes_back() -> void:
+	var sim := Sim.new(self)
+	await _start(sim)
+	var trunk: Node3D = _prop(sim, "Trunk")
+	var home := trunk.global_position
+	sim.player("p1").teleport(Vector3(home.x - 1.6, 0.1, home.z + 0.5))
+	sim.player("p2").teleport(Vector3(home.x - 1.6, 0.1, home.z - 0.5))
+	await sim.step(20)
+	_hold(BOTH, "grab", true)
+	_hold(BOTH, "right", true)
+	var fell := func(): return trunk.global_position.y < -2.0
+	var pushed_off: bool = await sim.wait_until(fell, 600)
+	_hold(BOTH, "grab", false)
+	_hold(BOTH, "right", false)
+	assert_true(pushed_off, "both players pushed the trunk off the side")
+	var back := func(): return trunk.global_position.distance_to(home) < 0.3
+	assert_true(await sim.wait_until(back, 300), "the trunk is back where it started")

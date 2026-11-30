@@ -348,3 +348,100 @@ func best_solo_jump(id: String, far_edge: float) -> bool:
 	Input.action_release(id + "_jump")
 	await step(2)
 	return crossed
+
+
+## One player's strongest tries at crossing a gap alone, running toward -z from `start`: run, coyote jump and
+## glide, then a ground dash at several offsets before `near_edge` with each jump timing, then an air dash if one
+## is allowed. True when any try ends standing at z <= far_edge. A try that drops below both floors stops early.
+func solo_can_cross(id: String, start: Vector3, near_edge: float, far_edge: float, floor_y := 0.0) -> bool:
+	for dash_at in [null, 0.5, 0.3, 0.1]:
+		for jump_delay in [-1, 5, 6]:
+			if dash_at == null and jump_delay != 6:
+				continue
+			if await _solo_try(id, start, near_edge, far_edge, floor_y, dash_at, jump_delay):
+				return true
+	return false
+
+
+func _solo_try(id: String, start: Vector3, near_edge: float, far_edge: float, floor_y: float, dash_at, jump_delay: int) -> bool:
+	var p: CharacterBody3D = player(id)
+	p.teleport(start)
+	await step(30)
+	var ground_dashed := false
+	var left := -1
+	var jumped := false
+	var dash_down := false
+	var crossed := false
+	Input.action_press(id + "_forward")
+	for i in 500:
+		var z := p.global_position.z
+		if dash_down:
+			Input.action_release(id + "_dash")
+			dash_down = false
+		elif dash_at != null and not ground_dashed and p.is_on_floor() and z <= near_edge + dash_at:
+			Input.action_press(id + "_dash")
+			dash_down = true
+			ground_dashed = true
+		elif jumped and not p.is_dashing():
+			Input.action_press(id + "_dash")  # air dash, if the rules still allow one
+			dash_down = true
+		if left < 0 and not p.is_on_floor() and z < near_edge + 0.5:
+			left = i
+		if left >= 0 and not jumped and ((jump_delay < 0 and ground_dashed and not p.is_dashing()) or (jump_delay >= 0 and i - left >= jump_delay)):
+			Input.action_press(id + "_jump")  # held: glide
+			jumped = true
+		if left >= 0 and i - left > 3 and p.is_on_floor():
+			crossed = z <= far_edge
+			break
+		if p.global_position.y < minf(start.y, floor_y) - 3.0:
+			break
+		await step(1)
+	for a in ["_forward", "_jump", "_dash"]:
+		Input.action_release(id + a)
+	await step(2)
+	return crossed
+
+
+## One player's tries at getting past a wall alone by jumping around its open end at x = edge_x (sign picks the
+## side): run toward -z from `start`, jump at near_z + an offset while steering out past the edge, go past
+## far_z, steer back in. True when any try ends standing past the wall at about the start height.
+func solo_can_go_around(id: String, start: Vector3, near_z: float, far_z: float, edge_x: float) -> bool:
+	var out := id + ("_right" if edge_x > 0.0 else "_left")
+	var back := id + ("_left" if edge_x > 0.0 else "_right")
+	for jump_off in [0.6, 1.0, 1.4, 1.8]:
+		for glide in [false, true]:
+			var p: CharacterBody3D = player(id)
+			p.teleport(start)
+			await step(30)
+			var phase := 0
+			Input.action_press(id + "_forward")
+			for i in 300:
+				var z := p.global_position.z
+				var past_edge := absf(p.global_position.x) >= absf(edge_x) + 0.45
+				if phase == 0 and z <= near_z + jump_off:
+					Input.action_press(id + "_jump")
+					Input.action_press(out)
+					phase = 1
+				elif phase == 1 and past_edge:
+					Input.action_release(out)
+					phase = 2
+				elif phase == 2 and z <= far_z - 0.4:
+					Input.action_press(back)
+					if not glide:
+						Input.action_release(id + "_jump")
+					phase = 3
+				elif phase == 3 and absf(p.global_position.x) <= absf(edge_x) - 0.1:
+					Input.action_release(back)
+					Input.action_release(id + "_jump")
+					phase = 4
+				elif phase == 4 and z <= far_z - 2.0 and p.is_on_floor():
+					break
+				if p.global_position.y < start.y - 3.0:
+					break
+				await step(1)
+			for a in ["_forward", "_jump", "_left", "_right"]:
+				Input.action_release(id + a)
+			await step(5)
+			if p.is_on_floor() and p.global_position.z <= far_z - 1.0 and p.global_position.y >= start.y - 0.5:
+				return true
+	return false
