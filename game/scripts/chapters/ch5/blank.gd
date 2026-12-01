@@ -22,6 +22,7 @@ var _ink_at_start := 0
 
 func _ready() -> void:
 	add_to_group("net_sync")
+	add_to_group("room_restart")
 	# The cameras always look along −Z from behind the players, so the wall is see-through (a white
 	# haze once it's between a camera and its player) and the page behind it turns blank.
 	var wall := MeshInstance3D.new()
@@ -72,6 +73,18 @@ func start() -> void:
 
 
 func reset() -> void:
+	_reset_room()
+	for player in level.players.values():
+		level.game_state.respawn(player)
+
+
+## Restart from checkpoint (main) during the chase: the room goes back too; main moves the players.
+func restart_room() -> void:
+	if running:
+		_reset_room()
+
+
+func _reset_room() -> void:
 	running = false
 	front_z = start_z
 	_place()
@@ -80,8 +93,6 @@ func reset() -> void:
 	var ink_tool: Node = swap.ink_holder() if swap != null else null
 	if ink_tool != null:
 		ink_tool.ink = _ink_at_start
-	for player in level.players.values():
-		level.game_state.respawn(player)
 
 
 func _place() -> void:

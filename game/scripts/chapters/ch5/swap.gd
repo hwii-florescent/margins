@@ -5,6 +5,8 @@ extends Node3D
 
 const Looks = preload("res://scripts/render/looks.gd")
 
+signal activated  ## the trade happened
+
 var level: Node3D
 var pad := AABB()       ## both players' feet inside it trigger the trade
 var wall: StaticBody3D  ## blocks the way on until they trade
@@ -30,6 +32,7 @@ func swap() -> void:
 	if swapped:
 		return
 	swapped = true
+	activated.emit()
 	var wren: Node = level.players["p1"]
 	var ollie: Node = level.players["p2"]
 	var wren_tool: Node = wren.tool

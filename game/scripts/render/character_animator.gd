@@ -30,6 +30,7 @@ var _clock := 0.0
 var _time := 0.0
 var _phase := 0.0
 var _land_left := 0.0
+var _view_faded := false
 
 
 func _ready() -> void:
@@ -107,18 +108,53 @@ func _update_state(delta: float, f: Dictionary) -> void:
 func _set_faded(on: bool) -> void:
 	if on == is_faded():
 		return
-	for m in _meshes:
-		if m.get_parent() == _streaks:
-			continue
-		if not m.has_meta("solid"):
-			var solid: Material = m.material_override
-			var ghost: StandardMaterial3D = solid.duplicate()
-			ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			ghost.albedo_color.a = 0.4
-			ghost.next_pass = null
-			m.set_meta("solid", solid)
-			m.set_meta("ghost", ghost)
-		m.material_override = m.get_meta("ghost") if on else m.get_meta("solid")
+	for m in _body_meshes():
+		m.material_override = _ghost_material(m) if on else m.get_meta("solid")
+
+
+## The figure's parts (not the dash streaks).
+func _body_meshes() -> Array[GeometryInstance3D]:
+	return _meshes.filter(func(m): return m.get_parent() != _streaks)
+
+
+## This part's see-through copy of its own material (made once; the shared toon material stays as it is).
+func _ghost_material(m: GeometryInstance3D) -> Material:
+	if not m.has_meta("solid"):
+		var solid: Material = m.material_override
+		var ghost: StandardMaterial3D = solid.duplicate()
+		ghost.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		ghost.albedo_color.a = 0.4
+		ghost.next_pass = null
+		m.set_meta("solid", solid)
+		m.set_meta("ghost", ghost)
+	return m.get_meta("ghost")
+
+
+## Camera fade: a wall pushed this player's own camera close, so the figure turns see-through on that
+## camera's view only. Both views share one world (and materials), so it works by render layers: the
+## solid parts move to `others_layer` (seen only by the other camera) and a ghost copy of each part, on
+## `own_layer` (seen only by this player's camera), takes their place. The other screen is unchanged.
+func set_view_fade(on: bool, own_layer: int, others_layer: int) -> void:
+	if on == _view_faded:
+		return
+	_view_faded = on
+	for m in _body_meshes():
+		var ghost: MeshInstance3D = m.get_node_or_null("ViewGhost")
+		if ghost == null:
+			ghost = MeshInstance3D.new()
+			ghost.name = "ViewGhost"
+			ghost.mesh = m.mesh
+			ghost.material_override = _ghost_material(m)
+			ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # the solid parts still cast it
+			ghost.layers = own_layer
+			m.set_meta("view_layers", m.layers)
+			m.add_child(ghost)
+		ghost.visible = on
+		m.layers = others_layer if on else m.get_meta("view_layers")
+
+
+func is_view_faded() -> bool:
+	return _view_faded
 
 
 func is_faded() -> bool:

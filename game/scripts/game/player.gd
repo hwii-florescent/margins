@@ -8,6 +8,10 @@ extends CharacterBody3D
 
 signal tool_used(target)
 signal downed_changed(is_downed: bool)
+signal jumped
+signal dashed
+signal landed  ## touched the floor after LAND_AIR_TIME or more in the air
+signal pinged
 
 const RUN_SPEED := 5.5
 const ACCELERATION := 40.0
@@ -27,6 +31,7 @@ const CARRY_HEIGHT := 1.9      ## carried object's center above the feet
 const THROW_VELOCITY := Vector3(0, 4.0, 0)
 const THROW_FORWARD := 6.0
 const CLIMB_SPEED := 3.0
+const LAND_AIR_TIME := 0.25   ## shorter drops (small step-downs) make no landing sound
 const REVIVE_RANGE := 1.5
 const REVIVE_TIME := 2.0
 const PING_RANGE := 14.0
@@ -53,6 +58,7 @@ var ping_marker: Node3D
 var _dash_left := 0.0
 var _dash_spent := false  ## One dash per stretch off the ground: a ground dash that carries off an edge counts.
 var _coyote := 0.0
+var _air_time := 0.0
 var _held := {}  ## action -> was down last frame (edge detection)
 var _revive_frame := -10
 var _visual: Node3D
@@ -181,6 +187,7 @@ func _physics_process(delta: float) -> void:
 		_dash_left = DASH_TIME
 		dash_cooldown = DASH_COOLDOWN
 		_dash_spent = true
+		dashed.emit()
 
 	if _dash_left > 0.0:
 		_dash_left -= delta
@@ -212,8 +219,15 @@ func _physics_process(delta: float) -> void:
 	if jump_pressed and _coyote > 0.0:
 		velocity.y = JUMP_VELOCITY
 		_coyote = 0.0
+		jumped.emit()
 
 	move_and_slide()
+	if is_on_floor():
+		if _air_time >= LAND_AIR_TIME:
+			landed.emit()
+		_air_time = 0.0
+	else:
+		_air_time += delta
 	_update_standing_on()
 
 	if _edge("tool") and tool != null:
@@ -321,6 +335,7 @@ func add_revive(delta: float) -> void:
 ## Marks the aimed point: the tool's target, else what we look at (ahead and a little down).
 func ping() -> void:
 	ping_marker.show_at(_ping_point())
+	pinged.emit()
 
 
 func _ping_point() -> Vector3:

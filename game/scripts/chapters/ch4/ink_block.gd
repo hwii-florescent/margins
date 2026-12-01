@@ -6,6 +6,10 @@ extends Node3D
 const Looks = preload("res://scripts/render/looks.gd")
 const Cue = preload("res://scripts/chapters/ch4/cue.gd")
 
+signal activated  ## first clicked solid or see-through (once: toggling back and forth isn't a success)
+
+var _clicked := false
+
 var size := Vector3.ONE
 var solid := true
 var blocks_light := false
@@ -52,6 +56,9 @@ func set_solid(on: bool) -> void:
 		return
 	solid = on
 	_apply()
+	if not _clicked:
+		_clicked = true
+		activated.emit()
 
 
 func bounds() -> AABB:
