@@ -1,6 +1,8 @@
 extends Node
 ## Split-screen game shell. Two SubViewports share one World3D (Wren left, Ollie right).
-## Flow: title → select (chapter) → join → playing → complete (START: again · Esc / pad Back: chapters). Every state change prints `MARGINS_STATE <state>`
+## Flow: title → select (chapter) → join → playing ⇄ paused → complete (START: again · Esc / pad Back: chapters).
+## In play, START or Esc / pad Back pauses (the level stops); the pause menu resumes, restarts from the checkpoint
+## or quits to chapter select. Every state change prints `MARGINS_STATE <state>`
 ## (and `MARGINS_READY build=<id>` at start) for the browser smoke test.
 ## Online (LAN, scripts/net): the title also offers Host / Join. The host plays Wren and simulates;
 ## the client plays Ollie, sends its input every tick and mirrors the host's snapshots and state.
@@ -32,6 +34,10 @@ var log_lines: Array[String] = []
 
 const TITLE_OPTIONS := ["Play on this couch", "Host a LAN game", "Join a LAN game"]
 var title_index := 0
+const PAUSE_OPTIONS := ["Resume", "Restart from checkpoint", "Quit to chapter select"]
+const PAUSE_PICKS := ["resume", "restart", "quit"]  ## the _pause_command each option runs
+const REMOTE_PAUSE := ["pause", "resume", "up", "down", "restart"]  ## what the host accepts from its client
+var pause_index := 0
 var title_message := ""     ## e.g. why an online game ended; shown on the title
 var join_address := "127.0.0.1"
 var net: Node               ## NetSession
@@ -58,6 +64,7 @@ func _ready() -> void:
 	net.input_received.connect(func(input): _input_queue.append(input))
 	net.join_requested.connect(_on_remote_join)
 	net.event_received.connect(_on_net_event)
+	net.pause_requested.connect(func(cmd): if cmd in REMOTE_PAUSE: _pause_command(cmd))
 	hud = Hud.new()
 	add_child(hud)
 	InputSetup.pads_changed.connect(_refresh)
@@ -133,10 +140,13 @@ func _set_state(new_state: String) -> void:
 		_remote_input = {}
 		Snapshot.apply_input("p2", {})
 	state = new_state
+	if state == "paused":
+		FollowCamera.capture_mouse(false)  # so the next Esc resumes instead of only freeing the mouse
 	# Online, each machine's look controls turn only its own player's camera; the other one's angles
 	# come over the network (the client's Ollie angles in its input, the host's Wren in snapshots).
+	# Paused, no camera turns.
 	for id in PLAYERS:
-		cameras[id].controls = "none" if _is_remote(id) else ("all" if net.mode == "client" else "own")
+		cameras[id].controls = "none" if _is_remote(id) or state == "paused" else ("all" if net.mode == "client" else "own")
 	_log("MARGINS_STATE " + state)
 	_refresh()
 
@@ -196,6 +206,15 @@ func _refresh() -> void:
 				hud.show_panel("")
 			else:
 				hud.show_panel("Controller disconnected\n%s: press A to rejoin" % NAMES[waiting[0]])
+		"paused":
+			var lines := ["Paused"]
+			for i in PAUSE_OPTIONS.size():
+				var option: String = PAUSE_OPTIONS[i]
+				if PAUSE_PICKS[i] == "quit" and net.mode == "client":
+					option = "Leave the online game"
+				lines.append(("> %s <" if i == pause_index else "%s") % option)
+			lines.append("\nUp / Down to choose  ·  A (or Enter) to pick\nSTART or %s: resume" % BACK)
+			hud.show_panel("\n".join(lines))
 		"complete":
 			var gs: Node = level.game_state
 			var result: String = level.result_text
@@ -235,6 +254,8 @@ static func _is_back(event: InputEvent) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if state in ["playing", "paused"] and _pause_input(event):
+		return
 	if net.mode == "client":
 		_client_input(event)
 		return
@@ -288,6 +309,61 @@ func _unhandled_input(event: InputEvent) -> void:
 		"complete":
 			_new_level()
 			_set_state("playing")
+
+
+## In play, START (any pad, or Enter) or Esc / pad Back pauses. Paused, a pad's START or Esc / pad Back
+## resumes and A or Enter picks the highlighted option (Up / Down move it, see _process).
+## Returns true when the press was the pause menu's.
+func _pause_input(event: InputEvent) -> bool:
+	if state == "playing":
+		if event.is_action_pressed("start") or _is_back(event):
+			_pause_command("pause")
+			return true
+		return false
+	if _is_back(event) or (event is InputEventJoypadButton and event.is_action_pressed("start")):
+		_pause_command("resume")
+		return true
+	var enter: bool = event is InputEventKey and event.pressed and not event.echo \
+		and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]
+	var pad_a: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A
+	if enter or pad_a:
+		_pause_command(PAUSE_PICKS[pause_index])
+		return true
+	return false
+
+
+## One pause-menu command: pause, resume, up, down, restart or quit. The simulation is the host's, so the
+## client sends its commands there, except quit, which on the client leaves the online game.
+func _pause_command(cmd: String) -> void:
+	if net.mode == "client":
+		if cmd == "quit":
+			_leave_online("")
+		else:
+			net.send_pause(cmd)
+		return
+	match cmd:
+		"pause" when state == "playing":
+			pause_index = 0
+			_set_state("paused")
+		"up", "down" when state == "paused":
+			pause_index = posmod(pause_index + (1 if cmd == "down" else -1), PAUSE_OPTIONS.size())
+			_refresh()
+		"resume" when state == "paused":
+			_set_state("playing")
+		"restart" when state == "paused":
+			_restart_from_checkpoint()
+			_set_state("playing")
+		"quit" when state == "paused":
+			_set_state("select")
+
+
+## Both players start again at the current checkpoint, as when both are downed.
+func _restart_from_checkpoint() -> void:
+	for id in PLAYERS:
+		var player: Node = level.players[id]
+		player.throw(0.0)
+		level.game_state.respawn(player)
+		player.revive()
 
 
 func _try_join(event: InputEvent) -> void:
@@ -429,15 +505,16 @@ func _on_snapshot(snap: Dictionary) -> void:
 	last_missing = Snapshot.apply(level, level_state)
 	applied_serial = level_serial
 	Snapshot.apply_camera(cameras["p1"], main_state.get("cam"))  # the left view looks where the host's Wren looks
-	var menu_before := [select_index, joined.duplicate()]
+	var menu_before := [select_index, joined.duplicate(), pause_index]
 	select_index = clampi(int(main_state.get("select", 0)), 0, Registry.ENTRIES.size() - 1)
+	pause_index = clampi(int(main_state.get("pause", 0)), 0, PAUSE_OPTIONS.size() - 1)
 	var j = main_state.get("joined")
 	if j is Array and j.size() == 2:
 		joined = {"p1": j[0] == true, "p2": j[1] == true}
 	var host_state := str(main_state.get("state", ""))
-	if host_state in ["select", "join", "playing", "complete"] and host_state != state:
+	if host_state in ["select", "join", "playing", "paused", "complete"] and host_state != state:
 		_set_state(host_state)
-	elif menu_before != [select_index, joined]:
+	elif menu_before != [select_index, joined, pause_index]:
 		_refresh()
 
 
@@ -449,7 +526,7 @@ func _camera_holder() -> Node:
 
 func _snapshot() -> Dictionary:
 	return {
-		"main": {"serial": level_serial, "state": state, "select": select_index, "joined": [joined["p1"], joined["p2"]],
+		"main": {"serial": level_serial, "state": state, "select": select_index, "pause": pause_index, "joined": [joined["p1"], joined["p2"]],
 			"cam": Snapshot.pack_camera(cameras["p1"], {})},
 		"level": Snapshot.encode(level),
 	}
@@ -481,6 +558,11 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if state == "paused":
+		# Polled, not read from events, so a held stick moves the highlight once per push.
+		var step := int(Input.is_action_just_pressed("ui_down")) - int(Input.is_action_just_pressed("ui_up"))
+		if step != 0:
+			_pause_command("down" if step > 0 else "up")
 	if state != "playing" or level == null:
 		return
 	for drawing in level.drawings:
