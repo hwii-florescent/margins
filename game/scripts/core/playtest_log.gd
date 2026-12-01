@@ -139,7 +139,17 @@ func to_dict() -> Dictionary:
 			for stat in PLAYER_STATS:
 				totals[id][stat] += room[id][stat]
 	return {"chapter": level.id, "title": level.title, "started": started, "ended": ended if ended != "" else "playing",
-		"completed": level.game_state.completed, "time": time, "rooms": rooms, "totals": totals}
+		"completed": level.game_state.completed, "time": snappedf(time, 0.01),
+		"rooms": rooms.map(_rounded), "totals": _rounded(totals)}
+
+
+## A copy of a room with its times rounded to hundredths of a second.
+func _rounded(room: Dictionary) -> Dictionary:
+	var copy := room.duplicate(true)
+	copy.time = snappedf(copy.time, 0.01)
+	for id in level.players:
+		copy[id].idle = snappedf(copy[id].idle, 0.01)
+	return copy
 
 
 ## Writes the file now (an interim save while playing, or the final one).
@@ -151,4 +161,4 @@ func save() -> void:
 	if file == null:
 		push_warning("playtest log: can't write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
 		return
-	file.store_string(JSON.stringify(to_dict(), "\t"))
+	file.store_string(JSON.stringify(to_dict(), "\t", false))
