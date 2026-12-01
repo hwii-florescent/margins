@@ -104,8 +104,10 @@ func test_prologue_and_chapter_four_and_five_gadgets_cue_the_success_sound() -> 
 	var ch4: Node = own(Registry.build("ch4"))
 	sfx.bind(ch4)
 	sfx.played.clear()
-	ch4.find_children("*", "", true, false).filter(func(n): return n.has_method("toggle") and "solid" in n)[0].toggle()
-	assert_eq(sfx.played, ["sfx success"] as Array[String], "an ink gate clicked")
+	var block: Node = ch4.find_children("*", "", true, false).filter(func(n): return n.has_method("toggle") and "solid" in n)[0]
+	for i in 4:
+		block.toggle()
+	assert_eq(sfx.played, ["sfx success"] as Array[String], "an ink block clicked: once, not per toggle")
 	var ch5: Node = own(Registry.build("ch5"))
 	sfx.bind(ch5)
 	sfx.played.clear()

@@ -5,18 +5,20 @@ extends Node
 ## only (an online client's mirror never simulates).
 ##
 ## Per room (checkpoint to checkpoint): time and restarts (both players sent back together), and per
-## player respawns, falls (a respawn that isn't a both-downed one or a restart), downs, revives (times
+## player respawns, falls (a respawn that isn't a both-downed one or a restart; a Blank catch or a
+## rocket miss counts as a fall for both), downs, revives (times
 ## the partner stood them back up), pings and idle time (no movement input).
 ## File: `dir`/<timestamp>-<id>.json, saved at each checkpoint and restart, then once more when the
 ## play ends: completion, or the level going away (play again, quit, disconnect, closing the game).
-## "ended" says which: "complete", "quit" (window closed) or "left"; "playing" for an interim save.
+## "ended" says which: "complete", "quit" (Quit in the pause menu), "closed" (window closed) or "left";
+## "playing" for an interim save. Not pruned: each file is a few KB.
 
 const MOVES := ["left", "right", "forward", "back"]
 const PLAYER_STATS := ["respawns", "falls", "downs", "revives", "pings", "idle"]
 const DEFAULT_DIR := "user://playtest"
 
-## Test runs (tools/run-godot-tests.sh) write elsewhere, so they never mix with real playtests.
-static var dir := "user://test_playtest" if OS.get_cmdline_args().has("res://tests/run_test_file.gd") else DEFAULT_DIR
+## Test runs, the online check and the screenshot tour write elsewhere, so they never mix with real playtests.
+static var dir := "user://test_playtest" if _automated() else DEFAULT_DIR
 
 var level: Node
 var path := ""  ## set on the first played tick; nothing is written for a level never played
@@ -27,6 +29,12 @@ var time := 0.0
 var _respawned: Array = []  ## this frame's respawns, [player_id, was_downed]; sorted at frame end
 var _wiped := {}  ## player_id -> true: stood up by a both-downed respawn (not a revive)
 var _ping_left := {}
+var _restarted := false  ## this frame's respawns came from note_restart's restart
+
+
+static func _automated() -> bool:
+	var user := OS.get_cmdline_user_args()
+	return OS.get_cmdline_args().has("res://tests/run_test_file.gd") or user.has("--net-check") or user.has("--screenshot-tour")
 
 
 static func attach(level_: Node) -> Node:
@@ -89,20 +97,21 @@ func _on_respawned(player: Node) -> void:
 		_sort_respawns.call_deferred()
 
 
-## Both sent back in one frame and not downed is a restart (from the pause menu); a single respawn
-## of a player still standing is a fall (off the page, into lava).
-## ponytail: two players falling into lava in the very same frame read as a restart.
+## A respawn of a player still standing is a fall (off the page, into lava, caught by the Blank),
+## unless it came from a pause-menu restart.
 func _sort_respawns() -> void:
-	var restart := _respawned.size() > 1 and not _respawned.any(func(r): return r[1])
-	if restart:
-		rooms[-1].restarts += 1
-	else:
-		for r in _respawned:
-			if not r[1]:
-				rooms[-1][r[0]].falls += 1
+	for r in _respawned:
+		if not r[1] and not _restarted:
+			rooms[-1][r[0]].falls += 1
 	_respawned.clear()
-	if restart:
-		save()
+	_restarted = false
+
+
+## main calls this right after Restart from checkpoint sent both players back.
+func note_restart() -> void:
+	rooms[-1].restarts += 1
+	_restarted = true
+	save()
 
 
 func _on_downed(is_downed: bool, id: String) -> void:
@@ -126,7 +135,7 @@ func _exit_tree() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		finish("quit")
+		finish("closed")
 
 
 func to_dict() -> Dictionary:

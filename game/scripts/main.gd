@@ -362,6 +362,8 @@ func _pause_command(cmd: String) -> void:
 			_restart_from_checkpoint()
 			_set_state("playing")
 		"quit" when state == "paused":
+			if level.has_node("PlaytestLog"):
+				level.get_node("PlaytestLog").finish("quit")
 			_set_state("select")
 
 
@@ -372,6 +374,8 @@ func _restart_from_checkpoint() -> void:
 		player.throw(0.0)
 		level.game_state.respawn(player)
 		player.revive()
+	if level.has_node("PlaytestLog"):
+		level.get_node("PlaytestLog").note_restart()
 
 
 func _try_join(event: InputEvent) -> void:

@@ -171,6 +171,8 @@ func test_restart_from_checkpoint_respawns_both_and_revives() -> void:
 	assert_false(p2.downed, "and revived")
 	assert_eq(gs.respawns, respawns + 2, "counted like a both-downed respawn")
 	assert_eq(gs.checkpoint, 2, "the checkpoint is kept")
+	var r: Dictionary = main.level.get_node("PlaytestLog").rooms[-1]
+	assert_eq([r.restarts, r.p1.falls, r.p2.falls], [1, 0, 0], "logged as a restart, not falls")
 
 
 func test_quit_returns_to_chapter_select() -> void:
@@ -181,6 +183,9 @@ func test_quit_returns_to_chapter_select() -> void:
 	await _key(KEY_ENTER)
 	assert_eq(main.state, "select", "Quit goes to chapter select")
 	assert_eq(main.level.process_mode, Node.PROCESS_MODE_DISABLED)
+	var log: Node = main.level.get_node("PlaytestLog")
+	assert_eq(log.ended, "quit", "the playtest log is finished on Quit")
+	assert_true(FileAccess.file_exists(log.path), "and written")
 	await _key(KEY_ENTER)
 	assert_eq(main.state, "join", "and the menus work from there")
 

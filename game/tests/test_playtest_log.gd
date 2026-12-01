@@ -72,6 +72,7 @@ func test_counts_rooms_and_is_read_back_on_completion() -> void:
 	await sim.step(5)
 	for id in ["p1", "p2"]:
 		level.game_state.respawn(sim.player(id))
+	log.note_restart()  # as main's Restart from checkpoint does
 	await sim.step(5)
 	assert_eq(_read(SCRATCH.path_join(_files()[0])).rooms[1].restarts, 1.0, "saved at the restart")
 	# Paused: nothing counts.
@@ -113,6 +114,20 @@ func test_counts_rooms_and_is_read_back_on_completion() -> void:
 	var text := FileAccess.get_file_as_string(SCRATCH.path_join(files[0]))
 	level.free()
 	assert_eq(FileAccess.get_file_as_string(SCRATCH.path_join(files[0])), text, "flushed once")
+
+
+func test_both_sent_back_without_a_restart_are_falls() -> void:
+	_clean()
+	var sim := Sim.new(self)
+	var level := _arena()
+	var log: Node = PlaytestLog.attach(level)
+	sim.level = own(level)
+	await sim.step(5)
+	for id in ["p1", "p2"]:  # both sent back standing, as a Blank catch or a rocket miss does
+		level.game_state.respawn(sim.player(id))
+	await sim.step(2)
+	var r: Dictionary = log.rooms[0]
+	assert_eq([r.restarts, r.p1.falls, r.p2.falls], [0, 1, 1], "two falls, not a restart")
 
 
 func test_teardown_writes_and_an_unplayed_level_writes_nothing() -> void:
