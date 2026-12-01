@@ -6,6 +6,7 @@ extends Camera3D
 ## handled by main.gd so that press does nothing else). Online, `controls` hands every local look control
 ## to the one local player's camera and none to the remote player's. Every frame it writes `camera_yaw` to the player, so movement follows the view.
 ## Visual only, so it runs in _process. `camera_yaw` / `camera_pitch` are plain properties (online sync).
+## When a wall pulls the arm under FADE_ARM, its own character turns see-through on this view only.
 
 const PIVOT_HEIGHT := 1.2  ## orbit center above the feet
 const DISTANCE := 7.2
@@ -21,6 +22,9 @@ const ARM_MARGIN := 0.1
 const MIN_ARM := 0.6
 const FOLLOW_RATE := 8.0
 const EXTEND_RATE := 4.0  ## the arm shortens at once and grows back smoothly
+const FADE_ARM := 1.2  ## arm shorter than this: the character fades on this camera's view only
+## Render layer only that player's camera sees (its character's see-through copy while faded).
+const VIEW_LAYER := {"p1": 1 << 18, "p2": 1 << 19}
 
 var target: Node3D
 var camera_yaw := 0.0  ## radians; 0 = looking along −Z, positive turns left
@@ -134,3 +138,16 @@ func _place() -> void:
 	global_rotation = Vector3(-(camera_pitch - VIEW_TILT), camera_yaw, 0.0)
 	if "camera_yaw" in target:
 		target.camera_yaw = camera_yaw
+	_fade_target()
+
+
+## Sees everything but the other player's own-view layer, and fades the character when the arm is short.
+func _fade_target() -> void:
+	var id: String = target.get("player_id") if "player_id" in target else ""
+	if not VIEW_LAYER.has(id):
+		return
+	var other: String = "p2" if id == "p1" else "p1"
+	cull_mask = (1 << 20) - 1 & ~VIEW_LAYER[other]
+	var animator = target.get("animator")
+	if animator != null and animator.has_method("set_view_fade"):
+		animator.set_view_fade(arm_length < FADE_ARM, VIEW_LAYER[id], VIEW_LAYER[other])
