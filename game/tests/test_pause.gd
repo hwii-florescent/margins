@@ -27,9 +27,10 @@ func _pad(button: JoyButton, device := 0) -> void:
 		await wait_physics_frames(2)
 
 
-## Pushes the left stick down (or up) past the deadzone, holds it, and lets go.
+## Pushes the left stick down (or up) past the deadzone in several motion events, as a real stick
+## does, holds it, and lets go.
 func _stick(value: float, device := 0, hold := 10) -> void:
-	for v in [value, 0.0]:
+	for v in [value * 0.6, value * 0.8, value, 0.0]:
 		var e := InputEventJoypadMotion.new()
 		e.device = device
 		e.axis = JOY_AXIS_LEFT_Y
@@ -138,9 +139,11 @@ func test_arrows_dpad_and_stick_move_the_highlight() -> void:
 func test_resume_option_with_a_and_with_enter() -> void:
 	var main := await _playing()
 	await _key(KEY_ESCAPE)
+	assert_eq(main.state, "paused")
 	await _pad(JOY_BUTTON_A, 1)
 	assert_eq(main.state, "playing", "A picks Resume")
 	await _key(KEY_ESCAPE)
+	assert_eq(main.state, "paused")
 	await _key(KEY_ENTER)
 	assert_eq(main.state, "playing", "Enter picks Resume")
 	assert_eq(main.level.process_mode, Node.PROCESS_MODE_INHERIT)
@@ -265,15 +268,36 @@ func test_client_shows_the_hosts_pause_menu() -> void:
 	client.net.mode = ""
 
 
-func test_client_pause_keys_stay_on_the_client() -> void:
+class FakeNet extends "res://scripts/net/net_session.gd":
+	var sent: Array[String] = []
+
+	func send_pause(command: String) -> void:
+		sent.append(command)
+
+
+func test_client_sends_every_pause_command_to_the_host() -> void:
 	var client := await _client()
+	client.net.mode = ""
+	var fake := FakeNet.new()
+	fake.mode = "client"
+	client.add_child(fake)
+	client.net = fake
 	await _key(KEY_ESCAPE)
 	assert_eq(client.state, "playing", "the client only asks; the host's snapshot pauses it")
-	assert_eq(client.net.mode, "client", "Esc in play doesn't leave the online game")
+	assert_eq(fake.sent, ["pause"] as Array[String], "Esc asks the host to pause")
+	assert_true(fake.is_online(), "and doesn't leave the online game")
+	await _pad(JOY_BUTTON_START)
 	_host_snapshot(client, "paused")
+	await _key(KEY_DOWN)
+	await _pad(JOY_BUTTON_A)  # the host hasn't moved the highlight yet: Resume
+	_host_snapshot(client, "paused", 1)
+	await _key(KEY_ENTER)
 	await _pad(JOY_BUTTON_BACK)
-	assert_eq(client.net.mode, "client", "pad Back while paused asks to resume, it doesn't leave")
-	client.net.mode = ""
+	await _pad(JOY_BUTTON_START)
+	await _key(KEY_ESCAPE)
+	assert_eq(fake.sent, ["pause", "pause", "down", "resume", "restart", "resume", "resume", "resume"] as Array[String])
+	assert_true(fake.is_online(), "none of them leaves")
+	fake.mode = ""
 
 
 func test_client_quit_leaves_the_online_game() -> void:
