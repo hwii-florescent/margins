@@ -2,7 +2,8 @@
 # Online co-op check: two headless Godot processes on localhost (UDP port 24565). The host plays
 # Wren, the client plays Ollie, each driving its own player with simulated input
 # (game/scripts/net/online_check.gd). Passes (exit 0) only when every registry chapter mirrors on
-# the client, Chapter 1 completes on the host, the client sees "complete", and the host leaving
+# the client, the pause menu works from both machines (client pause, restart, resume; host quit
+# to chapter select), Chapter 1 completes on the host, the client sees "complete", and the host leaving
 # sends the client back to the title. Logs stay in a temp directory, printed at the end.
 #
 # Usage: tools/run-online-test.sh     (set GODOT to the Godot 4.7.2 binary if it isn't `godot`)

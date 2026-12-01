@@ -41,7 +41,8 @@ The whole game as a playable gray box, built in **Godot 4.7.2**: the Prologue, a
 1. **Title.** Press Start (or Enter). Outside the browser, the title offers three choices: *Play on this couch*, *Host a LAN game* and *Join a LAN game* (Up / Down to choose).
 2. **Chapter select.** Up / Down (arrow keys, D-pad or left stick) picks one of nine entries in this order: Prologue · The Attic, Chapter 1 · Crayon Country, Chapter 2 · The Cardboard Kingdom, Chapter 3 · The Panel Seas, Chapter 4 · Notebook Nights, Chapter 5 · The Unfinished, Chapter 6 · A New Page, Doodle Duel · Giant Tic-Tac-Toe, Doodle Duel · Hopscotch Race. Chapter 1 is selected first. Start plays it.
 3. **Join.** Each pad that presses A takes the next free player, so with two pads the first is Wren and the second is Ollie. On a keyboard, Wren joins with Space and Ollie with Right Shift, and a keyboard player keeps their slot. The screen shows each player's tool for that chapter. When both are ready, press Start.
-4. **Results.** Chapters show the time and the number of respawns. Duels show the winner and the saved score instead. Start plays the same entry again; **Esc or the pad's Back button** goes back to chapter select (pad B is only ever dash).
+4. **Pause.** During play, Start on any pad, Enter, or Esc / the pad's Back button pauses for both players. The menu offers *Resume*, *Restart from checkpoint* (both players respawn at the latest checkpoint) and *Quit to chapter select*. Up / Down (arrow keys, D-pad or left stick) move the highlight, and A or Enter picks. Start, Esc or pad Back resumes. While paused, nothing moves and the clock stops. Online, either player can pause and both machines show the menu; Quit on the joining machine leaves the online game, and on the host it takes both players to chapter select.
+5. **Results.** Chapters show the time and the number of respawns. Duels show the winner and the saved score instead. Start plays the same entry again; **Esc or the pad's Back button** goes back to chapter select (pad B is only ever dash).
 
 - **Rejoining:** if a pad disconnects, the game pauses. Reconnecting the same pad resumes play, or any pad can press A to take that player back. Other pads are ignored during play.
 - Jump can't skip the title or results screens; only Start does.
@@ -70,6 +71,7 @@ Gamepads are the primary input. The keyboard is a fallback for testing. Every ke
 | Turn camera | Right stick left / right | Mouse, or Z / C | [ / ] |
 | Tilt camera | Right stick up / down | Mouse, or T (up) / G (down) | P (up) / L (down) |
 | Start / confirm / play again | Start | Enter | Enter |
+| Pause (in play) / resume | Start or Back | Enter or Esc | Enter or Esc |
 | Back (results → chapter select; leave online) | Back (Select / View) | Esc | Esc |
 
 - **Camera:** each player's camera orbits their own character, a full 360° turn and a clamped tilt. Moving always follows your camera. The mouse only turns Wren's camera, and only while she plays on the keyboard: click the game to capture the mouse, and Esc releases it (that press does nothing else). On a joining machine online, every local look control, the mouse included, turns Ollie's camera. A pad's right stick turns only its own player's camera.
@@ -96,7 +98,9 @@ Gamepads are the primary input. The keyboard is a fallback for testing. Every ke
 | Yellow ring | The target your tool will hit if you press it now |
 | A ring of segments over a player lying flat | They're down: the partner holds grab next to them to revive |
 | "▲ hold ●" on a ladder | Nobody holds it; one player holds grab at the base or top while the other climbs |
-| Your corner of the HUD | Your name, then your tool, then its state (for example "Drawings 1 / 2", "Ink left 2", "Steering") |
+| Your corner of the HUD | Your name, then your tool, then its state (for example "Drawings 1 / 2", "Ink left 2", "Steering"), then yours: "DOWNED · revive 40%", "carrying" or "holding" |
+| Your character turns see-through | A wall pushed your camera very close (under about 1.2 m); only your own screen fades you |
+| Short blips | Placeholder sounds for jump, dash, landing, tool, ping, downed, revive, respawn, a success (something wakes, opens or rings), checkpoint and chapter complete. Wren's are higher and brighter than Ollie's. |
 
 **Chapter 1's drawing cues:**
 
@@ -280,7 +284,7 @@ Run with **8–10 pairs**, ideally one experienced player plus one less experien
    - Did you ever feel like the helper rather than a partner? (yes/no, and when)
    - Which moment was the best? Which was the most frustrating?
    - Wren players: was your tool satisfying? Ollie players: was your tool as fun as hers? (Chapter 1: the kazoo vs. the crayon.)
-5. **Log:** fill in the table per pair.
+5. **Log:** fill in the table per pair. The game also writes a log for every chapter or duel played: per-room time and restarts, and per player respawns, falls, downs, revives, pings and idle time (no movement input). It is a JSON file in `playtest/` inside the game's user data: on macOS `~/Library/Application Support/Godot/app_userdata/The Margins Prototype/playtest/`; in a browser it lives in the site's IndexedDB (DevTools → Application → IndexedDB → "/userfs"). Online, only the host writes it.
 
 | Pair | Chapter | Room 1 first action (s) | Time per room | Respawns | Fun (avg) | Knew what to do (avg) | Felt like the helper? | Notes |
 |---|---|---|---|---|---|---|---|---|
@@ -301,15 +305,14 @@ Run with **8–10 pairs**, ideally one experienced player plus one less experien
 
 ## Known limitations
 
-- **Gray-box art:** crayon materials, outlines and cues only. No sound, music or voice yet. No line boil or chapter skins on the characters.
+- **Gray-box art:** crayon materials, outlines and cues only. Sound is placeholder blips generated in code, with no music, voice or volume setting. No line boil or chapter skins on the characters.
 - **Out of scope for this pass:** set pieces and bosses for Chapters 2–6 (Chapter 1 has both), the Red Pen stealth and invisible-ink reveal in Chapter 4, the Seventeens boss in Chapter 5, and the Paint-off duel.
 - **Double jump isn't in** (the gameplay doc lists it), because it would let one player skip gaps. Dash is in, and every solo gap is still checked against it.
 - **No manual aim** (LT, over-the-shoulder) and no mouse-click tool use. Aim is automatic.
 - **Shared checkpoints** let a player who falls respawn beside a partner who got ahead. Checkpoints sit past the co-op gates where possible; in Chapter 2 the second relay zipline can be skipped this way.
-- **The HUD** shows nothing about being downed, reviving or carrying; the 3D ring and the markers do.
 - **Simplifications:** the Prologue's blackout is lit by radius plus a light, with no real darkness pass. Chapter 4's shadows are a flat projection onto the page, not real light, and its props aren't solid (only their shadows are). Chapter 2's tower anchor and crate have no collision. Chapter 3's POW only shoves bubbles. Erasers have no idle wander, and the Scribble Beast harms only lamps.
 - **On a gamepad in Chapter 4**, a slight stick tilt turns Ollie and swings his beam. That's intended ("hold steady"), but it needs a playtest.
-- **The camera** has no fade of the character when it's pushed very close by a wall.
+- **Menus:** the title and chapter select read the stick per motion event, so a held stick can skip an entry there (the pause menu polls once per push).
 - **Online** is LAN only (no internet play, no invites) and isn't available in the browser build. Snapshots are full state with no delta compression or smoothing, which is fine on a LAN. Only objects a chapter's builder created are mirrored, so anything spawned at runtime shows on the joining machine only if an already-synced object shows it. The joining player's yellow aim ring can lag the host by a tick. A gamepad that disconnects on the joining machine during play isn't re-claimed.
 - **Recording and screenshots** (`tools/record-playthrough.sh`, `tools/capture-screenshots.sh`) still cover only Chapter 1's rooms 1–4. Run directly on macOS (`-- --screenshot-tour <dir>`), the tour needs its window visible: macOS stops drawing a covered window, and the tour waits until it is drawn again.
 - Two players on one keyboard can hit key-ghosting on some keyboards. Gamepads are recommended.
@@ -337,4 +340,4 @@ Set `GODOT=/path/to/godot` if Godot 4.7.2 isn't on your PATH as `godot`. All scr
 - `game/scripts/level/`: the level root, shared builder helpers, and Chapter 1 as data (`level_data.gd`).
 - `game/scripts/net/`: LAN session, snapshots and the two-process online check.
 - `game/scripts/render/`, `game/scripts/ui/`, `game/scripts/main.gd`: looks, cue markers, orbit cameras, character animation, HUD, split-screen and game flow.
-- `game/tests/`: one file per area (52 files), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.
+- `game/tests/`: one file per area (57 files), including a start-to-goal playthrough for every chapter and duel driven only by simulated input.
