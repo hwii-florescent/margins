@@ -5,7 +5,10 @@ extends Node
 ## through Input.action_press, exactly like a player's keys). First every registry chapter is loaded
 ## on the client and must mirror with no missing nodes; then Chapter 1 is played start to goal.
 ## The host must complete it, the client must see "complete", then the host leaves and the client
-## must land on the title with a message. Every snapshot packet (each chapter on the join screen, and
+## must land on the title with a message. The pause menu is played through on the way: at the start
+## Ollie pauses from the client (Esc) and picks Restart from checkpoint (Down, A), Wren pauses with a pad's
+## START and Ollie resumes with pad Back (the host's clock must stand still meanwhile); after the results
+## the host plays again, pauses and quits, and both must land on chapter select. Every snapshot packet (each chapter on the join screen, and
 ## the largest during Chapter 1) must fit Snapshot.PACKET_BUDGET, i.e. one ENet fragment. Prints `NET_CHECK PASS|FAIL <role> <why>` and exits 0 / 1.
 
 const Registry = preload("res://scripts/chapters/registry.gd")
@@ -75,8 +78,10 @@ func _host() -> void:
 	if not await _until(func(): return main.joined["p1"] and main.joined["p2"], 60 * 20):
 		return _finish(false, "Ollie never joined")
 	await _key(KEY_ENTER)
-	if main.state != "playing":
+	if not main.state in ["playing", "paused"]:  # the client may pause at once
 		return _finish(false, "START didn't begin play")
+	if not await _pause_host():
+		return
 	if not await _play():
 		return
 	if not await _until(func(): return main.state == "complete", 60 * 10):
@@ -87,6 +92,15 @@ func _host() -> void:
 	print("NET_CHECK chapter 1 online: %.1f s, %d respawns, largest snapshot packet %d bytes" % [gs.elapsed, gs.respawns, _largest_in_play])
 	if _largest_in_play > Snapshot.PACKET_BUDGET:
 		return _finish(false, "a snapshot packet during play was %d bytes, over %d" % [_largest_in_play, Snapshot.PACKET_BUDGET])
+	await _key(KEY_ENTER)  # play again
+	await _key(KEY_ESCAPE)
+	await _key(KEY_UP)  # Resume wraps round to Quit
+	await _key(KEY_ENTER)
+	if main.state != "select":
+		return _finish(false, "Quit in the pause menu didn't go to chapter select (state %s)" % main.state)
+	if not await _until(func(): return _client_saw == "select", 60 * 10):
+		return _finish(false, "the client never followed the host to chapter select")
+	print("NET_CHECK pause online: Quit took both to chapter select")
 	main._leave_online("")
 	await _frames(30)
 	_finish(true, "Chapter 1 completed online")
@@ -101,6 +115,8 @@ func _client() -> void:
 	await _key(KEY_ENTER)  # the default address, 127.0.0.1
 	if not await _until(func(): return main.state == "playing", 60 * 120):
 		return _finish(false, "never started playing (state %s)" % main.state)
+	if not await _pause_client():
+		return
 	if not await _play():
 		return
 	if not await _until(func(): return main.state == "complete", 60 * 10):
@@ -108,9 +124,64 @@ func _client() -> void:
 	if not main.hud.panel_text().contains("complete"):
 		return _finish(false, "results panel says: " + main.hud.panel_text())
 	_saw.rpc_id(1, "complete")
+	if not await _until(func(): return main.state == "select", 60 * 20):
+		return _finish(false, "the host's Quit didn't bring the client to chapter select (state %s)" % main.state)
+	_saw.rpc_id(1, "select")
 	if not await _until(func(): return main.state == "title" and main.title_message.contains("disconnected"), 60 * 15):
 		return _finish(false, "host leaving didn't return to the title with a message")
 	_finish(true, "saw complete, then the disconnect: " + main.title_message)
+
+
+## Host half of the pause round: Ollie (the client) pauses and restarts, then Wren pauses and Ollie resumes.
+func _pause_host() -> bool:
+	var gs: Node = main.level.game_state
+	if not await _until(func(): return main.state == "paused", 60 * 10):
+		return _pause_failed("the client's Esc didn't pause the host")
+	var clock: float = gs.elapsed
+	var respawns: int = gs.respawns
+	await _frames(30)  # the client waits longer than this before it picks
+	if gs.elapsed != clock:
+		return _pause_failed("the host's clock ran while paused")
+	if not await _until(func(): return main.state == "playing", 60 * 10):
+		return _pause_failed("the client's Restart from checkpoint didn't resume play")
+	if gs.respawns != respawns + 2:
+		return _pause_failed("Restart from checkpoint respawned %d players, not 2" % (gs.respawns - respawns))
+	await _frames(30)  # so the client sees play resume before the next pause
+	var pauses: int = main.log_lines.count("MARGINS_STATE paused")
+	await _pad(JOY_BUTTON_START)
+	if main.log_lines.count("MARGINS_STATE paused") != pauses + 1:  # the client may resume at once
+		return _pause_failed("a pad's START didn't pause")
+	if not await _until(func(): return main.state == "playing", 60 * 10):
+		return _pause_failed("the client's pad Back didn't resume")
+	print("NET_CHECK pause online: the client paused, restarted and resumed; the host's clock stood still")
+	return true
+
+
+## Client half: Esc pauses, Down + A restarts from the checkpoint, pad Back resumes the host's pause.
+func _pause_client() -> bool:
+	await _key(KEY_ESCAPE)
+	if not await _until(func(): return main.state == "paused", 60 * 10):
+		return _pause_failed("Esc on the client didn't pause both")
+	if not main.hud.panel_text().contains("Leave the online game"):
+		return _pause_failed("pause panel on the client says: " + main.hud.panel_text())
+	await _frames(40)
+	await _key(KEY_DOWN)
+	if not await _until(func(): return main.pause_index == 1, 60 * 5):
+		return _pause_failed("Down on the client didn't move the host's highlight")
+	await _pad(JOY_BUTTON_A)
+	if not await _until(func(): return main.state == "playing", 60 * 10):
+		return _pause_failed("A on Restart from checkpoint didn't resume")
+	if not await _until(func(): return main.state == "paused", 60 * 10):
+		return _pause_failed("the host's START didn't pause the client too")
+	await _pad(JOY_BUTTON_BACK)
+	if not await _until(func(): return main.state == "playing", 60 * 10):
+		return _pause_failed("pad Back on the client didn't resume")
+	return true
+
+
+func _pause_failed(why: String) -> bool:
+	_finish(false, "pause: " + why)
+	return false
 
 
 func _physics_process(_delta: float) -> void:
@@ -446,6 +517,15 @@ func _key(keycode: Key) -> void:
 		var e := InputEventKey.new()
 		e.physical_keycode = keycode
 		e.keycode = keycode
+		e.pressed = pressed
+		Input.parse_input_event(e)
+		await _frames(2)
+
+
+func _pad(button: JoyButton) -> void:
+	for pressed in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
 		e.pressed = pressed
 		Input.parse_input_event(e)
 		await _frames(2)

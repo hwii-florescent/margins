@@ -10,6 +10,7 @@ signal snapshot_received(packet: PackedByteArray) ## client: a Snapshot.pack()ed
 signal input_received(input: Dictionary)          ## host
 signal join_requested                             ## host: Ollie pressed join on the client
 signal event_received(event: String)              ## client: one-off effects (the kazoo note)
+signal pause_requested(command: String)           ## host: the client's pause-menu command (main._pause_command)
 
 const PORT := 24565
 
@@ -132,6 +133,11 @@ func send_join() -> void:
 		_join.rpc_id(1)
 
 
+func send_pause(command: String) -> void:
+	if has_partner() and mode == "client":
+		_pause.rpc_id(1, command)
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func _input_state(input: Dictionary) -> void:
 	if mode == "host":
@@ -142,3 +148,9 @@ func _input_state(input: Dictionary) -> void:
 func _join() -> void:
 	if mode == "host":
 		join_requested.emit()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _pause(command: String) -> void:
+	if mode == "host":
+		pause_requested.emit(command)
