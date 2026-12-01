@@ -13,6 +13,7 @@ const Hud = preload("res://scripts/ui/hud.gd")
 const Looks = preload("res://scripts/render/looks.gd")
 const NetSession = preload("res://scripts/net/net_session.gd")
 const Snapshot = preload("res://scripts/net/snapshot.gd")
+const Sfx = preload("res://scripts/audio/sfx.gd")
 
 const PLAYERS := ["p1", "p2"]
 const NAMES := {"p1": "Wren", "p2": "Ollie"}
@@ -22,6 +23,7 @@ const BACK := "Esc / pad Back"  ## how the panels name the back / leave button (
 var state := ""
 var level: Node3D
 var hud: CanvasLayer
+var sfx: Node
 var views: Array[SubViewport] = []
 var cameras := {}
 var joined := {"p1": false, "p2": false}
@@ -60,6 +62,10 @@ func _ready() -> void:
 	net.event_received.connect(_on_net_event)
 	hud = Hud.new()
 	add_child(hud)
+	sfx = Sfx.new()
+	add_child(sfx)
+	sfx.forwarded.connect(net.send_event)  # host: the client hears our sounds
+	net.event_received.connect(sfx.play_event)  # client: plays the host's sounds
 	InputSetup.pads_changed.connect(_refresh)
 	_new_level()
 	_log("MARGINS_READY build=" + build_id)
@@ -124,6 +130,7 @@ func _new_level() -> void:
 	if chapter_id == "ch1":
 		level.players["p2"].tool_used.connect(_on_kazoo)
 	hud.bind(level)
+	sfx.bind(level)
 	_apply_running()
 
 
