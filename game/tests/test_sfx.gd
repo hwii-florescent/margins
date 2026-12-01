@@ -93,6 +93,30 @@ func test_gadgets_cue_the_success_sound() -> void:
 	assert_eq(sfx.played.size(), 3, "a shape painted in")
 
 
+
+func test_prologue_and_chapter_four_and_five_gadgets_cue_the_success_sound() -> void:
+	var prologue: Node = own(Registry.build("prologue"))
+	var sfx := _sfx(prologue)
+	var plate: Node = prologue.find_children("*", "", true, false).filter(func(n): return n.has_signal("activated") and "pressed" in n)[0]
+	prologue.players["p1"].teleport(plate.global_position + Vector3(0, 0.1, 0))
+	await wait_physics_frames(5)
+	assert_true(sfx.played.has("sfx success"), "a floor switch pressed: " + str(sfx.played))
+	var ch4: Node = own(Registry.build("ch4"))
+	sfx.bind(ch4)
+	sfx.played.clear()
+	ch4.find_children("*", "", true, false).filter(func(n): return n.has_method("toggle") and "solid" in n)[0].toggle()
+	assert_eq(sfx.played, ["sfx success"] as Array[String], "an ink gate clicked")
+	var ch5: Node = own(Registry.build("ch5"))
+	sfx.bind(ch5)
+	sfx.played.clear()
+	var line: Node = ch5.find_children("*", "", true, false).filter(func(n): return n.has_method("ink") and n.has_method("sketch"))[0]
+	line.sketch(1.0)
+	line.ink()
+	assert_eq(sfx.played, ["sfx success"] as Array[String], "a line inked for good")
+	ch5.find_children("*", "", true, false).filter(func(n): return "swapped" in n)[0].swap()
+	assert_eq(sfx.played.size(), 2, "the tools traded")
+
+
 func test_both_down_respawn_plays_respawn_not_revive() -> void:
 	var sim := Sim.new(self)
 	sim.build()

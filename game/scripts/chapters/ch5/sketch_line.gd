@@ -10,6 +10,8 @@ const Looks = preload("res://scripts/render/looks.gd")
 const Cue = preload("res://scripts/chapters/ch4/cue.gd")
 const DOTTED_SHADER := preload("res://shaders/dotted_outline.gdshader")
 
+signal activated  ## inked for good
+
 static var _line_look: Material
 
 var size := Vector3.ONE
@@ -65,6 +67,7 @@ func ink() -> bool:
 	phase = Phase.INKED
 	time_left = 0.0
 	_apply()
+	activated.emit()
 	return true
 
 

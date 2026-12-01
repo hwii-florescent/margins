@@ -4,6 +4,8 @@ extends Node3D
 const Looks = preload("res://scripts/render/looks.gd")
 const RANGE := 0.9
 
+signal activated  ## stepped on (once)
+
 var target: Node = null
 var pressed := false
 var _top: MeshInstance3D
@@ -33,6 +35,7 @@ func _physics_process(_delta: float) -> void:
 		var to: Vector3 = p.global_position - global_position
 		if Vector2(to.x, to.z).length() <= RANGE and absf(to.y) < 0.6:
 			pressed = true
+			activated.emit()
 			if target != null:
 				target.set_solid(true)
 			_refresh()

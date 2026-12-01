@@ -30,7 +30,7 @@ const SOUNDS := {
 	"complete": [[[523, 523, 0.1], [659, 659, 0.1], [784, 784, 0.1], [1046, 1046, 0.4]], 0.05],
 }
 ## Gadget signals that mean "something worked" (a bell rings, a gate or bridge opens, a ring is passed...).
-const SUCCESS_SIGNALS := ["rang", "pressed", "sunk", "was_cut", "stroke_done", "calmed", "ring_passed", "landed"]
+const SUCCESS_SIGNALS := ["rang", "pressed", "sunk", "was_cut", "stroke_done", "calmed", "ring_passed", "landed", "activated"]
 
 var played: Array[String] = []  ## every sound played, in order (tests read this instead of listening)
 var _players: Array[AudioStreamPlayer] = []
