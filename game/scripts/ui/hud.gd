@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Per-player status (name, the tool's HUD text), shared time/respawns, and the
+## Per-player status (name, the tool's HUD text, downed / carrying / holding), shared time/respawns, and the
 ## full-screen panels for title, join, rejoin and chapter complete. Gamepad prompts first.
 
 var level: Node3D
@@ -54,8 +54,8 @@ func bind(level_: Node3D) -> void:
 func refresh() -> void:
 	if level == null:
 		return
-	_wren.text = "WREN" + _tool_text(level.players["p1"])
-	_ollie.text = "OLLIE" + _tool_text(level.players["p2"])
+	_wren.text = "WREN" + _tool_text(level.players["p1"]) + state_text(level.players["p1"])
+	_ollie.text = "OLLIE" + _tool_text(level.players["p2"]) + state_text(level.players["p2"])
 	var state: Node = level.game_state
 	_status.text = "%s   ·   respawns %d" % [format_time(state.elapsed), state.respawns]
 	if net_label != "":
@@ -69,8 +69,25 @@ static func _tool_text(player: Node) -> String:
 	return "" if player.tool == null else " · " + player.tool.hud_text()
 
 
+## What the partner should know: downed (with revive progress), carrying, or holding something heavy.
+## From anim_flags(), which an online client mirrors from the host's snapshots.
+static func state_text(player: Node) -> String:
+	var f: Dictionary = player.anim_flags()
+	if f.get("downed", false):
+		return " · DOWNED · revive %d%%" % int(clampf(f.get("revived", 0.0), 0.0, 1.0) * 100.0)
+	if f.get("carry", false):
+		return " · carrying"
+	if f.get("heavy", false):
+		return " · holding"
+	return ""
+
+
 func wren_status_text() -> String:
 	return _wren.text
+
+
+func ollie_status_text() -> String:
+	return _ollie.text
 
 
 func show_panel(text: String) -> void:
