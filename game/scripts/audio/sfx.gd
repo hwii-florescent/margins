@@ -51,6 +51,7 @@ func _ready() -> void:
 		_players.append(player)
 
 
+
 func bind(level: Node) -> void:
 	_level = level
 	_woke.clear()
@@ -92,7 +93,10 @@ func play_event(event: String) -> void:
 			break
 	_next = (_players.find(player) + 1) % POOL
 	player.stream = stream(parts[1], voice)
-	player.play()
+	# The Dummy driver (headless runs, no audio device) has nothing to play into, and a run that quits
+	# faster than real time would leave its playbacks mid-mix (leaked at exit).
+	if AudioServer.get_driver_name() != "Dummy":
+		player.play()
 
 
 func stream(sound: String, voice := "") -> AudioStreamWAV:
