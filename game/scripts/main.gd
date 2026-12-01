@@ -124,6 +124,7 @@ func _new_level() -> void:
 	if chapter_id == "ch1":
 		level.players["p2"].tool_used.connect(_on_kazoo)
 	hud.bind(level)
+	if net.mode != "client": preload("res://scripts/core/playtest_log.gd").attach(level)  # the host or offline only
 	_apply_running()
 
 
