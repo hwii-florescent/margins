@@ -4,7 +4,7 @@ extends Node
 ## that stop the level (process_mode DISABLED) add no time. main.gd attaches it on the host or offline
 ## only (an online client's mirror never simulates).
 ##
-## Per room (checkpoint to checkpoint): time and restarts (both players sent back together), and per
+## Per room (checkpoint to checkpoint): time and restarts (Restart from checkpoint in the pause menu), and per
 ## player respawns, falls (a respawn that isn't a both-downed one or a restart; a Blank catch or a
 ## rocket miss counts as a fall for both), downs, revives (times
 ## the partner stood them back up), pings and idle time (no movement input).

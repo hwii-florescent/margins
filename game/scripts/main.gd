@@ -367,8 +367,10 @@ func _pause_command(cmd: String) -> void:
 			_set_state("select")
 
 
-## Both players start again at the current checkpoint, as when both are downed.
+## Both players start again at the current checkpoint, as when both are downed. A room that resets
+## itself (Chapter 5's Blank chase) goes back too.
 func _restart_from_checkpoint() -> void:
+	get_tree().call_group("room_restart", "restart_room")
 	for id in PLAYERS:
 		var player: Node = level.players[id]
 		player.throw(0.0)

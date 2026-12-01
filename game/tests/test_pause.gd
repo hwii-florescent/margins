@@ -175,6 +175,26 @@ func test_restart_from_checkpoint_respawns_both_and_revives() -> void:
 	assert_eq([r.restarts, r.p1.falls, r.p2.falls], [1, 0, 0], "logged as a restart, not falls")
 
 
+func test_restart_mid_chase_resets_the_blank() -> void:
+	var main := await _playing()
+	main.chapter_id = "ch5"
+	main._new_level()
+	main.level.game_state.reach_checkpoint(2)  # the Blank room: its checkpoint is ahead of the wall
+	await wait_physics_frames(2)
+	await _pad(JOY_BUTTON_START)
+	var blank: Node = main.level.find_child("Blank", true, false)
+	blank.start()  # the chase is on and has taken a line (staged while paused)
+	blank.front_z = blank.start_z - 0.5
+	blank.lines[0].erase()
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await _pad(JOY_BUTTON_A)
+	assert_eq(main.state, "playing")
+	var spawn_z: float = main.level.game_state.checkpoints[2]["p1"].z
+	assert_true(spawn_z < blank.start_z - 1.0, "respawning there doesn't meet the wall (%.1f vs %.1f)" % [spawn_z, blank.start_z])
+	assert_true(not blank.running or blank.front_z > blank.start_z - 0.2, "the wall goes back")
+	assert_false(blank.lines[0].is_erased(), "and its lines come back")
+
+
 func test_quit_returns_to_chapter_select() -> void:
 	var main := await _playing()
 	await _key(KEY_ESCAPE)
